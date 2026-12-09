@@ -10,11 +10,7 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# 사이트 주소로 들어오면 신청 페이지를 보여줘요
-[[redirects]]
-  from = "/"
-  to = "/study.html"
-  status = 200
+# 사이트 주소(/)로 들어오면 index.html(홈페이지)이 열려요. 신청은 /study.html, 관리는 /study-admin.html
 
 # 관리 화면은 검색에 안 잡히게
 [[headers]]

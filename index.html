@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko" class="wait">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>성장이 존재하는 커뮤니티 · 제주 AI 오프라인 스터디</title>
+<meta name="description" content="제주에서 매주 토요일 저녁, 막힌 AI 화면을 72인치 TV에 띄워 같이 풀어요. 초보도 고수도 함께하는 오프라인 AI 스터디.">
+<meta property="og:title" content="성장이 존재하는 커뮤니티 · 제주 AI 스터디">
+<meta property="og:description" content="막힌 AI 화면, 들고 오세요. 같이 풀어요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 홈페이지 (사이트 첫 화면). 신청은 study.html, 관리는 study-admin.html
+   TEXT: data-t="home.키"가 붙은 글자는 관리 화면 '홈페이지 문구' 탭에서 바꿔요. 여기 적힌 글은 기본값이에요.
+   COLOUR and TYPE: 나초 브랜드 — 네이비 #0B1B40, 블루 #0857E0(버튼만), 골드 #FFB000(포인트), Pretendard */
+:root{color-scheme:light;--navy:#0B1B40;--sig:#0857E0;--gold:#FFB000;--tint:#E1EDFB;--cloud:#F2F4F6;--line:#CBD0D7;--soft:#3C4A64}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--navy);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+[data-t]{white-space:pre-line}
+.wait [data-t]{visibility:hidden}
+.band{padding:clamp(40px,7vw,88px) max(5vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+.eyebrow{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--sig);margin-bottom:10px}.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.sec-title{font-size:clamp(26px,4.4vw,38px);font-weight:800;margin-bottom:10px}
+.sec-sub{color:var(--soft);font-size:17px;max-width:640px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 26px;border-radius:12px;background:var(--sig);color:#fff;font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer}
+.cta.line{background:transparent;color:#fff;border:1px solid rgba(225,237,251,.45)}
+.cta.light{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.cta:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,27,64,.94);backdrop-filter:blur(8px);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 max(5vw,16px);max-width:none}
+.brand{display:flex;gap:8px;align-items:center;font-weight:800;font-size:16px;text-decoration:none}.brand i{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{font-size:14px;font-weight:600;color:var(--tint);text-decoration:none;padding:8px 10px;border-radius:8px}.nav a:hover{color:#fff}
+.nav a.go{background:var(--sig);color:#fff;padding:8px 14px}
+@media(max-width:720px){.nav a:not(.go){display:none}}
+
+/* 첫 화면 */
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero .rings{position:absolute;right:-160px;top:-120px;width:560px;height:560px;opacity:.5;pointer-events:none}
+.hero .wrap{position:relative}
+.kick{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:var(--tint)}.kick i{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.hero h1{font-size:clamp(34px,7vw,64px);font-weight:800;margin:16px 0 18px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .lead{color:var(--tint);font-size:clamp(17px,2.2vw,20px);max-width:620px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.chip{font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(225,237,251,.25);color:var(--tint)}
+
+/* 전후 비교 */
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:28px}
+.card{border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:var(--soft)}
+.ba .card small{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.ba .before small{background:var(--cloud);color:var(--soft)}
+.ba .after{background:var(--tint);border-color:var(--tint)}.ba .after small{background:var(--navy);color:#fff}
+.quote{margin-top:22px;font-size:clamp(20px,3vw,26px);font-weight:800;border-left:4px solid var(--gold);padding-left:16px}
+@media(max-width:640px){.ba{grid-template-columns:1fr}}
+
+/* 이런 분께 */
+.who{background:var(--cloud)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.who .card{background:#fff;border:0;box-shadow:0 1px 3px rgba(11,27,64,.08)}
+.who .card .ic{width:44px;height:44px;border-radius:12px;background:var(--navy);display:grid;place-items:center;margin-bottom:14px}
+.who .card .ic span{width:14px;height:14px;border-radius:50%;background:var(--gold)}
+.who .card:nth-child(2) .ic span{border-radius:3px}.who .card:nth-child(3) .ic span{width:20px;height:8px;border-radius:999px}
+@media(max-width:820px){.grid3{grid-template-columns:1fr}}
+
+/* 진행 방식 */
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps li{position:relative;padding:20px;border-radius:18px;border:1px solid var(--line);counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:14px;margin-bottom:12px}
+.steps h3{font-size:17px;margin-bottom:4px}.steps p{color:var(--soft);font-size:15px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* 다가오는 모임 */
+.next{background:var(--navy);color:#fff}
+.next .eyebrow{color:var(--gold)}.next .sec-sub{color:var(--tint)}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:28px}
+.sc{background:rgba(255,255,255,.06);border:1px solid rgba(225,237,251,.22);border-radius:16px;padding:18px;display:grid;gap:4px;align-content:start}
+.sc .d{font-size:20px;font-weight:800}
+.sc .t{font-weight:700}
+.sc .m{font-size:14px;color:var(--tint);white-space:pre-line}
+.sc .tag{justify-self:start;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;background:var(--gold);color:var(--navy);margin-bottom:4px}
+.sc a{margin-top:10px;justify-self:start;font-size:14px;font-weight:700;color:#fff;text-decoration:none;border-bottom:1px solid var(--gold)}
+.sempty{margin-top:28px;border:1px dashed rgba(225,237,251,.4);border-radius:16px;padding:20px;color:var(--tint);white-space:pre-line}
+.info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.info div{border-top:1px solid rgba(225,237,251,.25);padding-top:12px}
+.info b{display:block;font-size:13px;color:var(--tint);font-weight:600}.info span{font-weight:700}
+@media(max-width:820px){.info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.next .ctas{margin-top:28px}
+
+/* 함께한 시간 */
+.gal{background:var(--cloud)}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.gnum{display:flex;gap:18px}
+.gnum div{background:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 1px 3px rgba(11,27,64,.08)}
+.gnum b{display:block;font-size:30px;font-weight:800;line-height:1.1}.gnum span{font-size:13px;color:var(--soft)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.pgrid figure{margin:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(11,27,64,.1)}
+.pgrid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#E8EBEF}
+.pgrid figcaption{padding:10px 14px;font-size:14px;white-space:pre-line}.pgrid figcaption small{display:block;color:var(--soft);font-size:12px}
+@media(max-width:820px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.pgrid{grid-template-columns:1fr}}
+.gmore{margin-top:20px}
+
+/* 자주 묻는 질문 */
+.faq{display:grid;gap:10px;margin-top:28px;max-width:820px}
+.faq details{border:1px solid var(--line);border-radius:14px;padding:0 18px}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:60px;font-weight:700;font-size:17px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;font-weight:400;color:var(--sig);flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--soft);padding-bottom:18px}
+
+/* 운영자 */
+.host .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.avatar{width:120px;height:120px;border-radius:50%;background:var(--navy);display:grid;place-items:center;position:relative;overflow:hidden}
+.avatar svg{width:100%;height:100%}
+.host .sec-title{font-size:clamp(22px,3.4vw,30px)}
+.host a.th{display:inline-block;margin-top:12px;font-weight:700;color:var(--sig);text-decoration:none}
+@media(max-width:600px){.host .wrap{grid-template-columns:1fr}.avatar{width:88px;height:88px}}
+
+/* 마지막 초대 */
+.last{background:var(--navy);color:#fff;text-align:center;position:relative;overflow:hidden}
+.last h2{font-size:clamp(28px,5vw,44px);font-weight:800;margin-bottom:12px}
+.last p{color:var(--tint);max-width:560px;margin:0 auto}
+.last .ctas{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:28px}
+footer{background:#071330;color:#9FB0CC;font-size:14px;text-align:center;padding:24px 16px}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <a class="brand" href="#"><i></i><span data-t="home.brand">성장이 존재하는 커뮤니티</span></a>
+  <nav class="nav" aria-label="바로가기">
+    <a href="#how"><span data-t="home.nav1">진행 방식</span></a>
+    <a href="#next"><span data-t="home.nav2">모임 일정</span></a>
+    <a href="#faq"><span data-t="home.nav3">자주 묻는 질문</span></a>
+    <a class="go" href="study.html"><span data-t="home.navGo">참여 신청</span></a>
+  </nav>
+</div></div>
+
+<header class="hero band">
+  <svg class="rings" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#2C77F0"><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="98" stroke="#FFB000" stroke-width=".8"/></g></svg>
+  <div class="wrap">
+    <div class="kick"><i></i><span data-t="home.kicker">제주 AI 오프라인 스터디 · 매주 {요일}요일 저녁</span></div>
+    <h1 data-t="home.title">혼자 막힌 AI,
+같이 풀면 달라져요.</h1>
+    <p class="lead" data-t="home.lead">“AI 써봤는데 별로던데요?” 그 결과물을 72인치 TV에 띄워 같이 다시 해봐요. 처음 써보는 분도, 이미 잘 쓰는 분도 함께하는 제주의 AI 커뮤니티예요.</p>
+    <div class="ctas">
+      <a class="cta" href="study.html"><span data-t="home.ctaJoin">스터디 참여 신청하기</span></a>
+      <a class="cta line" href="#next"><span data-t="home.ctaNext">다가오는 모임 보기</span></a>
+    </div>
+    <div class="chips">
+      <span class="chip" data-t="home.chip1">매주 {요일} {시작}~{끝}</span>
+      <span class="chip" data-t="home.chip2">{장소} · 12석</span>
+      <span class="chip" data-t="home.chip3">1회 {회비} (공간·음료·간식 포함)</span>
+      <span class="chip" data-t="home.chip4">1명이어도 진행해요</span>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="why"><div class="wrap">
+  <div class="eyebrow"><i></i><span data-t="home.whyEyebrow">우리가 모이는 이유</span></div>
+  <h2 class="sec-title" data-t="home.whyTitle">AI가 못한 게 아니라,
+사용법을 몰랐던 거예요.</h2>
+  <p class="sec-sub" data-t="home.whySub">“내 업무엔 AI 못 써요”라는 말, 대부분은 나쁜 첫 경험 때문이에요. 설득하지 않고, 직접 가져온 일로 그 자리에서 결과를 바꿔 보여드려요.</p>
+  <div class="ba">
+    <div class="card before"><small data-t="home.beforeTag">혼자 할 때</small><h3 data-t="home.beforeTitle">한 줄 물어보고, 엉뚱한 답에 실망</h3><p data-t="home.beforeText">어디서부터 잘못됐는지 모르니 결국 “아직 쓸 정도는 아니네” 하고 닫아버려요. 막혀도 물어볼 곳이 없어요.</p></div>
+    <div class="card after"><small data-t="home.afterTag">같이 할 때</small><h3 data-t="home.afterTitle">내 화면을 띄워 놓고, 그 자리에서 고쳐요</h3><p data-t="home.afterText">어떻게 물어봤는지, 무엇을 더 알려줘야 했는지 같이 보면 바로 보여요. 망친 결과물이 쓸 만한 결과물로 바뀌는 걸 직접 확인해요.</p></div>
+  </div>
+  <p class="quote" data-t="home.quote">“저도 처음엔 결과가 엉망이었어요. 같이 해봐요.”</p>
+</div></section>
+
+<section class="band who"><div class="wrap">
+  <div class="eyebrow"><i></i><span data-t="home.whoEyebrow">이런 분과 함께해요</span></div>
+  <h2 class="sec-title" data-t="home.whoTitle">초보도 고수도, 한 테이블에서</h2>
+  <p class="sec-sub" data-t="home.whoSub">아는 만큼 나누고, 모르는 만큼 얻어가요. 노하우와 아이디어가 양쪽으로 흘러요.</p>
+  <div class="grid3">
+    <div class="card"><div class="ic"><span></span></div><h3 data-t="home.who1Title">AI를 써봤는데 별로였던 분</h3><p data-t="home.who1Text">혼자 하다 막힌 걸 풀고, 바로 써먹을 노하우를 얻어가요.</p></div>
+    <div class="card"><div class="ic"><span></span></div><h3 data-t="home.who2Title">이미 잘 쓰고 있는 분</h3><p data-t="home.who2Text">비슷한 관심사를 가진 사람과 아이디어를 나누고, 프로젝트 아이템을 찾아요.</p></div>
+    <div class="card"><div class="ic"><span></span></div><h3 data-t="home.who3Title">꾸준히 함께할 사람을 찾는 분</h3><p data-t="home.who3Text">교육이 끝나도 계속 만나는 곳. 매주 같은 시간, 같은 자리에서 함께 성장해요.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <div class="eyebrow"><i></i><span data-t="home.howEyebrow">진행 방식</span></div>
+  <h2 class="sec-title" data-t="home.howTitle">2시간, 이렇게 흘러가요</h2>
+  <p class="sec-sub" data-t="home.howSub">강의가 아니라 같이 푸는 시간이에요. 내 속도로, 내 문제로 진행해요.</p>
+  <ol class="steps">
+    <li><h3 data-t="home.step1Title">노트북 들고 오기</h3><p data-t="home.step1Text">요즘 막힌 일이나 해보고 싶은 아이디어 하나면 충분해요.</p></li>
+    <li><h3 data-t="home.step2Title">72인치 TV에 내 화면</h3><p data-t="home.step2Text">각자 노트북을 HDMI로 연결해 작업물을 함께 봐요.</p></li>
+    <li><h3 data-t="home.step3Title">막힌 곳을 같이 풀기</h3><p data-t="home.step3Text">질문을 어떻게 바꾸면 결과가 달라지는지 그 자리에서 해봐요.</p></li>
+    <li><h3 data-t="home.step4Title">전과 후를 남기기</h3><p data-t="home.step4Text">달라진 결과물을 기록해 다음 주에 또 이어가요.</p></li>
+  </ol>
+</div></section>
+
+<section class="band next" id="next"><div class="wrap">
+  <div class="eyebrow"><i></i><span data-t="home.nextEyebrow">다가오는 모임</span></div>
+  <h2 class="sec-title" data-t="home.nextTitle">이번에 같이 할래요?</h2>
+  <p class="sec-sub" data-t="home.nextSub">토요일 정기 모임 외에 평일 저녁 벙은 카페에서도 열려요. 신청은 가입 후 버튼 한 번이면 끝나요.</p>
+  <div class="slist" id="sList"></div>
+  <div class="info">
+    <div><b data-t="home.info1k">정기 모임</b><span data-t="home.info1v">매주 {요일} {시작}~{끝}</span></div>
+    <div><b data-t="home.info2k">장소</b><span data-t="home.info2v">{장소}</span></div>
+    <div><b data-t="home.info3k">회비</b><span data-t="home.info3v">{회비} · 카페 벙은 본인 음료값</span></div>
+    <div><b data-t="home.info4k">결제</b><span data-t="home.info4v">계좌이체 또는 현장 카드 (탐나는전 가능)</span></div>
+  </div>
+  <div class="ctas"><a class="cta" href="study.html"><span data-t="home.nextCta">가입하고 모임 신청하기</span></a></div>
+</div></section>
+
+<section class="band gal" id="gal" hidden><div class="wrap">
+  <div class="ghead">
+    <div>
+      <div class="eyebrow"><i></i><span data-t="home.galEyebrow">우리가 함께한 시간</span></div>
+      <h2 class="sec-title" data-t="home.galTitle">막혔던 화면이 풀리던 순간들</h2>
+    </div>
+    <div class="gnum"><div><b id="gMonth">0회</b><span data-t="home.galMonth">이번 달 모임</span></div><div><b id="gTotal">0회</b><span data-t="home.galTotal">지금까지 모임</span></div></div>
+  </div>
+  <div class="pgrid" id="pGrid"></div>
+  <div class="gmore"><a class="cta light" href="study.html#gal"><span data-t="home.galMore">회차별 사진 모두 보기</span></a></div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+  <div class="eyebrow"><i></i><span data-t="home.faqEyebrow">자주 묻는 질문</span></div>
+  <h2 class="sec-title" data-t="home.faqTitle">처음이라 궁금한 것들</h2>
+  <div class="faq">
+    <details><summary><span data-t="home.faq1q">AI를 거의 안 써봤는데 따라갈 수 있을까요?</span></summary><p data-t="home.faq1a">그럼요. 강의처럼 진도가 있는 게 아니라 내 화면, 내 속도로 진행해요. 처음 쓰는 분일수록 얻어가는 게 많아요.</p></details>
+    <details><summary><span data-t="home.faq2q">사람이 적으면 모임이 취소되나요?</span></summary><p data-t="home.faq2a">아니요. 1명이 와도 진행해요. 사람이 적을수록 더 꼼꼼하게 같이 볼 수 있어요.</p></details>
+    <details><summary><span data-t="home.faq3q">무료 강좌도 많은데 왜 회비가 있나요?</span></summary><p data-t="home.faq3a">수강료가 아니라 공간 이용료와 음료·간식이 포함된 모임비예요. 평일 카페 벙은 본인 음료값만 내면 돼요.</p></details>
+    <details><summary><span data-t="home.faq4q">무엇을 준비해 가면 되나요?</span></summary><p data-t="home.faq4a">노트북과 요즘 막힌 일 하나면 충분해요. TV 연결용 HDMI 케이블은 준비되어 있어요.</p></details>
+    <details><summary><span data-t="home.faq5q">신청은 어떻게 하나요?</span></summary><p data-t="home.faq5a">참여 신청 페이지에서 닉네임·비밀번호·휴대폰 번호로 가입한 뒤, 원하는 모임 버튼을 누르면 바로 신청돼요. 다음부터는 닉네임과 비밀번호만 있으면 돼요.</p></details>
+  </div>
+</div></section>
+
+<section class="band host" style="background:var(--cloud)"><div class="wrap">
+  <div class="avatar" aria-hidden="true"><svg viewBox="0 0 120 120"><g fill="none" stroke="#2C77F0"><circle cx="60" cy="60" r="22"/><circle cx="60" cy="60" r="38"/><circle cx="60" cy="60" r="54" stroke="#FFB000"/></g><circle cx="60" cy="60" r="7" fill="#FFB000"/></svg></div>
+  <div>
+    <div class="eyebrow"><i></i><span data-t="home.hostEyebrow">운영자</span></div>
+    <h2 class="sec-title" data-t="home.hostTitle">안녕하세요, 나초예요</h2>
+    <p class="sec-sub" data-t="home.hostText">AI를 좋아해서 매일 직접 써보고 스레드에 기록하고 있어요(클로드 위주). 전문가라기보다 먼저 많이 헤매 본 옆자리 선배라고 생각해 주세요. 이번 주에 해본 것들, 모임에서 같이 나눠요.</p>
+    <a class="th" href="https://www.threads.net/@nicehanchoice" target="_blank" rel="noopener"><span data-t="home.hostLink">스레드 @nicehanchoice 둘러보기 ›</span></a>
+  </div>
+</div></section>
+
+<section class="band last"><div class="wrap">
+  <h2 data-t="home.lastTitle">막힌 화면 들고 오세요.
+같이 풀어요.</h2>
+  <p data-t="home.lastText">가입은 1분이면 끝나요. 이번 주 모임에서 만나요.</p>
+  <div class="ctas"><a class="cta" href="study.html"><span data-t="home.lastCta">스터디 참여 신청하기</span></a></div>
+</div></section>
+
+<footer><span data-t="home.footer">성장이 존재하는 커뮤니티 (가칭) · 운영 나초 · 문의 {문의처}</span></footer>
+
+<script>
+/* study-common.js */
+/* 신청 페이지(study.html)와 관리 화면(study-admin.html)이 같이 쓰는 기본값·모임 일정 계산
+   기본값은 관리 화면 '모임 개설' 탭에서 바꿔요. 여기 값은 아무것도 저장 안 됐을 때만 쓰여요. */
+window.StudyCommon = (() => {
+  const DEFAULTS = {
+    regular: { on: true, day: 6, start: '19:00', end: '21:00', fee: 20000, place: '책쟁이 AI CENTER 강의실', title: '토요 정기 스터디', weeksAhead: 4 },
+    meetings: [],   // 개설한 모임 { date, start, end, title, place, fee }  fee: 숫자(원) 또는 'drink'(본인 음료값)
+    skip: [],       // 정기 모임을 쉬는 날
+    texts: {},      // 화면 문구 바꾼 것 { 키: 문구 }
+  };
+  const DAYS = '일월화수목금토';
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = () => ymd(new Date());
+  const label = s => { const d = parse(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ')'; };
+  const feeText = f => f === 'drink' ? '본인 음료값' : Number(f) === 0 ? '무료' : Number(f).toLocaleString('ko-KR') + '원';
+
+  function merge(c) {
+    c = c || {};
+    return {
+      regular: { ...DEFAULTS.regular, ...(c.regular || {}) },
+      meetings: Array.isArray(c.meetings) ? c.meetings : [],
+      skip: Array.isArray(c.skip) ? c.skip : [],
+      texts: { ...(c.texts || {}) },
+    };
+  }
+
+  /* 앞으로 열릴 모임 목록: 정기 모임(기본값으로 자동) + 개설한 모임. 같은 날짜면 개설한 모임이 우선.
+     kind: 'regular'(기본값 그대로) | 'override'(정기 날짜를 고친 것) | 'extra'(따로 개설) */
+  function sessions(cfg, opts = {}) {
+    const c = merge(cfg), r = c.regular, t = opts.from || today(), out = new Map();
+    if (r.on) {
+      const d = parse(t); d.setDate(d.getDate() + ((Number(r.day) - d.getDay() + 7) % 7));
+      for (let i = 0; i < r.weeksAhead; i++) {
+        const k = ymd(d);
+        out.set(k, { date: k, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, kind: 'regular', skipped: c.skip.includes(k) });
+        d.setDate(d.getDate() + 7);
+      }
+    }
+    for (const m of c.meetings) {
+      if (!m.date || m.date < t) continue;
+      out.set(m.date, { ...m, kind: out.has(m.date) ? 'override' : 'extra', skipped: false });
+    }
+    return [...out.values()].filter(s => opts.withSkipped || !s.skipped).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  }
+
+  /* 문구 안의 {요일} {시작} {끝} {회비} {장소} 같은 칸을 실제 값으로 바꿔요 */
+  function tokens(cfg) {
+    const r = merge(cfg).regular;
+    return { 요일: DAYS[r.day], 시작: r.start, 끝: r.end, 회비: feeText(r.fee), 장소: r.place, 모임이름: r.title };
+  }
+  const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
+
+  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill };
+})();
+
+</script>
+<script>
+/* home.js */
+{
+/* 홈페이지(index.html) — 사이트 첫 화면
+   - 다가오는 모임: 관리 화면 '모임 개설' 탭의 기본값·개설한 모임을 그대로 보여줘요
+   - 함께한 시간: 관리 화면 '월 누적 · 사진'에 올린 사진 중 최근 6장
+   - 글자: 관리 화면 '홈페이지 문구' 탭에서 바꿔요 (서버 texts에 home. 으로 시작하는 키)
+   index.html?edit=1 로 열면 문구 편집 모드가 돼요 (관리 화면 안에서만 써요). */
+const SC = window.StudyCommon;
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const EDIT = new URLSearchParams(location.search).has('edit');
+let CFG = SC.merge(null), ACT = null;
+
+/* 화면에 그때그때 만들어지는 문구 — [설명, 기본값]. {칸}은 실제 값으로 바뀌어요. */
+const MSG = {
+  'home.sessCta': ['모임 카드 아래 신청 링크', '이 모임 신청하기 ›'],
+  'home.sessCafe': ['비용이 본인 음료값인 모임 꼬리표', '평일 벙 · 카페'],
+  'home.sessExtra': ['따로 개설한 모임 꼬리표', '특별 모임'],
+  'home.sessMeta': ['모임 카드 시간·장소·비용 — {시작} {끝} {장소} {비용}', '{시작}~{끝}\n{장소} · {비용}'],
+  'home.sessEmpty': ['열린 모임이 없을 때', '다음 모임 일정을 준비하고 있어요.\n스레드 @nicehanchoice 에서 먼저 알려드릴게요.'],
+  'home.galCount': ['함께한 시간 숫자 — {n}', '{n}회'],
+  'home.galPeople': ['사진 아래 회차 정보 — {날짜} {n}', '{날짜} · {n}명 참여'],
+};
+const contact = () => CFG.texts['info.contact'] ?? '스레드 @nicehanchoice DM';
+const base = () => ({ ...SC.tokens(CFG), 문의처: contact() });
+const T = (k, vars) => SC.fill(CFG.texts[k] ?? MSG[k][1], { ...base(), ...(vars || {}) });
+
+function applyTexts() {
+  document.querySelectorAll('[data-t]').forEach(e => {
+    if (e.dataset.def == null) e.dataset.def = e.textContent;
+    const raw = CFG.texts[e.dataset.t] ?? e.dataset.def;
+    e.textContent = EDIT ? raw : SC.fill(raw, base());
+  });
+}
+
+async function post(data) {
+  const r = await fetch('/api/study', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { r, j };
+}
+
+/* ---------- 다가오는 모임 ---------- */
+function drawSessions() {
+  const box = $('#sList'); box.textContent = '';
+  const list = SC.sessions(CFG).slice(0, 4);
+  const empty = $('#sEmpty'); if (empty) empty.remove();
+  if (!list.length) { box.after(Object.assign(el('div', 'sempty', T('home.sessEmpty')), { id: 'sEmpty' })); box.hidden = true; return; }
+  box.hidden = false;
+  for (const s of list) {
+    const c = el('div', 'sc');
+    if (s.fee === 'drink') c.append(el('span', 'tag', T('home.sessCafe')));
+    else if (s.kind === 'extra') c.append(el('span', 'tag', T('home.sessExtra')));
+    c.append(el('span', 'd', SC.label(s.date)), el('span', 't', s.title),
+      el('span', 'm', T('home.sessMeta', { 시작: s.start, 끝: s.end, 장소: s.place, 비용: SC.feeText(s.fee) })));
+    const a = el('a', null, T('home.sessCta')); a.href = 'study.html'; c.append(a);
+    box.append(c);
+  }
+}
+
+/* ---------- 함께한 시간: 이번 달·전체 회차 + 최근 사진 6장 ---------- */
+async function loadActivity() {
+  try { const { j } = await post({ action: 'activity' }); if (j && j.ok) ACT = j; } catch (e) {}
+  drawGallery();
+}
+function drawGallery() {
+  const sec = $('#gal');
+  if (!ACT || !ACT.sessions.length) { sec.hidden = !EDIT; return; }
+  const ym = ACT.today.slice(0, 7);
+  $('#gMonth').textContent = T('home.galCount', { n: ACT.sessions.filter(s => s.date.startsWith(ym)).length });
+  $('#gTotal').textContent = T('home.galCount', { n: ACT.sessions.length });
+  const photos = [];
+  for (const s of ACT.sessions) for (const p of s.photos.slice().reverse()) photos.push({ ...p, s }); // 최근 회차·최근 사진 먼저
+  const grid = $('#pGrid'); grid.textContent = '';
+  for (const p of photos.slice(0, 6)) {
+    const f = el('figure'), img = el('img'); img.loading = 'lazy';
+    img.alt = p.caption || SC.label(p.s.date) + ' 스터디 활동 사진';
+    img.src = '/api/study-photo?id=' + encodeURIComponent(p.id);
+    const cap = el('figcaption', null, p.caption || '');
+    cap.append(el('small', null, T('home.galPeople', { 날짜: SC.label(p.s.date), n: p.s.count })));
+    f.append(img, cap); grid.append(f);
+  }
+  grid.hidden = !photos.length;
+  sec.hidden = false;
+}
+
+/* ---------- 관리 화면에서 바꾸면 열려 있는 홈페이지에도 20초 안에 반영 ---------- */
+let REV = null, revBusy = false;
+async function checkRev() {
+  if (EDIT || revBusy || document.hidden) return;
+  revBusy = true;
+  try {
+    const { j } = await post({ action: 'rev' });
+    if (j && j.ok && REV != null && j.rev !== REV) {
+      const { j: c } = await post({ action: 'config' });
+      if (c && c.ok) { CFG = SC.merge(c.config); REV = c.rev; } else REV = j.rev;
+      applyTexts(); drawSessions(); loadActivity();
+    } else if (j && j.ok && REV == null) REV = j.rev;
+  } catch (e) {}
+  revBusy = false;
+}
+
+/* ---------- 문구 편집 모드 (관리 화면 안에서 index.html?edit=1) ---------- */
+function enterEdit() {
+  const css = document.createElement('style');
+  css.textContent = `[data-t][contenteditable]{outline:1px dashed #0857E0;outline-offset:2px;border-radius:4px;cursor:text;min-width:2em}
+  [data-t][contenteditable]:hover,[data-t][contenteditable]:focus{background:rgba(255,176,0,.22);outline:2px solid #FFB000}
+  .hero [data-t][contenteditable],.next [data-t][contenteditable],.last [data-t][contenteditable],.top [data-t][contenteditable]{outline-color:#FFB000}
+  .top{position:static}
+  .msgs{background:#fff}.msgs .mrow{display:grid;gap:2px;padding:10px 0;border-top:1px solid #E8EBEF}.msgs small{color:#3C4A64;font-size:12px}
+  .edit-note{background:#FFF4D6;color:#0B1B40;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:14px}`;
+  document.head.append(css);
+  document.querySelectorAll('details').forEach(d => { d.open = true; });
+  if (!ACT || !ACT.sessions.length) $('#gal .wrap').append(el('div', 'edit-note', '사진이 아직 없어서 방문자에게는 이 칸이 숨겨져 있어요. 관리 화면 \'월 누적 · 사진\'에서 사진을 올리면 나타나요.'));
+  $('#next .wrap').insertBefore(el('div', 'edit-note', '모임 카드는 관리 화면 \'모임 개설\' 탭의 일정이 자동으로 들어가요. 카드 안 글은 아래 \'그때그때 만들어지는 문구\'에서 고쳐요.'), $('#sList'));
+  const sec = el('section', 'band msgs'), wrap = el('div', 'wrap');
+  wrap.append(el('h2', 'sec-title', '그때그때 만들어지는 문구'), el('p', 'sec-sub', '모임 카드·사진 칸처럼 자료를 넣어 만드는 글이에요. {중괄호} 칸은 실제 값으로 바뀌니 그대로 두세요.'));
+  for (const [k, [desc, def]] of Object.entries(MSG)) {
+    const row = el('div', 'mrow'), v = el('div', null, CFG.texts[k] ?? def);
+    v.dataset.t = k; v.dataset.def = def; row.append(el('small', null, desc), v); wrap.append(row);
+  }
+  sec.append(wrap); $('footer').before(sec);
+  const all = () => document.querySelectorAll('[data-t]');
+  all().forEach(e => {
+    e.setAttribute('contenteditable', 'plaintext-only');
+    if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true');
+    e.spellcheck = false;
+  });
+  document.addEventListener('input', e => {
+    const t = e.target.closest && e.target.closest('[data-t]'); if (!t) return;
+    document.querySelectorAll(`[data-t="${t.dataset.t}"]`).forEach(o => { if (o !== t) o.textContent = t.innerText; });
+  });
+  document.addEventListener('click', e => { if (e.target.closest('a,button,summary')) e.preventDefault(); }, true);
+  document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('summary') && !e.target.closest('[data-t]')) e.preventDefault(); }, true);
+  const read = e => e.innerText.replace(/\r/g, '').replace(/\n$/, '');
+  window.StudyEdit = {
+    collect() {
+      const out = {}, seen = new Set();
+      all().forEach(e => {
+        const k = e.dataset.t; if (seen.has(k) || !k.startsWith('home.')) return; seen.add(k);
+        const v = read(e); if (v !== e.dataset.def) out[k] = v;
+      });
+      return out;
+    },
+  };
+  window.dispatchEvent(new Event('study-edit-ready'));
+}
+
+/* ---------- 시작 ---------- */
+setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
+(async () => {
+  try { const { j } = await post({ action: 'config' }); if (j && j.ok) { CFG = SC.merge(j.config); REV = j.rev ?? 0; } } catch (e) {}
+  applyTexts();
+  document.documentElement.classList.remove('wait');
+  drawSessions();
+  await loadActivity();
+  if (EDIT) { enterEdit(); return; }
+  setInterval(checkRev, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkRev(); });
+})();
+}
+
+</script>
+</body>
+</html>

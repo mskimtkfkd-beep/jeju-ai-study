@@ -124,6 +124,9 @@ button,input{font:inherit;font-size:16px}
 .s b{display:block;font-size:17px;white-space:nowrap}.s span{font-size:14px;color:var(--soft)}
 .s .btn{width:auto;min-height:44px;padding:0 18px;font-size:15px}
 .s.done{background:var(--tint);border-color:var(--tint)}
+.s .act{display:grid;justify-items:center;gap:4px}
+.s .act .cnt{font-size:13px;font-weight:700;color:var(--sig);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.s .act .cnt.zero{color:var(--soft);font-weight:400}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--cloud);border-radius:12px;padding:4px;margin-bottom:16px}
 .segb{min-height:44px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--soft);cursor:pointer}.segb[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,27,64,.15)}
 .place{display:block;font-size:14px;color:var(--soft)}
@@ -259,7 +262,7 @@ button,input{font:inherit;font-size:16px}
   <div id="memIn" hidden><p class="memcnt" id="memCnt"></p><div class="nicks" id="memList"></div></div>
 </div></section>
 
-<footer class="band" style="padding-block:24px"><span data-t="footer">성장이 존재하는 커뮤니티 (가칭) · 운영 나초 · 스레드 @nicehanchoice</span></footer>
+<footer class="band" style="padding-block:24px"><a href="index.html" style="color:var(--navy);font-weight:700;margin-right:10px" data-t="footer.home">‹ 홈페이지</a><span data-t="footer">성장이 존재하는 커뮤니티 (가칭) · 운영 나초 · 스레드 @nicehanchoice</span></footer>
 
 <script>
 /* study-common.js */
@@ -353,6 +356,8 @@ const MSG = {
   'join.cancel': ['신청 취소 버튼', '신청 취소'],
   'join.cancelConfirm': ['취소를 한 번 더 확인', '한 번 더 누르면 취소'],
   'join.canceling': ['취소하는 중', '취소 중…'],
+  'join.count': ['참여 버튼 위 신청 인원 — {인원}', '지금 {인원}명 신청'],
+  'join.countZero': ['아직 아무도 신청하지 않은 모임', '첫 신청을 기다려요'],
   'pay.title': ['회비 안내 제목', '회비 안내'],
   'pay.titleDrink': ['음료값 모임 안내 제목', '비용 안내'],
   'pay.msg': ['신청 완료 — {날짜} {시간} {장소} {회비}', '{날짜} {시간} · {장소} 모임 신청이 접수됐어요. 아래 방법 중 편한 걸로 회비 {회비}을 내주세요.'],
@@ -436,8 +441,23 @@ async function checkRev() {
   } catch (e) {}
   revBusy = false;
 }
+// 로그인해서 모임 목록을 보고 있으면 신청 인원수도 20초마다 새로 받아요
+async function refreshCounts() {
+  if (EDIT || !me || document.hidden || $('#stepJoin').hidden) return;
+  try {
+    const j = await api({ action: 'join-counts', name: me.name, password: me.password });
+    if (JSON.stringify(j.counts) === JSON.stringify(me.counts)) return;
+    me.counts = j.counts;
+    document.querySelectorAll('#sess .s').forEach((row, i) => {
+      const s = SC.sessions(CFG)[i], c = row.querySelector('.cnt'); if (!s || !c) return;
+      const n = me.counts[s.date] || 0;
+      c.className = 'cnt' + (n ? '' : ' zero'); c.textContent = n ? T('join.count', { 인원: n }) : T('join.countZero');
+    });
+  } catch (e) {}
+}
 function startLive() {
   setInterval(checkRev, 20000);
+  setInterval(refreshCounts, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkRev(); });
 }
 
@@ -487,7 +507,7 @@ function init() {
     const b = $('#sBtn'), keep = [...b.childNodes]; b.disabled = true; b.textContent = T('btn.checking');
     try {
       const j = await api(isNew ? { action: 'signup', name, password, phone: $('#ph').value, question, answer: $('#qa').value, consent: true } : { action: 'login', name, password });
-      me = { name: j.name, password, joined: j.joined || [] };
+      me = { name: j.name, password, joined: j.joined || [], counts: j.counts || {} };
       remember.set(j.name); $('#pw').value = '';
       showJoin(); onAuthChange();
     } catch (x) { err.textContent = x.message; }
@@ -516,7 +536,9 @@ function showJoin() {
     info.append(b, el('span', null, s.title), el('span', 'place', T('join.place', { 장소: s.place, 회비: SC.feeText(s.fee), 시작: s.start, 끝: s.end })));
     const btn = el('button', 'btn', done ? T('join.cancel') : T('join.btn'));
     if (done) { btn.classList.add('ghost'); btn.onclick = () => cancel(s, btn); } else btn.onclick = () => join(s, btn);
-    row.append(info, btn); box.append(row);
+    const n = (me.counts || {})[s.date] || 0, act = el('div', 'act');
+    act.append(el('span', 'cnt' + (n ? '' : ' zero'), n ? T('join.count', { 인원: n }) : T('join.countZero')), btn);
+    row.append(info, act); box.append(row);
     if (done) { // 신청한 모임: 일정 부분을 누르면 이 모임 이야기방이 열려요
       const hint = el('span', 'chathint', chatDate === s.date ? T('chat.close') : T('chat.open'));
       info.append(hint); info.classList.add('open-chat');
@@ -532,21 +554,24 @@ async function join(s, btn) {
   btn.disabled = true; btn.textContent = T('join.ing'); $('#jErr').textContent = '';
   try {
     const j = await api({ action: 'join', name: me.name, password: me.password, date: s.date, session: { title: s.title, time: s.start, place: s.place, fee: SC.feeText(s.fee) } });
-    me.joined = j.joined; showJoin(); showPay(s);
+    me.joined = j.joined; me.counts = j.counts || me.counts; chatDate = s.date; showJoin(); showPay(s, true);
   } catch (x) { btn.disabled = false; btn.textContent = T('join.btn'); $('#jErr').textContent = x.message; }
 }
 async function cancel(s, btn) {
   if (!btn.dataset.c) { btn.dataset.c = 1; btn.textContent = T('join.cancelConfirm'); return; }
   btn.disabled = true; btn.textContent = T('join.canceling'); $('#jErr').textContent = '';
-  try { const j = await api({ action: 'cancel', name: me.name, password: me.password, date: s.date }); me.joined = j.joined; showJoin(); $('#stepPay').hidden = true; }
+  try { const j = await api({ action: 'cancel', name: me.name, password: me.password, date: s.date }); me.joined = j.joined; me.counts = j.counts || me.counts; showJoin(); $('#stepPay').hidden = true; }
   catch (x) { btn.disabled = false; btn.textContent = T('join.cancel'); $('#jErr').textContent = x.message; }
 }
-function showPay(s) {
+function showPay(s, chatOpen) {
   const drink = s.fee === 'drink' || Number(s.fee) === 0, v = { 날짜: SC.label(s.date), 시간: s.start, 장소: s.place, 회비: SC.feeText(s.fee), 끝: s.end };
   $('#payFee').hidden = drink; $('#payDrink').hidden = !drink;
   $('#payTitle').textContent = T(drink ? 'pay.titleDrink' : 'pay.title');
   $('#payMsg').textContent = T(drink ? 'pay.msgDrink' : 'pay.msg', v);
-  $('#stepPay').hidden = false; $('#stepPay').scrollIntoView({ behavior: 'smooth' });
+  $('#stepPay').hidden = false;
+  // 방금 참여했으면 바로 아래 열린 이야기방이 보이게, 아니면 회비 안내로
+  const chat = chatOpen && $('#sess .chat');
+  (chat || $('#stepPay')).scrollIntoView({ behavior: 'smooth', block: chat ? 'center' : 'start' });
 }
 
 /* ---------- 모임 이야기방: 신청한 모임 일정을 누르면 열려요 (5초마다 새 메시지 확인) ---------- */

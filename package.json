@@ -2,7 +2,7 @@
   "name": "jeju-ai-study",
   "private": true,
   "type": "module",
-  "description": "제주 AI 스터디 신청 페이지 + 관리 화면 (Netlify Functions + Blobs)",
+  "description": "제주 AI 스터디 홈페이지 + 신청 페이지 + 관리 화면 (Netlify Functions + Blobs)",
   "dependencies": {
     "@netlify/blobs": "^11.1.12"
   },

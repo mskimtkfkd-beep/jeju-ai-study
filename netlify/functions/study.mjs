@@ -89,9 +89,18 @@ async function login(nick, password) {
   return m;
 }
 async function joinedDates(nick) {
+  return (await joinState(nick)).joined;
+}
+// 내가 신청한 날짜 + 오늘 이후 모임별 신청 인원수 (이름은 내보내지 않아요)
+async function joinState(nick) {
   const { blobs } = await joins().list();
-  const k = nickKey(nick);
-  return blobs.map((b) => b.key).filter((key) => key.endsWith("/" + k)).map((key) => key.split("/")[0]);
+  const k = nickKey(nick), today = kstToday(), counts = {}, joined = [];
+  for (const { key } of blobs) {
+    const date = key.split("/")[0];
+    if (key.endsWith("/" + k)) joined.push(date);
+    if (okDate(date) && date >= today) counts[date] = (counts[date] || 0) + 1;
+  }
+  return { joined, counts };
 }
 function setPassword(m, pw) { m.salt = randomBytes(16).toString("hex"); m.hash = hash(pw, m.salt); }
 
@@ -124,7 +133,7 @@ export default async (req) => {
   if (action === "login") {
     const m = await login(body.name, body.password);
     if (!m) return fail("닉네임 또는 비밀번호가 맞지 않아요.", 401);
-    return json({ ok: true, name: m.name, joined: await joinedDates(m.name) });
+    return json({ ok: true, name: m.name, ...(await joinState(m.name)) });
   }
 
   // 비밀번호 찾기 1단계: 닉네임으로 질문 확인
@@ -167,7 +176,13 @@ export default async (req) => {
         at: new Date().toISOString(),
       });
     } else await joins().delete(key);
-    return json({ ok: true, joined: await joinedDates(m.name) });
+    return json({ ok: true, ...(await joinState(m.name)) });
+  }
+  // 로그인한 스터디원: 모임별 신청 인원수 새로 받기 (20초마다)
+  if (action === "join-counts") {
+    const m = await login(body.name, body.password);
+    if (!m) return fail("닉네임 또는 비밀번호가 맞지 않아요.", 401);
+    return json({ ok: true, ...(await joinState(m.name)) });
   }
 
   // 활동 사진 목록 (누구나)

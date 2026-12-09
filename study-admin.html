@@ -61,7 +61,7 @@ td.ph{white-space:nowrap}
 .kind{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;background:#E1EDFB;color:var(--navy);font-weight:700}
 .kind.extra{background:var(--gold)}.kind.off{background:#fff;border:1px solid var(--line)}
 .warn{background:#FFF4D6;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
-#tFrame{width:100%;height:78vh;border:1px solid var(--line);border-radius:14px;background:#fff}
+#tFrame,#hFrame{width:100%;height:78vh;border:1px solid var(--line);border-radius:14px;background:#fff}
 .sticky{position:sticky;top:0;background:#fff;padding:8px 0;z-index:2;align-items:center}
 code{background:var(--cloud);border-radius:6px;padding:1px 6px;font-size:13px}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hrow .btn{min-height:38px;font-size:14px}
@@ -91,7 +91,7 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
 </style>
 </head>
 <body>
-<header><div class="hrow"><h1>스터디 관리</h1><button type="button" class="btn" id="aEdit" hidden>관리 화면 글자 고치기</button></div><div style="color:#E1EDFB;font-size:14px">운영자 전용 · 관리자 키는 이 기기에 저장되지 않아요</div></header>
+<header><div class="hrow"><h1>스터디 관리</h1><button type="button" class="btn" id="aEdit" hidden>관리 화면 글자 고치기</button></div><div style="color:#E1EDFB;font-size:14px">운영자 전용 · 관리자 키는 이 기기에 저장되지 않아요 · <a href="index.html" target="_blank" rel="noopener" style="color:#fff">홈페이지 열기</a> · <a href="study.html" target="_blank" rel="noopener" style="color:#fff">신청 페이지 열기</a></div></header>
 <aside id="aDrawer" hidden aria-label="관리 화면 글자 고치기">
   <div class="dh"><b>관리 화면 글자 고치기</b><button type="button" class="btn mini" id="aClose">끝내기</button></div>
   <p class="dhint">화면의 글자를 누르면 여기 그 줄로 와요. 고친 뒤 '저장'을 누르세요. <code>{n}</code> <code>{날짜}</code> 같은 칸은 숫자·날짜가 들어가는 자리라 그대로 두세요. 사람 이름·날짜 같은 자료는 바꿀 수 없어요.</p>
@@ -108,6 +108,7 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
     <button type="button" role="tab" data-tab="photoBox">월 누적 · 사진</button>
     <button type="button" role="tab" data-tab="qnaBox">Q&amp;A <span class="cnt" id="qnaCnt" hidden></span></button>
     <button type="button" role="tab" data-tab="textBox">문구 편집</button>
+    <button type="button" role="tab" data-tab="homeBox">홈페이지 문구</button>
   </nav>
 
   <section id="meetBox" class="tabp" hidden>
@@ -152,6 +153,13 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
     <p class="warn" id="acctWarn" hidden>계좌번호가 아직 예시 그대로예요. 아래 '① 계좌이체' 칸에서 실제 계좌로 바꿔주세요.</p>
     <div class="bar sticky"><button type="button" class="btn pri" id="tSave">문구 저장</button><button type="button" class="btn" id="tUndo">저장 전으로 되돌리기</button><button type="button" class="btn" id="tDefault">모두 기본 문구로</button><span class="hint" id="tMsg"></span></div>
     <iframe id="tFrame" title="신청 페이지 문구 편집"></iframe>
+  </section>
+
+  <section id="homeBox" class="tabp" hidden>
+    <p class="hint">아래는 실제 홈페이지(사이트 첫 화면)예요. <b>점선 글자를 눌러 바로 고친 뒤 '홈페이지 문구 저장'</b>을 누르세요. 자주 묻는 질문은 모두 펼쳐 두었어요.<br>
+    다가오는 모임 카드는 '모임 개설' 탭 일정이, 사진은 '월 누적 · 사진' 탭에 올린 사진이 자동으로 들어가요. <code>{요일} {시작} {끝} {회비} {장소} {문의처}</code> 칸도 자동으로 채워져요.</p>
+    <div class="bar sticky"><button type="button" class="btn pri" id="hSave">홈페이지 문구 저장</button><button type="button" class="btn" id="hUndo">저장 전으로 되돌리기</button><button type="button" class="btn" id="hDefault">홈페이지 기본 문구로</button><span class="hint" id="hMsg"></span></div>
+    <iframe id="hFrame" title="홈페이지 문구 편집"></iframe>
   </section>
 
   <section id="photoBox" class="tabp" hidden>
@@ -263,7 +271,7 @@ let curTab='meetBox';
 function showTab(id){if(!document.getElementById(id))id='meetBox';curTab=id;
   document.querySelectorAll('.tabp').forEach(s=>s.hidden=s.id!==id);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
-  history.replaceState(null,'','#'+id);if(id==='qnaBox'&&KEY)loadQnaAdmin();if(id==='textBox'&&!$('#tFrame').src)$('#tFrame').src='study.html?edit=1'}
+  history.replaceState(null,'','#'+id);if(id==='qnaBox'&&KEY)loadQnaAdmin();if(id==='textBox'&&!$('#tFrame').src)$('#tFrame').src='study.html?edit=1';if(id==='homeBox'&&!$('#hFrame').src)$('#hFrame').src='index.html?edit=1'}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 /* ---------- 모임 개설 (설정은 서버에 저장 → 신청 페이지가 읽어요) ---------- */
@@ -322,7 +330,14 @@ function drawMeetings(){const box=$('#mList');box.textContent='';
 
 /* ---------- 문구 편집: 신청 페이지를 편집 모드로 띄워서 글자를 바로 고쳐요 ---------- */
 const acctWarn=()=>{$('#acctWarn').hidden=!!CFG.texts['pay.account']};
-const adminOnly=()=>Object.fromEntries(Object.entries(CFG.texts).filter(([k])=>k.startsWith('admin.')));
+/* 문구는 화면마다 따로 저장돼요: 신청 페이지 문구를 저장해도 홈페이지(home.)·관리 화면(admin.) 글자는 그대로예요 */
+const adminOnly=()=>Object.fromEntries(Object.entries(CFG.texts).filter(([k])=>k.startsWith('admin.')||k.startsWith('home.')));
+const notHome=()=>Object.fromEntries(Object.entries(CFG.texts).filter(([k])=>!k.startsWith('home.')));
+$('#hSave').onclick=async()=>{const w=$('#hFrame').contentWindow;if(!w||!w.StudyEdit){$('#hMsg').textContent=A('페이지를 아직 불러오는 중이에요');return}
+  const t=w.StudyEdit.collect();CFG.texts={...notHome(),...t};try{await saveConfig(A('홈페이지 문구를 저장했어요 · 바꾼 문구 {n}개',{n:Object.keys(t).length}));$('#hMsg').textContent=''}catch(x){$('#e').textContent=x.message}};
+$('#hUndo').onclick=()=>{$('#hFrame').contentWindow.location.reload();$('#hMsg').textContent=A('저장된 문구로 다시 불러왔어요')};
+$('#hDefault').onclick=async()=>{const b=$('#hDefault');if(!b.dataset.c){b.dataset.c=1;b.textContent=A('홈페이지에서 바꾼 문구가 모두 사라져요 · 한 번 더');return}
+  delete b.dataset.c;b.textContent=A('홈페이지 기본 문구로');CFG.texts=notHome();try{await saveConfig(A('홈페이지를 기본 문구로 되돌렸어요'));$('#hFrame').contentWindow.location.reload()}catch(x){$('#e').textContent=x.message}};
 $('#tSave').onclick=async()=>{const w=$('#tFrame').contentWindow;if(!w||!w.StudyEdit){$('#tMsg').textContent=A('페이지를 아직 불러오는 중이에요');return}
   const t=w.StudyEdit.collect();CFG.texts={...adminOnly(),...t};try{await saveConfig(A('문구를 저장했어요 · 바꾼 문구 {n}개',{n:Object.keys(t).length}));$('#tMsg').textContent=''}catch(x){$('#e').textContent=x.message}};
 $('#tUndo').onclick=()=>{$('#tFrame').contentWindow.location.reload();$('#tMsg').textContent=A('저장된 문구로 다시 불러왔어요')};
