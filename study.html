@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ko" class="wait">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제주 AI 스터디 신청</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 옆자리 선배의 초대장 — 친근하고 겸손하게
+   IDEA: 토요일 저녁 강의실 문 앞의 출석부
+   PICTURE: 네이비 슬랩 위 '막힌 화면 들고 오세요' + 12석 좌석
+   COLOUR and TYPE: 나초 브랜드 — 네이비 #0B1B40, 블루 #0857E0(버튼만), 골드 #FFB000(5% 미만), Pretendard
+   LAYOUT: 초대 문구 → 가입(이름·연락처) → 회차 고르고 참여 → 회비 안내
+   TEXT: data-t="키"가 붙은 글자는 관리 화면 '문구 편집'에서 바꿔요. 여기 적힌 글은 기본값이에요. */
+:root{color-scheme:light;--navy:#0B1B40;--sig:#0857E0;--gold:#FFB000;--tint:#E1EDFB;--cloud:#F2F4F6;--line:#CBD0D7;--soft:#3C4A64;--err:#C0392B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--navy);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
+button,input{font:inherit;font-size:16px}
+[data-t]{white-space:pre-line}
+/* 관리 화면에서 줄을 바꿔 쓴 글은 여기서도 줄이 바뀌어요 */
+.err,.sub,.btn,.tag,.place,.note,#hi,#payTitle,#payMsg,#gSub,.rnd .no,.rnd .meta,.wait-box,.chat h3,.csub,.chathint,.cerr,.qempty,.qwho,.qst,.qa .q,.qa .a,.qerr,.memcnt,figcaption,.s span{white-space:pre-line}
+.wait [data-t]{visibility:hidden}
+.band{padding:clamp(24px,5vw,56px) max(5vw,16px)}.wrap{max-width:720px;margin:0 auto}
+.btn{min-height:52px;width:100%;border-radius:12px;border:0;background:var(--sig);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);min-height:44px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<style>
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero svg{position:absolute;right:-110px;top:-110px;width:360px;height:360px;opacity:.55;pointer-events:none}
+.kick{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:var(--tint);padding-right:76px}.kick i{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.hero h1{font-size:clamp(30px,6vw,46px);font-weight:800;margin:12px 0 10px}
+.hero p{margin:0;color:var(--tint)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;position:relative}
+.fact{background:rgba(255,255,255,.08);border:1px solid rgba(225,237,251,.25);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font-size:18px}.fact span{font-size:13px;color:var(--tint)}
+/* Q&A: 오른쪽 위 원의 한가운데 금색 점 → 말풍선 */
+.qdot{position:absolute;right:48px;top:48px;width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer;z-index:4;display:grid;place-items:center;padding:0}
+.qdot i{width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(255,176,0,.22);animation:qpulse 2.4s ease-in-out infinite}
+.qdot span{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
+.qdot[aria-expanded=true] i{animation:none;box-shadow:0 0 0 8px rgba(255,176,0,.35)}
+.qdot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@keyframes qpulse{50%{box-shadow:0 0 0 11px rgba(255,176,0,.08)}}
+.qbub{position:absolute;right:12px;top:112px;width:min(360px,calc(100% - 24px));background:#fff;color:var(--navy);border-radius:16px;padding:14px;z-index:5;box-shadow:0 12px 32px rgba(6,18,48,.35);display:flex;flex-direction:column;gap:8px;max-height:min(600px,80vh);overflow:auto}
+.qbub[hidden]{display:none}
+.qbub::before{content:"";position:absolute;top:-9px;right:48px;border:10px solid transparent;border-top:0;border-bottom-color:#fff}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.qhead b{font-size:17px}
+.qmin{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:18px;line-height:1;cursor:pointer;flex:none}
+.qbub .qsub{margin:0;font-size:13px;color:var(--soft)}
+.qlist{overflow:auto;display:grid;gap:8px;align-content:start;min-height:90px;max-height:260px;flex:none}
+.qin{display:grid;gap:8px}.qin[hidden],.qlock[hidden]{display:none}
+.qlock{display:grid;gap:10px;background:var(--cloud);border-radius:12px;padding:12px;font-size:14px;color:var(--soft)}.qlock .btn{min-height:44px;font-size:15px}
+.qtabs{display:grid;grid-template-columns:1fr 1fr;background:var(--cloud);border-radius:10px;padding:3px}
+.qtabs button{min-height:38px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--soft);cursor:pointer}.qtabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,27,64,.15)}
+.qwho{font-size:13px;font-weight:700;color:var(--navy)}
+.qst{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;background:var(--gold);color:var(--navy)}.qst.done{background:var(--sig);color:#fff}
+.qa .a.waiting{color:var(--soft);font-size:13px}
+.qa{background:var(--cloud);border-radius:12px;padding:10px 12px;font-size:14px}
+.qa .q{font-weight:700;white-space:pre-line}.qa .q small{display:block;font-weight:500;color:var(--soft);font-size:12px}
+.qa .a{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);white-space:pre-line}.qa .a em{font-style:normal;font-weight:800;color:var(--sig);font-size:12px;display:block}
+.qempty{font-size:13px;color:var(--soft);background:var(--cloud);border-radius:12px;padding:10px 12px}
+#qForm{display:grid;gap:6px}
+#qForm textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;color:var(--navy);resize:vertical}
+.qerr{font-size:13px;min-height:18px;color:var(--soft)}.qerr.bad{color:var(--err)}
+#qSend{min-height:44px;font-size:15px}
+@media(max-width:480px){.qbub{max-height:70vh}}
+</style>
+<header class="hero band">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#2C77F0"><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="98" stroke="#FFB000" stroke-width=".8"/></g></svg>
+  <button type="button" class="qdot" id="qDot" aria-expanded="false" aria-controls="qBox" aria-label="Q&amp;A 열기"><i></i><span>Q&amp;A</span></button>
+  <div class="qbub" id="qBox" role="dialog" aria-labelledby="qTitle" hidden>
+    <div class="qhead"><b id="qTitle" data-t="qna.title">Q&amp;A · 무엇이든 물어보세요</b><button type="button" class="qmin" id="qMin" aria-label="Q&amp;A 접기">–</button></div>
+    <p class="qsub" data-t="qna.sub">스터디원끼리 묻고 답하는 공간이에요. 내 질문의 답은 '내 질문'에서, 다른 분들 질문은 '모두의 Q&amp;A'에서 볼 수 있어요.</p>
+    <div class="qlock" id="qLock">
+      <span data-t="qna.lock">로그인한 스터디원만 질문하고 답변을 볼 수 있어요.</span>
+      <button type="button" class="btn" id="qGoLogin"><span data-t="qna.goLogin">로그인하러 가기</span></button>
+    </div>
+    <div class="qin" id="qIn" hidden>
+      <div class="qtabs" role="tablist"><button type="button" role="tab" id="qtMine" aria-selected="true"><span data-t="qna.tabMine">내 질문</span></button><button type="button" role="tab" id="qtAll" aria-selected="false"><span data-t="qna.tabAll">모두의 Q&amp;A</span></button></div>
+      <div class="qlist" id="qList"></div>
+      <form id="qForm" novalidate>
+        <div class="qwho" id="qWho"></div>
+        <textarea id="qText" maxlength="500" rows="3" placeholder="궁금한 점을 적어주세요" data-ph="ph.qText"></textarea>
+        <div class="qerr" id="qErr" role="status"></div>
+        <button class="btn" id="qSend"><span data-t="qna.send">질문 보내기</span></button>
+      </form>
+    </div>
+  </div>
+  <div class="wrap" style="position:relative">
+    <div class="kick"><i></i><span data-t="hero.kicker">성장이 존재하는 커뮤니티 (가칭) · 제주</span></div>
+    <h1 data-t="hero.title">막힌 AI 화면,
+들고 오세요. 같이 풀어요.</h1>
+    <p data-t="hero.lead">“AI 써봤는데 별로던데요?” 그 결과물을 72인치 TV에 띄워 같이 다시 해봐요. 초보도 고수도 함께합니다.</p>
+    <div class="facts">
+      <div class="fact"><b data-t="fact1.big">매주 {요일} {시작}~{끝}</b><span data-t="fact1.small">평일 저녁 벙은 카페에서도 열려요</span></div>
+      <div class="fact"><b data-t="fact2.big">12석</b><span data-t="fact2.small">{장소}</span></div>
+      <div class="fact"><b data-t="fact3.big">{요일}요 정기 {회비}</b><span data-t="fact3.small">공간 · 음료 · 간식 포함 / 카페 벙은 본인 음료값</span></div>
+      <div class="fact"><b data-t="fact4.big">노트북 지참</b><span data-t="fact4.small">내 화면을 TV에 연결해요</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.step{border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.step h2{font-size:22px;margin-bottom:4px}.step .sub{color:var(--soft);font-size:15px;margin:0 0 14px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:14px;margin-right:8px;vertical-align:2px}
+.f{display:grid;gap:4px;margin-bottom:12px}.f label{font-weight:600;font-size:15px}
+.f input{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;width:100%}
+.agree{background:var(--cloud);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--soft);margin-bottom:12px}
+.agree table{width:100%;border-collapse:collapse;margin:6px 0}.agree td{padding:4px 0;vertical-align:top}.agree td:first-child{width:7em;font-weight:600;color:var(--navy)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.check input{width:22px;height:22px;flex:none}
+.err{color:var(--err);font-size:14px;min-height:20px;margin:4px 0 8px}
+.hello{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--sig);text-decoration:underline;cursor:pointer;min-height:44px;font-size:14px}
+.sess{display:grid;gap:10px}
+.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.s b{display:block;font-size:17px;white-space:nowrap}.s span{font-size:14px;color:var(--soft)}
+.s .btn{width:auto;min-height:44px;padding:0 18px;font-size:15px}
+.s.done{background:var(--tint);border-color:var(--tint)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--cloud);border-radius:12px;padding:4px;margin-bottom:16px}
+.segb{min-height:44px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--soft);cursor:pointer}.segb[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,27,64,.15)}
+.place{display:block;font-size:14px;color:var(--soft)}
+.sel{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;width:100%;background:#fff;font:inherit;font-size:16px;color:var(--navy)}
+#qc{margin-top:6px}
+.qbox{background:var(--tint);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700}
+/* 모임 이야기방 */
+.s .info.open-chat{cursor:pointer;border-radius:8px}.s .info.open-chat:hover b{color:var(--sig)}
+.s .info.open-chat:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.chathint{display:inline-block;margin-top:4px;font-size:13px!important;font-weight:700;color:var(--sig)!important}
+.chat{border:1px solid var(--sig);border-radius:12px;padding:12px;display:grid;gap:8px;background:#fff;margin-top:-4px}
+.chat h3{font-size:15px}.chat .csub{font-size:12px;color:var(--soft)}
+.clog{max-height:320px;overflow:auto;display:grid;gap:6px;align-content:start;background:var(--cloud);border-radius:10px;padding:10px}
+.msg{max-width:85%;justify-self:start;background:#fff;border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(11,27,64,.08)}
+.msg small{display:block;font-size:11px;color:var(--soft);font-weight:600}
+.msg.me{justify-self:end;background:var(--tint);border-radius:12px 12px 4px 12px}
+.msg.admin small{color:var(--sig)}
+.cform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.cform textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;resize:none;min-height:44px}
+.cform .btn{width:auto;min-height:44px;padding:0 16px;font-size:15px}
+.cerr{font-size:13px;color:var(--err);min-height:0}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--gold);color:var(--navy);font-weight:700;margin-left:6px;vertical-align:2px}
+</style>
+<style>
+.gal{background:var(--cloud)}.gal h2{font-size:clamp(22px,4vw,30px);margin-bottom:4px}.gal .sub{color:var(--soft);margin:0 0 14px}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.gtop .cnt b{font-size:34px;font-weight:800;line-height:1.1;margin-right:6px}.gtop .cnt span{font-size:14px;color:var(--tint)}
+.mnav{display:flex;align-items:center;gap:8px;font-weight:700}
+.mnav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(225,237,251,.35);background:none;color:#fff;font-size:18px;cursor:pointer}.mnav button:disabled{opacity:.35;cursor:default}
+.rnd{margin-bottom:18px}.rnd h3{font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:2px}
+.rnd .no{background:var(--gold);color:var(--navy);border-radius:999px;padding:1px 10px;font-size:13px}
+.rnd .meta{font-size:14px;color:var(--soft);margin-bottom:8px}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.ph{flex:0 0 min(78%,300px);scroll-snap-align:start;margin:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(11,27,64,.12)}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#E8EBEF}
+.ph figcaption{padding:10px 12px;font-size:14px}
+.wait-box{border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--soft);font-size:14px;background:#fff}
+</style>
+<section class="band gal" id="gal" hidden><div class="wrap">
+  <h2 data-t="gal.title">우리가 함께한 시간</h2><p class="sub" data-t="gal.sub">막혔던 화면이 풀리던 순간들이에요. 회차마다 모아뒀어요.</p>
+  <div class="gtop"><div class="cnt"><b id="gCount">0회</b><span id="gSub"></span></div>
+    <div class="mnav"><button type="button" id="pv" aria-label="이전 달">‹</button><span id="gMonth"></span><button type="button" id="nx" aria-label="다음 달">›</button></div></div>
+  <div id="rounds"></div>
+</div></section>
+
+<main class="band"><div class="wrap">
+
+  <section class="step" id="stepSign">
+    <div class="seg" role="tablist"><button type="button" class="segb" id="tNew" aria-selected="true"><span data-t="sign.tabNew">처음이에요</span></button><button type="button" class="segb" id="tOld" aria-selected="false"><span data-t="sign.tabOld">이미 가입했어요</span></button></div>
+    <form id="signForm" novalidate>
+      <h2><span class="num">1</span><span data-t="sign.titleNew" data-new>가입하기</span><span data-t="sign.titleOld" data-old hidden>로그인</span></h2>
+      <p class="sub" data-t="sign.subNew" data-new>닉네임, 비밀번호, 휴대폰 번호만 있으면 돼요. 다음부터는 닉네임과 비밀번호로 바로 신청해요.</p>
+      <p class="sub" data-t="sign.subOld" data-old hidden>가입할 때 쓴 닉네임과 비밀번호를 넣어주세요.</p>
+      <div class="f"><label for="nm" data-t="sign.nick">닉네임</label><input id="nm" autocomplete="username" placeholder="예: 한라봉러버" data-ph="ph.nick"></div>
+      <div class="f"><label for="pw" data-t="sign.pw">비밀번호 (4자 이상)</label><input id="pw" type="password" autocomplete="new-password"></div>
+      <div id="newOnly">
+        <div class="f"><label for="ph" data-t="sign.phone">휴대폰 번호</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678" data-ph="ph.phone"></div>
+        <div class="f"><label for="qq" data-t="sign.question">비밀번호 찾기 질문</label><select id="qq" class="sel"></select><input id="qc" placeholder="직접 쓴 질문" data-ph="ph.customQ" hidden></div>
+        <div class="f"><label for="qa" data-t="sign.answer">질문의 답</label><input id="qa" autocomplete="off" placeholder="띄어쓰기·대소문자는 구분하지 않아요" data-ph="ph.answer"></div>
+        <div class="agree">
+          <b style="color:var(--navy)" data-t="agree.title">[필수] 개인정보 수집·이용 동의</b>
+          <table>
+            <tr><td data-t="agree.k1">수집 목적</td><td data-t="agree.v1">스터디 참여 신청 확인, 일정·회비 안내 연락</td></tr>
+            <tr><td data-t="agree.k2">수집 항목</td><td data-t="agree.v2">닉네임, 휴대폰 번호, 비밀번호·찾기 질문의 답(둘 다 암호화 저장)</td></tr>
+            <tr><td data-t="agree.k3">보유 기간</td><td data-t="agree.v3">마지막 참여일로부터 1년 또는 삭제 요청 시까지</td></tr>
+          </table>
+          <span data-t="agree.refuse">동의를 거부할 권리가 있으며, 거부하시면 온라인 신청은 어려워요. {문의처}로 문의해 주세요.</span>
+        </div>
+        <label class="check"><input type="checkbox" id="ok"> <span data-t="agree.check">위 내용에 동의합니다</span></label>
+      </div>
+      <div class="err" id="sErr" role="alert"></div>
+      <button class="btn" id="sBtn"><span data-t="sign.btnNew" data-new>가입하고 스터디 보기</span><span data-t="sign.btnOld" data-old hidden>로그인하고 스터디 보기</span></button>
+      <button type="button" class="link" id="forgot" hidden><span data-t="sign.forgot">비밀번호를 잊었어요</span></button>
+    </form>
+    <form id="resetForm" hidden novalidate>
+      <h2><span class="num">1</span><span data-t="reset.title">비밀번호 다시 정하기</span></h2>
+      <p class="sub" data-t="reset.sub">닉네임, 가입할 때 쓴 휴대폰 번호, 찾기 질문의 답이 모두 맞아야 바뀌어요. 5번 틀리면 잠기고, 그때는 운영자가 확인 후 도와드려요.</p>
+      <div class="f"><label for="rn" data-t="reset.nick">닉네임</label><input id="rn" autocomplete="username"></div>
+      <div id="rStep2" hidden>
+        <div class="qbox" id="rq"></div>
+        <div class="f"><label for="ra" data-t="reset.answer">질문의 답</label><input id="ra" autocomplete="off"></div>
+        <div class="f"><label for="rp" data-t="reset.phone">가입할 때 쓴 휴대폰 번호</label><input id="rp" type="tel" inputmode="numeric" placeholder="010-1234-5678" data-ph="ph.phone"></div>
+        <div class="f"><label for="rw" data-t="reset.newPw">새 비밀번호 (4자 이상)</label><input id="rw" type="password" autocomplete="new-password"></div>
+      </div>
+      <div class="err" id="rErr" role="alert"></div>
+      <button class="btn" id="rBtn">질문 확인</button>
+      <button type="button" class="link" id="rBack"><span data-t="reset.back">로그인으로 돌아가기</span></button>
+    </form>
+  </section>
+
+  <section class="step" id="stepJoin" hidden>
+    <div class="hello"><h2><span class="num">2</span><span id="hi">반가워요</span></h2><button class="link" id="reset"><span data-t="join.logout">로그아웃</span></button></div>
+    <p class="sub" data-t="join.sub">참여할 모임의 버튼을 눌러주세요. 누르면 바로 신청돼요. 장소와 비용은 모임마다 달라요.</p>
+    <div class="sess" id="sess"></div>
+    <div class="err" id="jErr" role="alert"></div>
+  </section>
+
+  <section class="step" id="stepPay" hidden>
+    <h2><span class="num">3</span><span id="payTitle">회비 안내</span></h2>
+    <p class="sub" id="payMsg"></p>
+    <style>
+    .pay{display:grid;gap:10px}.pay>div{background:var(--cloud);border-radius:12px;padding:14px}
+    .pay h3{font-size:17px;margin-bottom:4px}.acct{font-size:18px;font-weight:800;margin:6px 0;overflow-wrap:anywhere}
+    .note{font-size:14px;color:var(--soft);margin-top:12px}
+    </style>
+    <div class="pay" id="payFee">
+      <div><h3 data-t="pay.bankTitle">① 계좌이체</h3><div class="acct" id="acct" data-t="pay.account">[은행명] [계좌번호] (예금주 [이름])</div><button class="btn ghost" id="copyA">계좌번호 복사</button><div class="note" style="margin-top:6px" data-t="pay.bankNote">입금자명을 닉네임으로 바꿔서 보내주세요. 바꾸기 어려우면 문의처로 닉네임을 알려주세요.</div></div>
+      <div><h3 data-t="pay.cardTitle">② 현장 카드결제</h3><span data-t="pay.cardText">모임 당일 현장에서 카드로 결제할 수 있어요. 탐나는전(제주 지역화폐)도 사용 가능해요.</span></div>
+    </div>
+    <div class="pay" id="payDrink" hidden>
+      <div><h3 data-t="pay.drinkTitle">회비 없이, 본인 음료값만</h3><span data-t="pay.drinkText">카페에서 각자 마실 음료만 주문하시면 돼요. 따로 입금할 건 없어요.</span></div>
+    </div>
+    <p class="note" data-t="pay.contact">문의는 {문의처}</p>
+  </section>
+
+</div></main>
+
+<style>footer{background:var(--cloud);color:var(--soft);font-size:14px;text-align:center}</style>
+<style>
+.mem{border-top:1px solid var(--line)}.mem h2{font-size:clamp(22px,4vw,30px);margin-bottom:4px}.mem .sub{color:var(--soft);margin:0 0 14px}
+.memlock{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--cloud);border-radius:14px;padding:14px 16px;color:var(--soft);font-size:15px}
+.memlock[hidden]{display:none}
+.memlock .btn{width:auto;min-height:44px;padding:0 18px;font-size:15px}
+.memcnt{font-size:20px;font-weight:800;color:var(--navy);margin:0 0 12px}
+.nicks{display:flex;flex-wrap:wrap;gap:8px}
+.nick{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--cloud);color:var(--navy);font-weight:600}
+.nick.me{background:var(--navy);color:#fff}.nick.me small{color:var(--gold);font-weight:800;margin-left:4px}
+</style>
+<section class="band mem" id="memBox"><div class="wrap">
+  <h2 data-t="mem.title">함께하는 스터디원</h2>
+  <p class="sub" data-t="mem.sub">우리 스터디에 가입한 분들이에요. 닉네임만 보여요.</p>
+  <div class="memlock" id="memLocked"><span data-t="mem.locked">로그인하면 함께하는 스터디원을 볼 수 있어요.</span><button type="button" class="btn" id="memGoLogin"><span data-t="qna.goLogin">로그인하러 가기</span></button></div>
+  <div id="memIn" hidden><p class="memcnt" id="memCnt"></p><div class="nicks" id="memList"></div></div>
+</div></section>
+
+<footer class="band" style="padding-block:24px"><span data-t="footer">성장이 존재하는 커뮤니티 (가칭) · 운영 나초 · 스레드 @nicehanchoice</span></footer>
+
+<script>
+/* study-common.js */
+/* 신청 페이지(study.html)와 관리 화면(study-admin.html)이 같이 쓰는 기본값·모임 일정 계산
+   기본값은 관리 화면 '모임 개설' 탭에서 바꿔요. 여기 값은 아무것도 저장 안 됐을 때만 쓰여요. */
+window.StudyCommon = (() => {
+  const DEFAULTS = {
+    regular: { on: true, day: 6, start: '19:00', end: '21:00', fee: 20000, place: '책쟁이 AI CENTER 강의실', title: '토요 정기 스터디', weeksAhead: 4 },
+    meetings: [],   // 개설한 모임 { date, start, end, title, place, fee }  fee: 숫자(원) 또는 'drink'(본인 음료값)
+    skip: [],       // 정기 모임을 쉬는 날
+    texts: {},      // 화면 문구 바꾼 것 { 키: 문구 }
+  };
+  const DAYS = '일월화수목금토';
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = () => ymd(new Date());
+  const label = s => { const d = parse(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ')'; };
+  const feeText = f => f === 'drink' ? '본인 음료값' : Number(f) === 0 ? '무료' : Number(f).toLocaleString('ko-KR') + '원';
+
+  function merge(c) {
+    c = c || {};
+    return {
+      regular: { ...DEFAULTS.regular, ...(c.regular || {}) },
+      meetings: Array.isArray(c.meetings) ? c.meetings : [],
+      skip: Array.isArray(c.skip) ? c.skip : [],
+      texts: { ...(c.texts || {}) },
+    };
+  }
+
+  /* 앞으로 열릴 모임 목록: 정기 모임(기본값으로 자동) + 개설한 모임. 같은 날짜면 개설한 모임이 우선.
+     kind: 'regular'(기본값 그대로) | 'override'(정기 날짜를 고친 것) | 'extra'(따로 개설) */
+  function sessions(cfg, opts = {}) {
+    const c = merge(cfg), r = c.regular, t = opts.from || today(), out = new Map();
+    if (r.on) {
+      const d = parse(t); d.setDate(d.getDate() + ((Number(r.day) - d.getDay() + 7) % 7));
+      for (let i = 0; i < r.weeksAhead; i++) {
+        const k = ymd(d);
+        out.set(k, { date: k, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, kind: 'regular', skipped: c.skip.includes(k) });
+        d.setDate(d.getDate() + 7);
+      }
+    }
+    for (const m of c.meetings) {
+      if (!m.date || m.date < t) continue;
+      out.set(m.date, { ...m, kind: out.has(m.date) ? 'override' : 'extra', skipped: false });
+    }
+    return [...out.values()].filter(s => opts.withSkipped || !s.skipped).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  }
+
+  /* 문구 안의 {요일} {시작} {끝} {회비} {장소} 같은 칸을 실제 값으로 바꿔요 */
+  function tokens(cfg) {
+    const r = merge(cfg).regular;
+    return { 요일: DAYS[r.day], 시작: r.start, 끝: r.end, 회비: feeText(r.fee), 장소: r.place, 모임이름: r.title };
+  }
+  const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
+
+  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill };
+})();
+
+</script>
+<script>
+/* study.js */
+{
+/* 모임 일정·계좌·문의처·화면 문구는 이제 관리 화면(study-admin.html)에서 바꿔요.
+   - 모임 개설 탭: 정기 모임 기본값(요일·시간·회비·장소), 모임 개설·수정·쉬기
+   - 문구 편집 탭: 이 페이지의 글자를 화면 위에서 바로 고치기 (계좌번호·문의처 포함)
+   study.html?edit=1 로 열면 문구 편집 모드가 돼요 (관리 화면 안에서만 써요). */
+const SC = window.StudyCommon;
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const EDIT = new URLSearchParams(location.search).has('edit');
+let CFG = SC.merge(null);
+
+/* 화면에 잠깐씩 나오는 문구 — [설명, 기본값]. {칸}은 실제 값으로 바뀌어요. */
+const MSG = {
+  'info.contact': ['문의처 — 다른 문구의 {문의처} 칸에 들어가요', '스레드 @nicehanchoice DM'],
+  'sign.questions': ['비밀번호 찾기 질문 목록 — 한 줄에 하나, 마지막 줄은 "직접 쓰기" 선택지', '처음 다닌 초등학교 이름은?\n어릴 적 별명은?\n가장 좋아하는 제주 장소는?\n첫 반려동물 이름은?\n내가 직접 질문 쓰기'],
+  'err.nick': ['닉네임이 짧을 때', '닉네임은 2자 이상이에요.'],
+  'err.pw': ['비밀번호가 짧을 때', '비밀번호는 4자 이상이에요.'],
+  'err.question': ['찾기 질문·답이 비었을 때', '비밀번호 찾기 질문과 답을 적어주세요.'],
+  'err.consent': ['동의를 안 했을 때', '개인정보 수집·이용에 동의해 주셔야 온라인 신청이 돼요.'],
+  'err.network': ['인터넷 연결이 안 될 때', '연결이 안 됐어요. 잠시 뒤 다시 시도하거나 {문의처}로 알려주세요.'],
+  'err.send': ['신청이 전송되지 않았을 때', '신청이 전송되지 않았어요. {문의처}로 알려주세요.'],
+  'btn.checking': ['가입·로그인 버튼을 누른 직후', '확인 중…'],
+  'join.hi': ['로그인 후 인사 — {닉네임}', '{닉네임}님, 반가워요'],
+  'join.none': ['열린 모임이 없을 때', '지금 열린 모임이 없어요. 곧 공지할게요.'],
+  'join.tagExtra': ['정기 요일이 아닌 모임에 붙는 꼬리표', '평일 벙'],
+  'join.place': ['모임 줄의 장소·비용 — {장소} {회비} {끝}', '장소 {장소} · {회비}'],
+  'join.btn': ['참여 버튼', '스터디 참여'],
+  'join.ing': ['참여 버튼을 누른 직후', '신청 중…'],
+  'join.cancel': ['신청 취소 버튼', '신청 취소'],
+  'join.cancelConfirm': ['취소를 한 번 더 확인', '한 번 더 누르면 취소'],
+  'join.canceling': ['취소하는 중', '취소 중…'],
+  'pay.title': ['회비 안내 제목', '회비 안내'],
+  'pay.titleDrink': ['음료값 모임 안내 제목', '비용 안내'],
+  'pay.msg': ['신청 완료 — {날짜} {시간} {장소} {회비}', '{날짜} {시간} · {장소} 모임 신청이 접수됐어요. 아래 방법 중 편한 걸로 회비 {회비}을 내주세요.'],
+  'pay.msgDrink': ['음료값 모임 신청 완료', '{날짜} {시간} · {장소} 모임 신청이 접수됐어요.'],
+  'pay.copy': ['계좌 복사 버튼', '계좌번호 복사'],
+  'pay.copied': ['복사 성공', '복사했어요'],
+  'pay.copyFail': ['복사가 막혔을 때', '길게 눌러 복사해 주세요'],
+  'reset.check': ['비밀번호 찾기 1단계 버튼', '질문 확인'],
+  'reset.change': ['비밀번호 찾기 2단계 버튼', '비밀번호 바꾸기'],
+  'reset.pwShort': ['새 비밀번호가 짧을 때', '새 비밀번호는 4자 이상이에요.'],
+  'reset.done': ['비밀번호를 바꾼 뒤', '비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.'],
+  'gal.count': ['사진 칸 누적 설명 — {달} {총}', '{달} 누적 스터디 · 지금까지 총 {총}회'],
+  'gal.thisMonth': ['"이번 달" 표현', '이번 달'],
+  'gal.round': ['회차 표시 — {n}', '{n}회차'],
+  'gal.people': ['회차 인원 — {n}', '{n}명이 함께했어요'],
+  'gal.noPhoto': ['사진이 아직 없는 회차', '사진을 정리하고 있어요.'],
+  'gal.empty': ['기록이 없는 달', '이 달에는 모임 기록이 없어요.'],
+  'qna.empty': ['Q&A에 공개된 답이 아직 없을 때', '아직 공개된 답변이 없어요. 첫 질문을 남겨주세요.'],
+  'qna.answerLabel': ['Q&A 답변 앞 꼬리표', '운영자 답변'],
+  'qna.short': ['질문이 너무 짧을 때', '질문을 두 글자 이상 적어주세요.'],
+  'qna.sending': ['질문 보내는 중', '보내는 중…'],
+  'qna.sent': ['질문을 보낸 뒤', '질문을 보냈어요. 답이 달리면 「내 질문」에서 확인할 수 있어요.'],
+  'qna.who': ['질문 입력칸 위 — {닉네임}', '{닉네임}님 이름으로 질문해요'],
+  'qna.mineEmpty': ['내 질문이 아직 없을 때', '아직 남긴 질문이 없어요. 아래에 적어 보내보세요.'],
+  'qna.wait': ['답이 아직 없는 내 질문 꼬리표', '답변 대기'],
+  'qna.done': ['답이 달린 내 질문 꼬리표', '답변 완료'],
+  'qna.waitText': ['답을 기다리는 질문 아래 안내', '운영자가 확인하고 답을 달아드릴게요.'],
+  'mem.count': ['함께하는 스터디원 수 — {n}', '지금 {n}명이 함께하고 있어요'],
+  'mem.me': ['스터디원 목록에서 내 닉네임 옆 표시', '나'],
+  'chat.open': ['신청한 모임 줄에 붙는 안내', '이야기방 열기 ›'],
+  'chat.close': ['이야기방이 열려 있을 때 안내', '이야기방 접기 ‹'],
+  'chat.title': ['이야기방 제목 — {날짜}', '{날짜} 모임 이야기방'],
+  'chat.sub': ['이야기방 설명', '이 모임에 신청한 사람끼리만 보여요. 준비물, 궁금한 점, 인사 모두 좋아요.'],
+  'chat.empty': ['대화가 아직 없을 때', '아직 대화가 없어요. 먼저 인사해 보세요.'],
+  'chat.ph': ['메시지 입력칸 안 흐린 글씨', '메시지를 입력하세요'],
+  'chat.send': ['메시지 보내기 버튼', '보내기'],
+  'chat.admin': ['운영자 메시지 이름표', '운영자'],
+};
+const contact = () => CFG.texts['info.contact'] ?? MSG['info.contact'][1];
+const base = () => ({ ...SC.tokens(CFG), 문의처: contact() });
+const T = (k, vars) => SC.fill(CFG.texts[k] ?? MSG[k][1], { ...base(), ...(vars || {}) });
+
+function applyTexts() {
+  document.querySelectorAll('[data-t]').forEach(e => {
+    if (e.dataset.def == null) e.dataset.def = e.textContent;
+    const raw = CFG.texts[e.dataset.t] ?? e.dataset.def;
+    e.textContent = EDIT ? raw : SC.fill(raw, base());
+  });
+  document.querySelectorAll('[data-ph]').forEach(i => {
+    if (i.dataset.def == null) i.dataset.def = i.placeholder;
+    i.placeholder = SC.fill(CFG.texts[i.dataset.ph] ?? i.dataset.def, base());
+  });
+  const qs = T('sign.questions').split('\n').map(s => s.trim()).filter(Boolean);
+  if ([...$('#qq').options].map(o => o.text).join('\n') !== qs.join('\n')) { // 고르던 질문이 풀리지 않게 바뀌었을 때만
+    const keep = $('#qq').value; $('#qq').replaceChildren(...qs.map(q => el('option', null, q)));
+    if (qs.includes(keep)) $('#qq').value = keep;
+  }
+  $('#copyA').textContent = T('pay.copy');
+  if (rStep === 1) $('#rBtn').textContent = T('reset.check');
+}
+
+/* ---------- 관리 화면에서 바꾸면 열려 있는 화면에도 바로 반영 ----------
+   20초마다(화면을 보고 있을 때만), 그리고 다른 창에서 돌아올 때 '바뀐 게 있나' 번호만 확인해요.
+   바뀌었으면 문구·모임 일정·사진·Q&A를 다시 그려요. 입력 중인 글과 열린 이야기방은 그대로 둬요. */
+let REV = null, revBusy = false;
+const sessSig = () => JSON.stringify(SC.sessions(CFG));
+async function checkRev() {
+  if (EDIT || revBusy || document.hidden) return;
+  revBusy = true;
+  try {
+    const { j } = await post({ action: 'rev' });
+    if (j && j.ok && REV != null && j.rev !== REV) {
+      const before = sessSig(), { j: c } = await post({ action: 'config' });
+      if (c && c.ok) { CFG = SC.merge(c.config); REV = c.rev; } else REV = j.rev;
+      applyTexts();
+      if (me && !$('#stepJoin').hidden && sessSig() !== before) showJoin();
+      if (me) $('#hi').textContent = T('join.hi', { 닉네임: me.name });
+      loadGallery();
+      if (!$('#qBox').hidden) qRender(true);
+    } else if (j && j.ok && REV == null) REV = j.rev;
+  } catch (e) {}
+  revBusy = false;
+}
+function startLive() {
+  setInterval(checkRev, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkRev(); });
+}
+
+async function post(data) {
+  const r = await fetch('/api/study', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { r, j };
+}
+async function api(data) {
+  let res;
+  try { res = await post(data); } catch (e) { throw new Error(T('err.network')); }
+  const { r, j } = res;
+  if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || T('err.send'));
+  return j;
+}
+const remember = { get() { try { return localStorage.getItem('study-name') || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('study-name', v); } catch (e) {} } };
+
+/* ---------- 가입·로그인 ---------- */
+let me = null, isNew = true;
+function setMode(n) {
+  isNew = n;
+  $('#tNew').setAttribute('aria-selected', n); $('#tOld').setAttribute('aria-selected', !n);
+  $('#newOnly').hidden = !n;
+  document.querySelectorAll('#signForm [data-new]').forEach(e => e.hidden = !n);
+  document.querySelectorAll('#signForm [data-old]').forEach(e => e.hidden = n);
+  $('#forgot').hidden = n;
+  $('#pw').autocomplete = n ? 'new-password' : 'current-password';
+  $('#sErr').textContent = '';
+}
+const isCustomQ = () => $('#qq').selectedIndex === $('#qq').options.length - 1;
+
+function init() {
+  $('#tNew').onclick = () => setMode(true);
+  $('#tOld').onclick = () => setMode(false);
+  if (remember.get()) { $('#nm').value = remember.get(); setMode(false); }
+  $('#qq').onchange = () => { $('#qc').hidden = !isCustomQ(); };
+
+  $('#signForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('#nm').value.trim(), password = $('#pw').value, err = $('#sErr');
+    err.textContent = '';
+    if (name.length < 2) { err.textContent = T('err.nick'); $('#nm').focus(); return; }
+    if (password.length < 4) { err.textContent = T('err.pw'); $('#pw').focus(); return; }
+    const question = isCustomQ() ? $('#qc').value.trim() : $('#qq').value;
+    if (isNew && (!question || !$('#qa').value.trim())) { err.textContent = T('err.question'); return; }
+    if (isNew && !$('#ok').checked) { err.textContent = T('err.consent'); return; }
+    const b = $('#sBtn'), keep = [...b.childNodes]; b.disabled = true; b.textContent = T('btn.checking');
+    try {
+      const j = await api(isNew ? { action: 'signup', name, password, phone: $('#ph').value, question, answer: $('#qa').value, consent: true } : { action: 'login', name, password });
+      me = { name: j.name, password, joined: j.joined || [] };
+      remember.set(j.name); $('#pw').value = '';
+      showJoin(); onAuthChange();
+    } catch (x) { err.textContent = x.message; }
+    b.disabled = false; b.replaceChildren(...keep);
+  });
+
+  $('#forgot').onclick = () => resetView(true);
+  $('#rBack').onclick = () => resetView(false);
+  $('#resetForm').addEventListener('submit', onReset);
+  $('#reset').onclick = () => { stopChat(); me = null; onAuthChange();$('#stepJoin').hidden = true; $('#stepPay').hidden = true; $('#stepSign').hidden = false; setMode(false); };
+  $('#copyA').onclick = async () => { try { await navigator.clipboard.writeText($('#acct').textContent); $('#copyA').textContent = T('pay.copied'); } catch (e) { $('#copyA').textContent = T('pay.copyFail'); } };
+}
+
+/* ---------- 모임 고르고 참여 ---------- */
+function showJoin() {
+  $('#stepSign').hidden = true; $('#stepJoin').hidden = false;
+  $('#hi').textContent = T('join.hi', { 닉네임: me.name });
+  const box = $('#sess'); box.textContent = '';
+  const list = SC.sessions(CFG);
+  if (!list.length) { box.append(el('p', 'sub', T('join.none'))); return; }
+  for (const s of list) {
+    const done = me.joined.includes(s.date), offDay = SC.parse(s.date).getDay() !== Number(CFG.regular.day);
+    const row = el('div', 's' + (done ? ' done' : '')), info = el('div', 'info');
+    const b = el('b', null, SC.label(s.date) + ' ' + s.start + '~' + s.end);
+    if (offDay) b.append(el('span', 'tag', T('join.tagExtra')));
+    info.append(b, el('span', null, s.title), el('span', 'place', T('join.place', { 장소: s.place, 회비: SC.feeText(s.fee), 시작: s.start, 끝: s.end })));
+    const btn = el('button', 'btn', done ? T('join.cancel') : T('join.btn'));
+    if (done) { btn.classList.add('ghost'); btn.onclick = () => cancel(s, btn); } else btn.onclick = () => join(s, btn);
+    row.append(info, btn); box.append(row);
+    if (done) { // 신청한 모임: 일정 부분을 누르면 이 모임 이야기방이 열려요
+      const hint = el('span', 'chathint', chatDate === s.date ? T('chat.close') : T('chat.open'));
+      info.append(hint); info.classList.add('open-chat');
+      info.tabIndex = 0; info.setAttribute('role', 'button'); info.setAttribute('aria-expanded', chatDate === s.date);
+      const toggle = () => { chatDate = chatDate === s.date ? null : s.date; showJoin(); };
+      info.onclick = toggle; info.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+      if (chatDate === s.date) box.append(chatPanel(s));
+    }
+  }
+  if (chatDate && !me.joined.includes(chatDate)) stopChat();
+}
+async function join(s, btn) {
+  btn.disabled = true; btn.textContent = T('join.ing'); $('#jErr').textContent = '';
+  try {
+    const j = await api({ action: 'join', name: me.name, password: me.password, date: s.date, session: { title: s.title, time: s.start, place: s.place, fee: SC.feeText(s.fee) } });
+    me.joined = j.joined; showJoin(); showPay(s);
+  } catch (x) { btn.disabled = false; btn.textContent = T('join.btn'); $('#jErr').textContent = x.message; }
+}
+async function cancel(s, btn) {
+  if (!btn.dataset.c) { btn.dataset.c = 1; btn.textContent = T('join.cancelConfirm'); return; }
+  btn.disabled = true; btn.textContent = T('join.canceling'); $('#jErr').textContent = '';
+  try { const j = await api({ action: 'cancel', name: me.name, password: me.password, date: s.date }); me.joined = j.joined; showJoin(); $('#stepPay').hidden = true; }
+  catch (x) { btn.disabled = false; btn.textContent = T('join.cancel'); $('#jErr').textContent = x.message; }
+}
+function showPay(s) {
+  const drink = s.fee === 'drink' || Number(s.fee) === 0, v = { 날짜: SC.label(s.date), 시간: s.start, 장소: s.place, 회비: SC.feeText(s.fee), 끝: s.end };
+  $('#payFee').hidden = drink; $('#payDrink').hidden = !drink;
+  $('#payTitle').textContent = T(drink ? 'pay.titleDrink' : 'pay.title');
+  $('#payMsg').textContent = T(drink ? 'pay.msgDrink' : 'pay.msg', v);
+  $('#stepPay').hidden = false; $('#stepPay').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ---------- 모임 이야기방: 신청한 모임 일정을 누르면 열려요 (5초마다 새 메시지 확인) ---------- */
+let chatDate = null, chatTimer = null, chatSig = '';
+function stopChat() { chatDate = null; clearInterval(chatTimer); chatTimer = null; chatSig = ''; }
+function chatPanel(s) {
+  clearInterval(chatTimer); chatSig = '';
+  const p = el('div', 'chat'), log = el('div', 'clog'), err = el('div', 'cerr');
+  p.setAttribute('aria-label', T('chat.title', { 날짜: SC.label(s.date) }));
+  p.append(el('h3', null, T('chat.title', { 날짜: SC.label(s.date) })), el('div', 'csub', T('chat.sub')), log);
+  const f = el('form', 'cform'), ta = el('textarea'), send = el('button', 'btn', T('chat.send'));
+  ta.rows = 1; ta.maxLength = 500; ta.placeholder = T('chat.ph'); ta.setAttribute('aria-label', T('chat.ph'));
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
+  f.append(ta, send); p.append(f, err);
+  log.append(el('div', 'csub', '…'));
+  const load = async extra => {
+    try {
+      const j = await api({ action: extra ? 'chat-send' : 'chat-list', name: me.name, password: me.password, date: s.date, ...(extra || {}) });
+      drawLog(log, j.list); err.textContent = ''; return true;
+    } catch (x) { err.textContent = x.message; return false; }
+  };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const text = ta.value.trim(); if (!text) return;
+    send.disabled = true; if (await load({ text })) { ta.value = ''; log.scrollTop = log.scrollHeight; } send.disabled = false; ta.focus();
+  });
+  load();
+  chatTimer = setInterval(() => { if (!document.hidden && chatDate === s.date && me) load(); }, 5000);
+  return p;
+}
+function drawLog(log, list) {
+  const sig = list.map(m => m.id).join(); if (sig === chatSig) return; chatSig = sig;
+  const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.textContent = '';
+  if (!list.length) { log.append(el('div', 'csub', T('chat.empty'))); return; }
+  const todayYmd = SC.today();
+  for (const m of list) {
+    const d = new Date(m.at), mine = !m.admin && m.name === me.name, day = SC.ymd(d);
+    const when = (day === todayYmd ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ') + SC.pad(d.getHours()) + ':' + SC.pad(d.getMinutes());
+    const b = el('div', 'msg' + (mine ? ' me' : '') + (m.admin ? ' admin' : ''));
+    b.append(el('small', null, (m.admin ? T('chat.admin') : m.name) + ' · ' + when), document.createTextNode(m.text));
+    log.append(b);
+  }
+  if (nearBottom || !log.dataset.seen) { log.scrollTop = log.scrollHeight; log.dataset.seen = 1; }
+}
+
+/* ---------- Q&A 말풍선: 오른쪽 위 금색 점을 누르면 열리고, 다시 누르면 접혀요 (로그인한 스터디원만) ---------- */
+let qTab = 'mine', qData = null;
+function qToggle(open) {
+  const box = $('#qBox'), on = open ?? box.hidden;
+  box.hidden = !on; $('#qDot').setAttribute('aria-expanded', on); $('#qDot').setAttribute('aria-label', on ? 'Q&A 접기' : 'Q&A 열기');
+  if (on) { qRender(true); if (me) $('#qText').focus(); else $('#qGoLogin').focus(); }
+  else $('#qDot').focus();
+}
+function qRender(reload) {
+  $('#qLock').hidden = !!me; $('#qIn').hidden = !me;
+  if (!me) { qData = null; return; }
+  $('#qWho').textContent = T('qna.who', { 닉네임: me.name });
+  $('#qtMine').setAttribute('aria-selected', qTab === 'mine'); $('#qtAll').setAttribute('aria-selected', qTab === 'all');
+  if (reload || !qData) loadQna(); else drawQ();
+}
+async function loadQna() {
+  const box = $('#qList');
+  if (!qData) { box.textContent = ''; box.append(el('div', 'qempty', '…')); }
+  try { qData = await api({ action: 'qna-list', name: me.name, password: me.password }); }
+  catch (x) { box.textContent = ''; box.append(el('div', 'qempty', x.message)); return; }
+  drawQ();
+}
+function drawQ() {
+  const box = $('#qList'); box.textContent = '';
+  const items = qTab === 'mine' ? qData.mine : qData.list;
+  if (!items.length) { box.append(el('div', 'qempty', T(qTab === 'mine' ? 'qna.mineEmpty' : 'qna.empty'))); return; }
+  for (const q of items) {
+    const it = el('div', 'qa'), qq = el('div', 'q', 'Q. ' + q.text);
+    const meta = el('small', null, (qTab === 'mine' ? '' : q.name + ' · ') + SC.label(SC.ymd(new Date(q.at))));
+    if (qTab === 'mine') meta.append(el('span', 'qst' + (q.answer ? ' done' : ''), T(q.answer ? 'qna.done' : 'qna.wait')));
+    qq.prepend(meta); it.append(qq);
+    if (q.answer) { const a = el('div', 'a', q.answer); a.prepend(el('em', null, T('qna.answerLabel'))); it.append(a); }
+    else it.append(el('div', 'a waiting', T('qna.waitText')));
+    box.append(it);
+  }
+}
+function goLogin() {
+  qToggle(false);
+  $('#stepSign').hidden = false; $('#stepSign').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => (($('#nm').value ? $('#pw') : $('#nm'))).focus({ preventScroll: true }), 400);
+}
+function initQna() {
+  $('#qDot').onclick = () => qToggle();
+  $('#qMin').onclick = () => qToggle(false);
+  $('#qGoLogin').onclick = goLogin;
+  $('#memGoLogin').onclick = goLogin;
+  $('#qtMine').onclick = () => { qTab = 'mine'; qRender(); };
+  $('#qtAll').onclick = () => { qTab = 'all'; qRender(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#qBox').hidden) qToggle(false); });
+  $('#qForm').addEventListener('submit', async e => {
+    e.preventDefault(); if (!me) return;
+    const msg = $('#qErr'), text = $('#qText').value.trim(), b = $('#qSend'), keep = [...b.childNodes];
+    msg.className = 'qerr bad';
+    if (text.length < 2) { msg.textContent = T('qna.short'); $('#qText').focus(); return; }
+    b.disabled = true; b.textContent = T('qna.sending'); msg.textContent = '';
+    try {
+      await api({ action: 'qna-ask', name: me.name, password: me.password, text });
+      $('#qText').value = ''; msg.className = 'qerr'; msg.textContent = T('qna.sent'); qTab = 'mine'; qRender(true);
+    } catch (x) { msg.textContent = x.message; }
+    b.disabled = false; b.replaceChildren(...keep);
+  });
+}
+
+/* ---------- 함께하는 스터디원 (로그인한 스터디원만) ---------- */
+async function loadMembers() {
+  $('#memLocked').hidden = !!me; $('#memIn').hidden = !me;
+  if (!me) return;
+  const cnt = $('#memCnt'), box = $('#memList');
+  try {
+    const j = await api({ action: 'members-list', name: me.name, password: me.password });
+    cnt.textContent = T('mem.count', { n: j.count });
+    box.textContent = '';
+    for (const n of j.names) {
+      const c = el('span', 'nick' + (n === me.name ? ' me' : ''), n);
+      if (n === me.name) c.append(el('small', null, T('mem.me')));
+      box.append(c);
+    }
+  } catch (x) { cnt.textContent = x.message; }
+}
+/* 로그인·로그아웃 때 같이 바뀌는 칸 */
+function onAuthChange() { qData = null; if (!$('#qBox').hidden) qRender(true); else qRender(); loadMembers(); }
+
+/* ---------- 비밀번호 찾기 ---------- */
+let rStep = 1;
+function resetView(on) {
+  $('#signForm').hidden = on; $('#resetForm').hidden = !on;
+  document.querySelector('.seg').hidden = on;
+  rStep = 1; $('#rStep2').hidden = true; $('#rBtn').textContent = T('reset.check'); $('#rErr').textContent = '';
+  if (on) { $('#rn').value = $('#nm').value; $('#rn').focus(); }
+}
+async function onReset(e) {
+  e.preventDefault();
+  const err = $('#rErr'), b = $('#rBtn'), name = $('#rn').value.trim();
+  err.textContent = ''; b.disabled = true;
+  try {
+    if (rStep === 1) {
+      const j = await api({ action: 'question', name });
+      $('#rq').textContent = 'Q. ' + j.question; $('#rStep2').hidden = false; rStep = 2; b.textContent = T('reset.change'); $('#ra').focus();
+    } else {
+      if ($('#rw').value.length < 4) throw new Error(T('reset.pwShort'));
+      await api({ action: 'reset', name, answer: $('#ra').value, phone: $('#rp').value, newPassword: $('#rw').value });
+      resetView(false); setMode(false); $('#nm').value = name; $('#pw').value = '';
+      $('#sErr').textContent = T('reset.done');
+    }
+  } catch (x) { err.textContent = x.message; }
+  b.disabled = false;
+}
+
+/* ---------- 우리가 함께한 시간: 월 누적 횟수 + 회차별 사진 ---------- */
+async function loadGallery() {
+  let j;
+  try { j = (await post({ action: 'activity' })).j; if (!j || !j.ok || !j.sessions.length) return; } catch (e) { return; }
+  const all = j.sessions, nowYm = j.today.slice(0, 7), firstYm = all[all.length - 1].date.slice(0, 7);
+  const shift = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + SC.pad(d.getMonth() + 1); };
+  let ym = nowYm;
+  if (!all.some(s => s.date.startsWith(ym))) ym = all[0].date.slice(0, 7); // 이번 달 기록이 아직 없으면 가장 최근 달부터
+  function draw() {
+    const list = all.filter(s => s.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+    const [y, m] = ym.split('-').map(Number);
+    $('#gMonth').textContent = y + '년 ' + m + '월';
+    $('#gCount').textContent = list.length + '회';
+    $('#gSub').textContent = T('gal.count', { 달: ym === nowYm ? T('gal.thisMonth') : m + '월', 총: all.length });
+    $('#pv').disabled = ym <= firstYm; $('#nx').disabled = ym >= nowYm;
+    const box = $('#rounds'); box.textContent = '';
+    if (!list.length) { box.append(el('div', 'wait-box', T('gal.empty'))); return; }
+    list.slice().reverse().forEach(s => {
+      const no = list.indexOf(s) + 1, sec = el('div', 'rnd'), h = el('h3');
+      h.append(el('span', 'no', T('gal.round', { n: no })), SC.label(s.date) + (s.time ? ' ' + s.time : ''));
+      sec.append(h, el('div', 'meta', [s.title, s.count ? T('gal.people', { n: s.count }) : ''].filter(Boolean).join(' · ')));
+      if (!s.photos.length) sec.append(el('div', 'wait-box', T('gal.noPhoto')));
+      else {
+        const strip = el('div', 'strip'); strip.tabIndex = 0; strip.setAttribute('aria-label', T('gal.round', { n: no }) + ' 사진');
+        for (const p of s.photos) {
+          const f = el('figure', 'ph'), img = el('img'); img.loading = 'lazy'; img.alt = p.caption || SC.label(s.date) + ' 스터디 활동 사진';
+          img.src = '/api/study-photo?id=' + encodeURIComponent(p.id); f.append(img);
+          if (p.caption) f.append(el('figcaption', null, p.caption));
+          strip.append(f);
+        }
+        sec.append(strip);
+      }
+      box.append(sec);
+    });
+  }
+  $('#pv').onclick = () => { ym = shift(ym, -1); draw(); };
+  $('#nx').onclick = () => { ym = shift(ym, 1); draw(); };
+  draw(); $('#gal').hidden = false;
+}
+
+/* ---------- 문구 편집 모드 (관리 화면 안에서 study.html?edit=1) ---------- */
+function enterEdit() {
+  const css = document.createElement('style');
+  css.textContent = `[data-t][contenteditable]{outline:1px dashed #0857E0;outline-offset:2px;border-radius:4px;cursor:text;min-width:2em;display:inline-block}
+  p[data-t][contenteditable],h1[data-t][contenteditable],h2[data-t][contenteditable],div[data-t][contenteditable],b[data-t][contenteditable],.fact span[data-t][contenteditable]{display:block;width:fit-content;max-width:100%}td[data-t][contenteditable]{display:table-cell}
+  [data-t][contenteditable]:hover,[data-t][contenteditable]:focus{background:rgba(255,176,0,.22);outline:2px solid #FFB000}
+  .hero [data-t][contenteditable]:hover,.hero [data-t][contenteditable]:focus{background:rgba(255,176,0,.3)}
+  .edit-sep{display:block;font-size:12px;font-weight:600;color:#3C4A64;margin:4px 0 2px}.hero .edit-sep{color:#E1EDFB}
+  .edit-ph{font-size:12px;color:#3C4A64;margin-top:2px}.edit-ph [data-t]{font-size:14px}
+  .msgs .mrow{display:grid;gap:2px;padding:10px 0;border-top:1px solid #E8EBEF}.msgs small{color:#3C4A64;font-size:12px}
+  .btn [data-t]{color:inherit}`;
+  document.head.append(css);
+  document.querySelectorAll('[hidden]').forEach(e => { e.hidden = false; });
+  // 로그인 때 바뀌는 글은 바로 아래에 함께 보여줘요
+  document.querySelectorAll('[data-old]').forEach(e => e.before(el('span', 'edit-sep', '↓ 이미 가입한 사람(로그인)에게는')));
+  // 입력칸 안 흐린 안내 글씨
+  document.querySelectorAll('[data-ph]').forEach(i => {
+    const box = el('div', 'edit-ph', '입력칸 안 흐린 글씨: '), s = el('span', null, CFG.texts[i.dataset.ph] ?? i.dataset.def);
+    s.dataset.t = i.dataset.ph; s.dataset.def = i.dataset.def; box.append(s); i.after(box);
+  });
+  // 화면에 잠깐 나오는 문구 모음
+  const sec = el('section', 'step msgs'), wrap = document.querySelector('main .wrap');
+  sec.append(el('h2', null, '화면에 잠깐 나오는 문구'), el('p', 'sub', '버튼을 누른 뒤나 오류가 날 때 나오는 글이에요. {중괄호} 칸은 실제 값으로 바뀌니 그대로 두세요. 서버가 보내는 오류 문구는 여기서 못 바꿔요.'));
+  for (const [k, [desc, def]] of Object.entries(MSG)) {
+    const row = el('div', 'mrow'), v = el('div', null, CFG.texts[k] ?? def);
+    v.dataset.t = k; v.dataset.def = def; row.append(el('small', null, desc), v); sec.append(row);
+  }
+  wrap.append(sec);
+  // 버튼 안에서는 글자를 고칠 수 없어서, 편집 모드에서만 같은 모양의 상자로 바꿔요
+  document.querySelectorAll('button').forEach(b => {
+    if (!b.querySelector('[data-t]')) return;
+    const d = el('div', b.className); d.style.cssText = b.style.cssText + ';display:grid;place-items:center;text-align:center';
+    d.append(...b.childNodes); b.replaceWith(d);
+  });
+  $('#copyA').textContent = MSG['pay.copy'][1];
+  const all = () => document.querySelectorAll('[data-t]');
+  all().forEach(e => {
+    e.setAttribute('contenteditable', 'plaintext-only');
+    if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true');
+    e.spellcheck = false;
+  });
+  document.addEventListener('input', e => {
+    const t = e.target.closest && e.target.closest('[data-t]'); if (!t) return;
+    document.querySelectorAll(`[data-t="${t.dataset.t}"]`).forEach(o => { if (o !== t) o.textContent = t.innerText; });
+  });
+  document.addEventListener('submit', e => e.preventDefault(), true);
+  document.addEventListener('click', e => { if (e.target.closest('button,a,label')) e.preventDefault(); }, true);
+  const read = e => e.innerText.replace(/\r/g, '').replace(/\n$/, '');
+  window.StudyEdit = {
+    collect() {
+      const out = {}, seen = new Set();
+      all().forEach(e => {
+        const k = e.dataset.t; if (seen.has(k)) return; seen.add(k);
+        const v = read(e); if (v !== e.dataset.def) out[k] = v;
+      });
+      return out;
+    },
+  };
+  window.dispatchEvent(new Event('study-edit-ready'));
+}
+
+/* ---------- 시작 ---------- */
+setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
+(async () => {
+  try { const { j } = await post({ action: 'config' }); if (j && j.ok) { CFG = SC.merge(j.config); REV = j.rev ?? 0; } } catch (e) {}
+  applyTexts();
+  document.documentElement.classList.remove('wait');
+  if (EDIT) { enterEdit(); loadGallery(); return; }
+  init(); initQna(); setMode(!remember.get()); if (remember.get()) $('#nm').value = remember.get();
+  loadGallery(); startLive();
+})();
+}
+
+</script>
+</body>
+</html>

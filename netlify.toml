@@ -1,0 +1,23 @@
+# 이 폴더만 따로 새 사이트로 배포할 때 쓰는 설정이에요.
+# 이미 있는 홈페이지(저장소)에 합칠 때는 이 파일을 복사하지 말고, 아래 [[redirects]]만 필요하면 옮기세요.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 사이트 주소로 들어오면 신청 페이지를 보여줘요
+[[redirects]]
+  from = "/"
+  to = "/study.html"
+  status = 200
+
+# 관리 화면은 검색에 안 잡히게
+[[headers]]
+  for = "/study-admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"

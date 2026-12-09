@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스터디 신청 현황</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 운영자 전용: 관리자 키를 넣어야 신청 현황이 보여요 */
+:root{--navy:#0B1B40;--sig:#0857E0;--gold:#FFB000;--cloud:#F2F4F6;--line:#CBD0D7;--soft:#3C4A64;--err:#C0392B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--navy);font:16px/1.55 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:24px max(5vw,16px)}header h1{margin:0;font-size:28px}
+main{padding:20px max(5vw,16px);max-width:960px;margin:0 auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;flex:1 1 220px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.pri{background:var(--sig);border-color:var(--sig);color:#fff}
+.err{color:var(--err);min-height:22px}
+h2{font-size:20px;margin:24px 0 8px}
+.day{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.day h3{margin:0 0 4px;font-size:17px}.day .sub{color:var(--soft);font-size:14px;margin-bottom:8px}
+.cnt{display:inline-block;background:var(--gold);color:var(--navy);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid var(--cloud);text-align:left}
+td.ph{white-space:nowrap}
+.mon{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:720px){.mon{grid-template-columns:minmax(0,1fr)}}
+.kpi{background:var(--navy);color:#fff;border-radius:16px;padding:16px;display:grid;gap:2px;position:sticky;top:12px}
+.kpi .big{font-size:44px;font-weight:800;line-height:1.1;margin-top:6px}.kpi span{font-size:14px;color:#E1EDFB}.kpi .tot{font-size:13px;opacity:.85}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mnav button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(225,237,251,.35);background:none;color:#fff;font-size:18px;cursor:pointer}
+.addday{margin-top:12px;border-top:1px solid rgba(225,237,251,.25);padding-top:10px}.addday label{font-size:12px;color:#E1EDFB}
+.row2{display:flex;gap:6px;margin-top:4px}.row2 input{min-height:36px;flex:1 1 auto;padding:0 8px;font-size:14px}
+.rounds{display:grid;gap:10px}
+.rd{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rd h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rd .no{background:var(--gold);color:var(--navy);border-radius:999px;padding:1px 10px;font-size:13px}
+.rd .sub{color:var(--soft);font-size:13px;margin:2px 0 8px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.thumbs figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--cloud)}.thumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.thumbs figcaption{padding:4px 6px;font-size:12px;overflow-wrap:anywhere;white-space:pre-line}.thumbs .btn{min-height:32px;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--err);font-size:12px}
+.upl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.upl input,.upl textarea{min-height:40px;flex:1 1 180px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
+.upl label.btn{display:inline-flex;align-items:center;min-height:40px;font-size:14px}.upl input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:20px;color:var(--soft);text-align:center;font-size:14px}
+.hint{font-size:13px;color:var(--soft)}
+.mini{min-height:36px;padding:0 10px;font-size:13px}.lock{color:var(--err);font-weight:700;font-size:13px}
+.temp{background:var(--gold);color:var(--navy);border-radius:8px;padding:2px 8px;font-weight:800}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--soft);font:inherit;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--navy);border-color:var(--sig)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.panel h2{margin:0}.panel.editing{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig) inset}
+.fld{display:grid;gap:4px}.fld label{font-size:13px;font-weight:600;color:var(--soft)}
+.fld input,.fld select{width:100%;flex:none;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:16px;background:#fff;color:var(--navy)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chk{display:flex;gap:8px;align-items:center;min-height:40px;font-weight:600}.chk input{width:20px;height:20px;flex:none;min-height:0}
+.mt{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.mt h3{margin:0;font-size:16px}.mt .sub{color:var(--soft);font-size:13px}.mt .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mt.off{background:var(--cloud);opacity:.75}.mt.off h3{text-decoration:line-through}
+.kind{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;background:#E1EDFB;color:var(--navy);font-weight:700}
+.kind.extra{background:var(--gold)}.kind.off{background:#fff;border:1px solid var(--line)}
+.warn{background:#FFF4D6;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+#tFrame{width:100%;height:78vh;border:1px solid var(--line);border-radius:14px;background:#fff}
+.sticky{position:sticky;top:0;background:#fff;padding:8px 0;z-index:2;align-items:center}
+code{background:var(--cloud);border-radius:6px;padding:1px 6px;font-size:13px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hrow .btn{min-height:38px;font-size:14px}
+#aDrawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(11,27,64,.15);z-index:20;display:grid;grid-template-rows:auto auto auto 1fr auto;padding:14px;gap:8px}
+#aDrawer[hidden]{display:none}
+.dh{display:flex;justify-content:space-between;align-items:center}.dh b{font-size:17px}.dhint{margin:0;font-size:12px;color:var(--soft)}
+#aSearch{flex:none;width:100%;min-height:40px}
+#aList{overflow:auto;display:grid;gap:6px;align-content:start}
+.ar{border:1px solid var(--line);border-radius:10px;padding:6px 8px}.ar small{display:block;font-size:11px;color:var(--soft);overflow-wrap:anywhere}
+.ar textarea{width:100%;border:0;resize:vertical;font:inherit;font-size:14px;color:var(--navy);min-height:24px;padding:2px 0;field-sizing:content}
+.ar.changed{border-color:var(--gold);background:#FFFBEF}.ar.hit{box-shadow:0 0 0 3px var(--sig)}
+.df{display:flex;gap:6px;flex-wrap:wrap}
+body.aediting{padding-right:min(380px,92vw)}
+body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,span,b,label,button,td,div.sub,div.empty,figcaption,option,code):hover{outline:2px dashed var(--gold);outline-offset:1px;cursor:pointer}
+.cnt[hidden]{display:none}
+.qn{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:grid;gap:6px}
+.qn.wait{border-color:var(--gold);background:#FFFBEF}.qn .sub{font-size:13px;color:var(--soft)}.qn .qt{white-space:pre-line;font-weight:600}
+.qn textarea,.ac textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;min-height:64px;resize:vertical}
+.qn .acts,.ac .acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;font-weight:700;background:var(--gold);color:var(--navy);margin-left:6px}.badge.pub{background:#E1EDFB}
+.ac{margin-top:10px;border-top:1px solid var(--cloud);padding-top:10px;display:grid;gap:6px}
+.alog{max-height:300px;overflow:auto;background:var(--cloud);border-radius:10px;padding:8px;display:grid;gap:6px;align-content:start}
+.am{background:#fff;border-radius:10px;padding:6px 10px;font-size:14px;white-space:pre-line;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+.am small{display:block;font-size:11px;color:var(--soft);font-weight:600}.am.adm{background:#E1EDFB}
+.am button{border:0;background:none;color:var(--err);font:inherit;font-size:12px;cursor:pointer;min-height:28px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:10}
+</style>
+</head>
+<body>
+<header><div class="hrow"><h1>스터디 관리</h1><button type="button" class="btn" id="aEdit" hidden>관리 화면 글자 고치기</button></div><div style="color:#E1EDFB;font-size:14px">운영자 전용 · 관리자 키는 이 기기에 저장되지 않아요</div></header>
+<aside id="aDrawer" hidden aria-label="관리 화면 글자 고치기">
+  <div class="dh"><b>관리 화면 글자 고치기</b><button type="button" class="btn mini" id="aClose">끝내기</button></div>
+  <p class="dhint">화면의 글자를 누르면 여기 그 줄로 와요. 고친 뒤 '저장'을 누르세요. <code>{n}</code> <code>{날짜}</code> 같은 칸은 숫자·날짜가 들어가는 자리라 그대로 두세요. 사람 이름·날짜 같은 자료는 바꿀 수 없어요.</p>
+  <input id="aSearch" type="search" placeholder="글자 찾기" autocomplete="off">
+  <div id="aList"></div>
+  <div class="df"><button type="button" class="btn pri" id="aSave">저장</button><button type="button" class="btn" id="aReset">모두 기본 글자로</button></div>
+</aside>
+<main>
+  <form class="bar" id="f"><input id="k" type="password" placeholder="관리자 키 (Netlify 환경 변수 STUDY_ADMIN_KEY)" autocomplete="off"><button class="btn pri">불러오기</button><button type="button" class="btn" id="csv" hidden>신청 명단 복사(CSV)</button></form>
+  <div class="err" id="e"></div>
+  <nav class="tabs" id="tabs" role="tablist" hidden>
+    <button type="button" role="tab" data-tab="meetBox">모임 개설</button>
+    <button type="button" role="tab" data-tab="joinBox">신청 현황</button>
+    <button type="button" role="tab" data-tab="photoBox">월 누적 · 사진</button>
+    <button type="button" role="tab" data-tab="qnaBox">Q&amp;A <span class="cnt" id="qnaCnt" hidden></span></button>
+    <button type="button" role="tab" data-tab="textBox">문구 편집</button>
+  </nav>
+
+  <section id="meetBox" class="tabp" hidden>
+    <div class="mgrid">
+      <div class="panel">
+        <h2>정기 모임 기본값</h2>
+        <p class="hint">정기 모임은 이 요일마다 자동으로 열려요. 새 모임을 열 때도 이 값이 먼저 채워져요.</p>
+        <label class="chk"><input type="checkbox" id="dOn"> 정기 모임 자동으로 열기</label>
+        <div class="g2"><div class="fld"><label for="dDay">요일</label><select id="dDay"></select></div><div class="fld"><label for="dWeeks">몇 주 앞까지 보여줄지</label><input id="dWeeks" type="number" min="1" max="12"></div></div>
+        <div class="g2"><div class="fld"><label for="dStart">시작</label><input id="dStart" type="time"></div><div class="fld"><label for="dEnd">끝</label><input id="dEnd" type="time"></div></div>
+        <div class="g2"><div class="fld"><label for="dFeeType">비용</label><select id="dFeeType"><option value="won">회비 (원)</option><option value="drink">본인 음료값</option></select></div><div class="fld"><label for="dFee">회비 금액</label><input id="dFee" type="number" min="0" step="1000" inputmode="numeric"></div></div>
+        <div class="fld"><label for="dPlace">장소</label><input id="dPlace"></div>
+        <div class="fld"><label for="dTitle">모임 이름</label><input id="dTitle"></div>
+        <button type="button" class="btn pri" id="dSave">기본값 저장</button>
+      </div>
+      <div class="panel" id="newPanel">
+        <h2 id="nHead">새 모임 열기</h2>
+        <p class="hint" id="nHint">기본값이 채워져 있어요. 날짜·시간·회비·장소를 바꿔서 열 수 있어요. 하루에 모임은 하나예요.</p>
+        <div class="fld"><label for="nDate">날짜</label><input id="nDate" type="date"></div>
+        <div class="g2"><div class="fld"><label for="nStart">시작</label><input id="nStart" type="time"></div><div class="fld"><label for="nEnd">끝</label><input id="nEnd" type="time"></div></div>
+        <div class="g2"><div class="fld"><label for="nFeeType">비용</label><select id="nFeeType"><option value="won">회비 (원)</option><option value="drink">본인 음료값</option></select></div><div class="fld"><label for="nFee">회비 금액</label><input id="nFee" type="number" min="0" step="1000" inputmode="numeric"></div></div>
+        <div class="fld"><label for="nPlace">장소</label><input id="nPlace"></div>
+        <div class="fld"><label for="nTitle">모임 이름</label><input id="nTitle"></div>
+        <div class="bar" style="margin:0"><button type="button" class="btn pri" id="nSave">모임 열기</button><button type="button" class="btn" id="nReset">기본값으로 다시 채우기</button></div>
+      </div>
+    </div>
+    <h2>앞으로 열릴 모임 <span class="hint" style="font-weight:400">신청 페이지에 이 순서로 보여요</span></h2>
+    <div id="mList"></div>
+  </section>
+
+  <section id="joinBox" class="tabp" hidden><div id="out"></div></section>
+
+  <section id="qnaBox" class="tabp" hidden>
+    <h2>Q&amp;A 답하기</h2>
+    <p class="hint">로그인한 스터디원이 신청 페이지 오른쪽 위 금색 점(Q&amp;A)으로 보낸 질문이에요. 답을 저장하면 질문한 사람의 '내 질문'에 답이 보이고, 로그인한 스터디원 모두의 '모두의 Q&amp;A'에도 올라가요. 답이 없는 질문은 질문한 사람에게만 '답변 대기'로 보여요.</p>
+    <div id="qnaList"></div>
+  </section>
+
+  <section id="textBox" class="tabp" hidden>
+    <p class="hint">아래는 실제 신청 페이지예요. <b>점선 글자를 눌러 바로 고친 뒤 '문구 저장'</b>을 누르세요. 숨어 있던 칸(로그인·회비 안내·비밀번호 찾기)과 잠깐 나오는 문구도 모두 펼쳐 두었어요.<br>
+    <code>{요일} {시작} {끝} {회비} {장소} {모임이름} {문의처}</code> 칸은 기본값·문의처가 자동으로 들어가는 자리라, 기본값을 바꾸면 글도 같이 바뀌어요.</p>
+    <p class="warn" id="acctWarn" hidden>계좌번호가 아직 예시 그대로예요. 아래 '① 계좌이체' 칸에서 실제 계좌로 바꿔주세요.</p>
+    <div class="bar sticky"><button type="button" class="btn pri" id="tSave">문구 저장</button><button type="button" class="btn" id="tUndo">저장 전으로 되돌리기</button><button type="button" class="btn" id="tDefault">모두 기본 문구로</button><span class="hint" id="tMsg"></span></div>
+    <iframe id="tFrame" title="신청 페이지 문구 편집"></iframe>
+  </section>
+
+  <section id="photoBox" class="tabp" hidden>
+    <h2>월 누적 스터디 · 회차별 사진</h2>
+    <div class="mon">
+      <div class="kpi">
+        <div class="mnav"><button type="button" id="mPrev" aria-label="이전 달">‹</button><b id="mLabel"></b><button type="button" id="mNext" aria-label="다음 달">›</button></div>
+        <b class="big" id="mCount">0회</b>
+        <span>이 달 누적 스터디 횟수</span>
+        <span class="tot" id="mTotal"></span>
+        <div class="addday"><label for="nd">온라인 신청 없이 열린 회차 추가</label><div class="row2"><input id="nd" type="date"><button type="button" class="btn mini" id="ndAdd">추가</button></div></div>
+      </div>
+      <div class="rounds" id="rounds"></div>
+    </div>
+    <p class="hint">얼굴이 나온 사진은 꼭 본인 동의를 받은 뒤 올려주세요. 올린 사진은 신청 페이지 '우리가 함께한 시간'의 같은 회차에 바로 보여요.</p>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+/* study-common.js */
+/* 신청 페이지(study.html)와 관리 화면(study-admin.html)이 같이 쓰는 기본값·모임 일정 계산
+   기본값은 관리 화면 '모임 개설' 탭에서 바꿔요. 여기 값은 아무것도 저장 안 됐을 때만 쓰여요. */
+window.StudyCommon = (() => {
+  const DEFAULTS = {
+    regular: { on: true, day: 6, start: '19:00', end: '21:00', fee: 20000, place: '책쟁이 AI CENTER 강의실', title: '토요 정기 스터디', weeksAhead: 4 },
+    meetings: [],   // 개설한 모임 { date, start, end, title, place, fee }  fee: 숫자(원) 또는 'drink'(본인 음료값)
+    skip: [],       // 정기 모임을 쉬는 날
+    texts: {},      // 화면 문구 바꾼 것 { 키: 문구 }
+  };
+  const DAYS = '일월화수목금토';
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = () => ymd(new Date());
+  const label = s => { const d = parse(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ')'; };
+  const feeText = f => f === 'drink' ? '본인 음료값' : Number(f) === 0 ? '무료' : Number(f).toLocaleString('ko-KR') + '원';
+
+  function merge(c) {
+    c = c || {};
+    return {
+      regular: { ...DEFAULTS.regular, ...(c.regular || {}) },
+      meetings: Array.isArray(c.meetings) ? c.meetings : [],
+      skip: Array.isArray(c.skip) ? c.skip : [],
+      texts: { ...(c.texts || {}) },
+    };
+  }
+
+  /* 앞으로 열릴 모임 목록: 정기 모임(기본값으로 자동) + 개설한 모임. 같은 날짜면 개설한 모임이 우선.
+     kind: 'regular'(기본값 그대로) | 'override'(정기 날짜를 고친 것) | 'extra'(따로 개설) */
+  function sessions(cfg, opts = {}) {
+    const c = merge(cfg), r = c.regular, t = opts.from || today(), out = new Map();
+    if (r.on) {
+      const d = parse(t); d.setDate(d.getDate() + ((Number(r.day) - d.getDay() + 7) % 7));
+      for (let i = 0; i < r.weeksAhead; i++) {
+        const k = ymd(d);
+        out.set(k, { date: k, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, kind: 'regular', skipped: c.skip.includes(k) });
+        d.setDate(d.getDate() + 7);
+      }
+    }
+    for (const m of c.meetings) {
+      if (!m.date || m.date < t) continue;
+      out.set(m.date, { ...m, kind: out.has(m.date) ? 'override' : 'extra', skipped: false });
+    }
+    return [...out.values()].filter(s => opts.withSkipped || !s.skipped).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  }
+
+  /* 문구 안의 {요일} {시작} {끝} {회비} {장소} 같은 칸을 실제 값으로 바꿔요 */
+  function tokens(cfg) {
+    const r = merge(cfg).regular;
+    return { 요일: DAYS[r.day], 시작: r.start, 끝: r.end, 회비: feeText(r.fee), 장소: r.place, 모임이름: r.title };
+  }
+  const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
+
+  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill };
+})();
+
+</script>
+<script>
+{
+/* 관리 화면 글자: 화면에 있는 글자와 A('…')로 쓴 글자는 모두 '관리 화면 글자 고치기'에서 바꿀 수 있어요.
+   바꾼 글자는 서버 설정의 texts에 'admin.'으로 시작하는 키로 저장돼요 (키 = 기본 글자의 지문). */
+const SCRIPT=document.currentScript.textContent;
+const $=s=>document.querySelector(s);let data=null,KEY='';
+const SC=window.StudyCommon;let CFG=SC.merge(null),editing=null;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const hk=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return 'admin.'+h.toString(36)};
+const REG=new Map(),REV=new Map();
+const reg=t=>{const k=hk(t);if(!REG.has(k))REG.set(k,t);return k};
+const A=(t,v)=>{const k=reg(t),out=SC.fill(CFG.texts[k]??t,v);REV.set(out.trim(),k);return out};
+const STATIC=[];
+(function scan(){
+  const skip=n=>n.parentElement.closest('script,style,#aDrawer,#toast')||!/[가-힣A-Za-z]/.test(n.nodeValue)||/^\s*\d+회\s*$/.test(n.nodeValue);
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>skip(n)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  for(let n;(n=w.nextNode());){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);STATIC.push({n,lead:m[1],t:m[2],trail:m[3],k:reg(m[2])})}
+  document.querySelectorAll('main [placeholder]').forEach(i=>STATIC.push({ph:i,t:i.placeholder,k:reg(i.placeholder)}));
+  for(const m of SCRIPT.matchAll(/A\('((?:[^'\\]|\\.)*)'/g))reg(m[1].replace(/\\(.)/g,'$1'));
+})();
+function applyStatic(){for(const s of STATIC){const v=A(s.t);if(s.ph)s.ph.placeholder=v;else s.n.nodeValue=s.lead+v+s.trail}}
+
+const api=async b=>{const r=await fetch('/api/study',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...b})});const j=await r.json().catch(()=>null);if(!j||!j.ok)throw new Error((j&&j.error)||A('요청이 실패했어요'));return j};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('#nd').max=today();
+$('#f').addEventListener('submit',async ev=>{ev.preventDefault();$('#e').textContent='';KEY=$('#k').value;
+  try{data=await api({action:'admin'});$('#tabs').hidden=false;$('#aEdit').hidden=false;showTab(location.hash.slice(1)||'meetBox');draw();loadActivity();loadQnaAdmin();await loadConfig()}catch(x){$('#e').textContent=x.message}});
+
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2400)}
+/* 탭 */
+let curTab='meetBox';
+function showTab(id){if(!document.getElementById(id))id='meetBox';curTab=id;
+  document.querySelectorAll('.tabp').forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+  history.replaceState(null,'','#'+id);if(id==='qnaBox'&&KEY)loadQnaAdmin();if(id==='textBox'&&!$('#tFrame').src)$('#tFrame').src='study.html?edit=1'}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- 모임 개설 (설정은 서버에 저장 → 신청 페이지가 읽어요) ---------- */
+function dayOptions(){const v=$('#dDay').value;$('#dDay').innerHTML='';[...SC.DAYS].forEach((d,i)=>{const o=el('option',null,A('{d}요일',{d}));o.value=i;$('#dDay').append(o)});if(v)$('#dDay').value=v}
+dayOptions();
+async function loadConfig(){const j=await api({action:'config'});CFG=SC.merge(j.config);applyStatic();dayOptions();fillDefaults();resetNew();drawMeetings();acctWarn()}
+async function saveConfig(msg){const j=await api({action:'admin-config-save',config:CFG});CFG=SC.merge(j.config);drawMeetings();acctWarn();toast(msg)}
+const setFee=(t,n,f)=>{$(t).value=f==='drink'?'drink':'won';$(n).value=f==='drink'?'':f;$(n).disabled=f==='drink'};
+const getFee=(t,n)=>$(t).value==='drink'?'drink':Math.max(0,Math.round(Number($(n).value)||0));
+['d','n'].forEach(p=>$('#'+p+'FeeType').onchange=()=>{$('#'+p+'Fee').disabled=$('#'+p+'FeeType').value==='drink';if(!$('#'+p+'Fee').disabled&&!$('#'+p+'Fee').value)$('#'+p+'Fee').value=20000});
+function fillDefaults(){const r=CFG.regular;$('#dOn').checked=r.on;$('#dDay').value=r.day;$('#dWeeks').value=r.weeksAhead;$('#dStart').value=r.start;$('#dEnd').value=r.end;setFee('#dFeeType','#dFee',r.fee);$('#dPlace').value=r.place;$('#dTitle').value=r.title}
+$('#dSave').onclick=async()=>{$('#e').textContent='';
+  if(!$('#dStart').value||!$('#dEnd').value||$('#dEnd').value<=$('#dStart').value){$('#e').textContent=A('끝나는 시간이 시작보다 뒤여야 해요');return}
+  if(!$('#dPlace').value.trim()||!$('#dTitle').value.trim()){$('#e').textContent=A('장소와 모임 이름을 채워주세요');return}
+  CFG.regular={on:$('#dOn').checked,day:Number($('#dDay').value),weeksAhead:Math.min(12,Math.max(1,Number($('#dWeeks').value)||4)),start:$('#dStart').value,end:$('#dEnd').value,fee:getFee('#dFeeType','#dFee'),place:$('#dPlace').value.trim(),title:$('#dTitle').value.trim()};
+  try{await saveConfig(A('기본값을 저장했어요. 정기 모임에 바로 반영돼요'));if(!editing)resetNew()}catch(x){$('#e').textContent=x.message}};
+function nextFree(){const r=CFG.regular,taken=new Set(CFG.meetings.map(m=>m.date)),d=SC.parse(today());
+  d.setDate(d.getDate()+((r.day-d.getDay()+7)%7));for(let i=0;i<60&&taken.has(SC.ymd(d));i++)d.setDate(d.getDate()+7);return SC.ymd(d)}
+function newTexts(){$('#nHead').textContent=A('새 모임 열기');$('#nSave').textContent=A('모임 열기');
+  $('#nHint').textContent=A('기본값이 채워져 있어요. 날짜·시간·회비·장소를 바꿔서 열 수 있어요. 하루에 모임은 하나예요.')}
+function editTexts(s){$('#nHead').textContent=A('{날짜} 모임 고치기',{날짜:SC.label(s.date)});$('#nSave').textContent=A('고친 내용 저장');
+  $('#nHint').textContent=s.kind==='regular'?A('정기 모임 중 이 날짜만 바뀌어요. 다른 주는 기본값 그대로예요.'):A('이 모임만 바뀌어요.')}
+let editingS=null;
+function resetNew(){const r=CFG.regular;editing=null;editingS=null;$('#newPanel').classList.remove('editing');newTexts();
+  $('#nDate').value=nextFree();$('#nDate').min=today();$('#nStart').value=r.start;$('#nEnd').value=r.end;setFee('#nFeeType','#nFee',r.fee);$('#nPlace').value=r.place;$('#nTitle').value=r.title;delete $('#nSave').dataset.c}
+function editMeeting(s){editing=s.date;editingS=s;$('#newPanel').classList.add('editing');editTexts(s);
+  $('#nDate').value=s.date;$('#nStart').value=s.start;$('#nEnd').value=s.end;setFee('#nFeeType','#nFee',s.fee);$('#nPlace').value=s.place;$('#nTitle').value=s.title;delete $('#nSave').dataset.c;
+  $('#newPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#nReset').onclick=resetNew;
+const joinCount=d=>data?data.joins.filter(j=>j.date===d).length:0;
+$('#nSave').onclick=async()=>{const b=$('#nSave');$('#e').textContent='';
+  const m={date:$('#nDate').value,start:$('#nStart').value,end:$('#nEnd').value,title:$('#nTitle').value.trim(),place:$('#nPlace').value.trim(),fee:getFee('#nFeeType','#nFee')};
+  if(!m.date||m.date<today()){$('#e').textContent=A('오늘 이후 날짜를 골라주세요');return}
+  if(!m.start||!m.end||m.end<=m.start){$('#e').textContent=A('끝나는 시간이 시작보다 뒤여야 해요');return}
+  if(!m.title||!m.place){$('#e').textContent=A('장소와 모임 이름을 채워주세요');return}
+  const clash=m.date!==editing&&CFG.meetings.some(x=>x.date===m.date);
+  const moved=editing&&m.date!==editing&&joinCount(editing);
+  if((clash||moved)&&!b.dataset.c){b.dataset.c=1;b.textContent=clash?A('그날 모임이 이미 있어요 · 한 번 더 누르면 바꿔요'):A('기존 날짜 신청 {n}명은 옮겨지지 않아요 · 한 번 더',{n:moved});return}
+  CFG.meetings=CFG.meetings.filter(x=>x.date!==m.date&&x.date!==editing).concat(m).sort((a,b)=>a.date.localeCompare(b.date));
+  CFG.skip=CFG.skip.filter(d=>d!==m.date);
+  const was=editing;try{await saveConfig(was?A('모임을 고쳤어요'):A('{날짜} 모임을 열었어요',{날짜:SC.label(m.date)}));resetNew()}catch(x){$('#e').textContent=x.message}};
+function drawMeetings(){const box=$('#mList');box.textContent='';
+  const list=SC.sessions(CFG,{withSkipped:true});
+  if(!list.length){box.append(el('div','empty',A('열린 모임이 없어요. 위에서 모임을 열거나 정기 모임을 켜주세요.')));return}
+  for(const s of list){const n=joinCount(s.date),row=el('div','mt'+(s.skipped?' off':'')),info=el('div'),h=el('h3',null,SC.label(s.date)+' '+s.start+'~'+s.end+' · '+s.title);
+    h.append(el('span','kind'+(s.kind==='extra'?' extra':s.skipped?' off':''),s.skipped?A('쉬는 날'):s.kind==='regular'?A('정기'):s.kind==='override'?A('정기 · 고침'):A('따로 연 모임')));
+    info.append(h,el('div','sub',A('장소 {장소} · {비용} · 신청 {n}명',{장소:s.place,비용:SC.feeText(s.fee),n})));
+    const acts=el('div','acts');const B=(t,f,warn)=>{const b=el('button','btn mini',t);b.onclick=async()=>{if(warn&&!b.dataset.c){b.dataset.c=1;b.textContent=warn;return}$('#e').textContent='';try{await f()}catch(x){$('#e').textContent=x.message}};acts.append(b);return b};
+    const w=label=>n?A('신청 {n}명 있어요 · 한 번 더',{n}):label;
+    if(s.skipped)B(A('다시 열기'),()=>{CFG.skip=CFG.skip.filter(d=>d!==s.date);return saveConfig(A('다시 열었어요'))});
+    else{B(A('고치기'),()=>editMeeting(s));
+      if(s.kind==='regular')B(A('이번만 쉬기'),()=>{CFG.skip=[...new Set([...CFG.skip,s.date])];return saveConfig(A('{날짜}은 쉬어요',{날짜:SC.label(s.date)}))},w(A('한 번 더 누르면 쉬어요')));
+      else if(s.kind==='override')B(A('기본값으로'),()=>{CFG.meetings=CFG.meetings.filter(x=>x.date!==s.date);return saveConfig(A('정기 기본값으로 되돌렸어요'))});
+      else{const d=B(A('삭제'),()=>{CFG.meetings=CFG.meetings.filter(x=>x.date!==s.date);return saveConfig(A('모임을 지웠어요'))},w(A('한 번 더 누르면 삭제')));d.style.color='var(--err)'}}
+    row.append(info,acts);box.append(row)}}
+
+/* ---------- 문구 편집: 신청 페이지를 편집 모드로 띄워서 글자를 바로 고쳐요 ---------- */
+const acctWarn=()=>{$('#acctWarn').hidden=!!CFG.texts['pay.account']};
+const adminOnly=()=>Object.fromEntries(Object.entries(CFG.texts).filter(([k])=>k.startsWith('admin.')));
+$('#tSave').onclick=async()=>{const w=$('#tFrame').contentWindow;if(!w||!w.StudyEdit){$('#tMsg').textContent=A('페이지를 아직 불러오는 중이에요');return}
+  const t=w.StudyEdit.collect();CFG.texts={...adminOnly(),...t};try{await saveConfig(A('문구를 저장했어요 · 바꾼 문구 {n}개',{n:Object.keys(t).length}));$('#tMsg').textContent=''}catch(x){$('#e').textContent=x.message}};
+$('#tUndo').onclick=()=>{$('#tFrame').contentWindow.location.reload();$('#tMsg').textContent=A('저장된 문구로 다시 불러왔어요')};
+$('#tDefault').onclick=async()=>{const b=$('#tDefault');if(!b.dataset.c){b.dataset.c=1;b.textContent=A('바꾼 문구가 모두 사라져요 · 한 번 더');return}
+  delete b.dataset.c;b.textContent=A('모두 기본 문구로');CFG.texts=adminOnly();try{await saveConfig(A('기본 문구로 되돌렸어요'));$('#tFrame').contentWindow.location.reload()}catch(x){$('#e').textContent=x.message}};
+
+/* 사진: 긴 변 1600px JPEG로 줄여서 업로드 */
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};
+  im.onerror=()=>no(new Error(A('{파일} 사진을 읽지 못했어요',{파일:file.name})));im.src=u})}
+
+/* 월 누적 횟수 + 회차별 사진 (회차 = 지난 신청 날짜 ∪ 사진 날짜) */
+let act={sessions:[],today:today()},month=today().slice(0,7);const extraDays=new Set();
+const dayLabel=s=>SC.label(s);
+const shiftMonth=(ym,n)=>{const [y,m]=ym.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+async function loadActivity(){try{act=await api({action:'activity'})}catch(x){$('#e').textContent=x.message}drawMonth()}
+function rounds(){const map=new Map(act.sessions.map(s=>[s.date,s]));
+  for(const d of extraDays)if(!map.has(d))map.set(d,{date:d,title:'',time:'',count:0,photos:[],manual:true});
+  return [...map.values()]}
+function drawMonth(){
+  const all=rounds(),inMonth=all.filter(s=>s.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
+  const [y,m]=month.split('-');$('#mLabel').textContent=A('{y}년 {m}월',{y,m:Number(m)});
+  const real=inMonth.filter(s=>!s.manual);
+  $('#mCount').textContent=A('{n}회',{n:real.length});
+  $('#mTotal').textContent=A('지금까지 총 {n}회',{n:all.filter(s=>!s.manual).length});
+  $('#mNext').disabled=month>=today().slice(0,7);
+  const box=$('#rounds');box.textContent='';
+  if(!inMonth.length){box.append(el('div','empty',A('이 달에는 진행한 회차가 없어요. 모임이 끝나면 여기서 사진을 올려요.')));return}
+  inMonth.forEach(s=>{const no=s.manual?null:real.indexOf(s)+1;
+    const card=el('div','rd'),h=el('h3');if(no)h.append(el('span','no',A('{n}회차',{n:no})));h.append(dayLabel(s.date)+(s.time?' '+s.time:''));
+    card.append(h,el('div','sub',[s.title||A('제목 없음'),s.manual?A('사진을 올리면 회차로 기록돼요'):A('온라인 신청 {n}명',{n:s.count}),A('사진 {n}장',{n:s.photos.length})].join(' · ')));
+    const g=el('div','thumbs');
+    for(const p of s.photos){const f=el('figure'),im=el('img');im.loading='lazy';im.src='/api/study-photo?id='+encodeURIComponent(p.id);im.alt=p.caption||'';
+      const d=el('button','btn',A('삭제'));d.onclick=async()=>{if(!d.dataset.c){d.dataset.c=1;d.textContent=A('한 번 더');return}d.disabled=true;await api({action:'admin-photo-delete',id:p.id});loadActivity()};
+      f.append(im);if(p.caption)f.append(el('figcaption',null,p.caption));f.append(d);g.append(f)}
+    if(s.photos.length)card.append(g);
+    const up=el('div','upl'),cap=el('textarea');cap.rows=1;cap.maxLength=200;cap.placeholder=A('사진 설명 (예: 망친 보고서, 20분 만에 살렸어요)');
+    const id='f'+s.date.replace(/-/g,''),lb=el('label','btn pri',A('+ 사진 올리기'));lb.htmlFor=id;
+    const fi=el('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.id=id;
+    fi.onchange=async()=>{const fs=[...fi.files];if(!fs.length)return;$('#e').textContent='';
+      try{for(let k=0;k<fs.length;k++){lb.textContent=A('올리는 중 {k}/{n}',{k:k+1,n:fs.length});await api({action:'admin-photo-upload',dataUrl:await shrink(fs[k]),caption:cap.value,date:s.date})}
+        extraDays.delete(s.date);await loadActivity()}catch(x){$('#e').textContent=x.message;lb.textContent=A('+ 사진 올리기')}};
+    up.append(cap,lb,fi);card.append(up);box.append(card)});
+}
+$('#mPrev').onclick=()=>{month=shiftMonth(month,-1);drawMonth()};
+$('#mNext').onclick=()=>{month=shiftMonth(month,1);drawMonth()};
+$('#ndAdd').onclick=()=>{const d=$('#nd').value;if(!d||d>today()){$('#e').textContent=A('오늘 이전 날짜를 골라주세요');return}
+  extraDays.add(d);month=d.slice(0,7);drawMonth()};
+
+/* 모임 이야기방 (운영자): 읽기 · 운영자로 보내기 · 지우기 */
+const adminChat={date:null,timer:null,sig:''};
+function adminChatPanel(d){clearInterval(adminChat.timer);adminChat.sig='';
+  const p=el('div','ac'),log=el('div','alog'),f=el('form'),ta=el('textarea'),send=el('button','btn pri mini',A('운영자로 보내기'));
+  ta.placeholder=A('신청자 모두에게 보일 메시지');ta.maxLength=500;ta.style.minHeight='44px';
+  p.append(el('div','sub',A('이 모임에 신청한 사람만 보는 방이에요. 운영자 메시지는 파란색으로 보여요.')),log);
+  f.append(ta);const acts=el('div','acts');acts.append(send);f.append(acts);p.append(f);
+  const load=async extra=>{try{const j=await api({action:extra?'admin-chat-send':'admin-chat-list',date:d,...(extra||{})});drawAdminLog(log,d,j.list);return true}catch(x){$('#e').textContent=x.message;return false}};
+  f.addEventListener('submit',async e=>{e.preventDefault();const text=ta.value.trim();if(!text)return;send.disabled=true;if(await load({text}))ta.value='';send.disabled=false});
+  log.append(el('div','sub','…'));load();adminChat.timer=setInterval(()=>{if(adminChat.date===d&&!document.hidden&&log.isConnected)load();else if(!log.isConnected)clearInterval(adminChat.timer)},5000);
+  return p}
+function drawAdminLog(log,d,list){const sig=list.map(m=>m.id).join();if(sig===adminChat.sig)return;adminChat.sig=sig;log.textContent='';
+  if(!list.length){log.append(el('div','sub',A('아직 대화가 없어요.')));return}
+  for(const m of list){const t=new Date(m.at),row=el('div','am'+(m.admin?' adm':'')),body=el('div');
+    body.append(el('small',null,(m.admin?A('운영자'):m.name)+' · '+(t.getMonth()+1)+'/'+t.getDate()+' '+SC.pad(t.getHours())+':'+SC.pad(t.getMinutes())),document.createTextNode(m.text));
+    const x=el('button',null,A('지우기'));x.type='button';x.onclick=async()=>{if(!x.dataset.c){x.dataset.c=1;x.textContent=A('한 번 더');return}await api({action:'admin-chat-delete',date:d,id:m.id});adminChat.sig='';const j=await api({action:'admin-chat-list',date:d});drawAdminLog(log,d,j.list)};
+    row.append(body,x);log.append(row)}
+  log.scrollTop=log.scrollHeight}
+
+/* Q&A 답하기 */
+async function loadQnaAdmin(){let j;try{j=await api({action:'admin-qna'})}catch(x){$('#e').textContent=x.message;return}
+  const box=$('#qnaList'),waiting=j.list.filter(q=>!q.answer).length;box.textContent='';
+  $('#qnaCnt').hidden=!waiting;$('#qnaCnt').textContent=waiting;
+  if(!j.list.length){box.append(el('div','empty',A('아직 들어온 질문이 없어요.')));return}
+  for(const q of j.list){const c=el('div','qn'+(q.answer?'':' wait')),t=new Date(q.at),h=el('div','sub',q.name+' · '+(t.getMonth()+1)+'/'+t.getDate()+' '+SC.pad(t.getHours())+':'+SC.pad(t.getMinutes()));
+    h.append(el('span','badge'+(q.answer?' pub':''),q.answer?A('공개됨'):A('답변 대기')));
+    const ta=el('textarea');ta.value=q.answer||'';ta.placeholder=A('답변을 적어주세요. 저장하면 신청 페이지 Q&A에 공개돼요.');
+    const acts=el('div','acts'),B=(label,cls,f)=>{const b=el('button','btn mini'+(cls?' '+cls:''),label);b.type='button';b.onclick=async()=>{$('#e').textContent='';try{await f(b)}catch(x){$('#e').textContent=x.message}};acts.append(b);return b};
+    B(q.answer?A('답변 고치기'):A('답변 저장하고 공개'),'pri',async()=>{if(!ta.value.trim()){$('#e').textContent=A('답변을 적어주세요');return}await api({action:'admin-qna-answer',id:q.id,answer:ta.value});toast(A('답변을 공개했어요'));loadQnaAdmin()});
+    if(q.answer)B(A('공개 내리기'),'',async()=>{await api({action:'admin-qna-answer',id:q.id,answer:''});toast(A('공개를 내렸어요'));loadQnaAdmin()});
+    const del=B(A('삭제'),'',async b=>{if(!b.dataset.c){b.dataset.c=1;b.textContent=A('한 번 더 누르면 삭제');return}await api({action:'admin-qna-delete',id:q.id});toast(A('질문을 지웠어요'));loadQnaAdmin()});del.style.color='var(--err)';
+    c.append(h,el('div','qt',q.text),ta,acts);box.append(c)}}
+
+/* 신청 현황 · 가입자 */
+function draw(){
+  const out=$('#out');out.textContent='';$('#csv').hidden=false;const t=today();
+  const by={};for(const j of data.joins)(by[j.date]??=[]).push(j);
+  const days=Object.keys(by).sort();const up=days.filter(d=>d>=t),past=days.filter(d=>d<t).reverse();
+  for(const [title,list] of [[A('다가오는 모임'),up],[A('지난 모임'),past]]){
+    out.append(el('h2',null,title));if(!list.length)out.append(el('p',null,A('없어요')));
+    for(const d of list){const js=by[d],box=el('div','day'),h=el('h3',null,d+' '+(js[0].time||'')+' · '+(js[0].title||''));h.append(el('span','cnt',A('{n}명',{n:js.length})));
+      box.append(h,el('div','sub',A('장소 {장소} · 비용 {비용}',{장소:js[0].place||'-',비용:js[0].fee||'-'})));
+      const tb=el('table');for(const j of js){const tr=el('tr');tr.append(el('td',null,j.name),el('td','ph',j.phone),el('td',null,A('{시각} 신청',{시각:j.at.slice(5,16).replace('T',' ')})));tb.append(tr)}
+      box.append(tb);
+      const cb=el('button','btn mini',adminChat.date===d?A('이야기방 닫기'):A('이야기방 보기'));cb.style.marginTop='8px';
+      cb.onclick=()=>{adminChat.date=adminChat.date===d?null:d;draw()};box.append(cb);
+      if(adminChat.date===d)box.append(adminChatPanel(d));
+      out.append(box)}}
+  out.append(el('h2',null,A('가입자 {n}명',{n:data.members.length})));
+  out.append(el('p','sub',A('비밀번호를 잊은 분: 등록된 번호로 본인인지 확인한 뒤 임시 비밀번호를 발급해 알려주세요. 잠긴 계정도 함께 풀려요.')));
+  const tb=el('table');
+  for(const m of [...data.members].sort((a,b)=>b.createdAt.localeCompare(a.createdAt))){
+    const tr=el('tr'),nm=el('td',null,m.name);if(m.locked)nm.append(' ',el('span','lock',A('잠김')));
+    const ac=el('td');const tp=el('button','btn mini',A('임시 비밀번호'));
+    tp.onclick=async()=>{try{const j=await api({action:'admin-temp-password',name:m.name});ac.textContent='';ac.append(el('span','temp',j.temp));m.locked=false;nm.querySelector('.lock')?.remove()}catch(x){$('#e').textContent=x.message}};
+    const dl=el('button','btn mini',A('삭제'));dl.style.color='var(--err)';
+    dl.onclick=async()=>{if(!dl.dataset.c){dl.dataset.c=1;dl.textContent=A('한 번 더');return}await api({action:'admin-delete-member',name:m.name});data.members=data.members.filter(x=>x!==m);draw()};
+    ac.append(tp,' ',dl);tr.append(nm,el('td','ph',m.phone),el('td',null,m.createdAt.slice(0,10)),ac);tb.append(tr)}
+  out.append(tb);
+}
+$('#csv').onclick=async()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const csv=[A('날짜,시간,모임,장소,비용,닉네임,연락처,신청시각'),...data.joins.sort((a,b)=>a.date.localeCompare(b.date)).map(j=>[j.date,j.time,j.title,j.place,j.fee,j.name,j.phone,j.at].map(q).join(','))].join('\n');
+  try{await navigator.clipboard.writeText(csv);$('#csv').textContent=A('복사했어요')}catch(e){$('#e').textContent=A('복사가 막혔어요')}};
+
+/* ---------- 관리 화면 글자 고치기 ---------- */
+let aOn=false;
+function rerender(){applyStatic();dayOptions();if(!data)return;draw();drawMeetings();drawMonth();if(editingS)editTexts(editingS);else newTexts()}
+function drawList(){const q=$('#aSearch').value.trim(),box=$('#aList');box.textContent='';
+  for(const [k,t] of REG){const cur=CFG.texts[k]??t;if(q&&!(t+cur).includes(q))continue;
+    const row=el('div','ar'+(CFG.texts[k]!=null?' changed':'')),ta=el('textarea');ta.value=cur;ta.dataset.k=k;ta.rows=1;
+    ta.oninput=()=>row.classList.toggle('changed',ta.value!==t);row.append(el('small',null,'기본: '+t),ta);row.dataset.k=k;box.append(row)}}
+function setEdit(on){aOn=on;$('#aDrawer').hidden=!on;document.body.classList.toggle('aediting',on);if(on){$('#aSearch').value='';drawList()}}
+$('#aEdit').onclick=()=>setEdit(true);$('#aClose').onclick=()=>setEdit(false);
+$('#aSearch').oninput=drawList;
+function keyOf(t){
+  for(let e=t,i=0;e&&i<4&&e!==document.body;e=e.parentElement,i++){
+    if(e.placeholder&&REV.has(e.placeholder.trim()))return REV.get(e.placeholder.trim());
+    for(const n of e.childNodes)if(n.nodeType===3&&n.nodeValue.trim()){const s=STATIC.find(x=>x.n===n);if(s)return s.k;if(REV.has(n.nodeValue.trim()))return REV.get(n.nodeValue.trim())}
+    if(REV.has(e.textContent.trim()))return REV.get(e.textContent.trim())}
+  return null}
+document.addEventListener('click',e=>{if(!aOn||e.target.closest('#aDrawer'))return;if(!e.target.closest('#tabs')){e.preventDefault();e.stopPropagation()}
+  const k=keyOf(e.target);if(!k){toast(A('이 글자는 이름·날짜 같은 자료라 여기서 바꿀 수 없어요'));return}
+  $('#aSearch').value='';drawList();const row=$(`#aList [data-k="${k}"]`);if(!row)return;
+  document.querySelectorAll('.ar.hit').forEach(r=>r.classList.remove('hit'));row.classList.add('hit');row.scrollIntoView({block:'center'});row.querySelector('textarea').focus()},true);
+$('#aSave').onclick=async()=>{const next={...CFG.texts};
+  document.querySelectorAll('#aList textarea').forEach(ta=>{const k=ta.dataset.k,t=REG.get(k),v=ta.value.replace(/\r/g,'');if(!v.trim()||v===t)delete next[k];else next[k]=v});
+  CFG.texts=next;try{await saveConfig(A('관리 화면 글자를 저장했어요'));rerender();drawList()}catch(x){$('#e').textContent=x.message}};
+$('#aReset').onclick=async()=>{const b=$('#aReset');if(!b.dataset.c){b.dataset.c=1;b.textContent=A('고친 글자가 모두 사라져요 · 한 번 더');return}
+  delete b.dataset.c;b.textContent=A('모두 기본 글자로');CFG.texts=Object.fromEntries(Object.entries(CFG.texts).filter(([k])=>!k.startsWith('admin.')));
+  try{await saveConfig(A('관리 화면 글자를 기본으로 되돌렸어요'));rerender();drawList()}catch(x){$('#e').textContent=x.message}};
+
+/* 시작: 로그인 전에도 바꾼 글자로 보이게 설정을 먼저 읽어요 */
+(async()=>{try{const j=await api({action:'config'});CFG=SC.merge(j.config)}catch(e){}applyStatic();dayOptions()})();
+}
+</script>
+</body>
+</html>
