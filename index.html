@@ -65,6 +65,24 @@ html:not(.nochat) .offonly{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
 .chip{font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(225,237,251,.25);color:var(--tint)}
 
+/* 이번 주 스터디 사진: 주차별 3장씩, 좌우로 넘겨 보기 */
+.week{padding-bottom:0}
+.whead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.wnav{display:flex;align-items:center;gap:10px}.wnav span{font-size:14px;font-weight:700;color:var(--soft);min-width:9em;text-align:center}
+.wnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:26px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.wnav button:hover:not(:disabled){background:var(--navy);color:#fff;border-color:var(--navy)}.wnav button:disabled{opacity:.3;cursor:default}
+.wtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:22px;border-radius:18px;overscroll-behavior-x:contain}.wtrack::-webkit-scrollbar{display:none}
+.wslide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.wslide figure{margin:0;border-radius:16px;overflow:hidden;background:var(--cloud);box-shadow:0 1px 3px rgba(11,27,64,.1);display:flex;flex-direction:column}
+.wslide button{border:0;padding:0;background:none;cursor:zoom-in;display:block}
+.wslide img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#E8EBEF}
+.wslide figcaption{padding:10px 14px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:640px){.wslide{gap:6px}.wslide img{aspect-ratio:1}.wslide figure{border-radius:10px}.wslide figcaption{padding:6px 8px;font-size:12px}.wnav{width:100%;justify-content:space-between}}
+dialog.zoom{border:0;padding:0;background:transparent;max-width:min(96vw,1100px);max-height:94vh}dialog.zoom::backdrop{background:rgba(11,27,64,.86)}
+dialog.zoom img{display:block;max-width:100%;max-height:82vh;border-radius:12px;margin:0 auto}
+dialog.zoom p{color:#fff;text-align:center;margin:10px 0;white-space:pre-line}dialog.zoom form{text-align:center}
+dialog.zoom button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:#fff;color:var(--navy);font:inherit;font-weight:800;cursor:pointer}
+
 /* 나초 이야기 */
 .story .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
 .nums{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:0;border:1px solid var(--line);border-radius:18px;padding:24px}
@@ -194,6 +212,18 @@ footer a{color:#fff}
     </div>
   </div>
 </header>
+
+<section class="band week" id="week" hidden><div class="wrap">
+  <div class="whead">
+    <div>
+      <div class="eyebrow"><i></i><span data-t="home.weekEyebrow">이번 주 스터디</span></div>
+      <h2 class="sec-title" data-t="home.weekTitle">지난 모임, 이렇게 보냈어요</h2>
+    </div>
+    <div class="wnav"><button type="button" id="wPrev" aria-label="더 최근 사진 보기">‹</button><span id="wPos" aria-live="polite"></span><button type="button" id="wNext" aria-label="이전 주차 사진 보기">›</button></div>
+  </div>
+  <div class="wtrack" id="wTrack" tabindex="0" aria-label="주차별 스터디 사진"></div>
+</div></section>
+<dialog class="zoom" id="zoom"><img id="zImg" alt=""><p id="zCap"></p><form method="dialog"><button>닫기</button></form></dialog>
 
 <section class="band story" id="story"><div class="wrap">
   <div>
@@ -408,6 +438,7 @@ const MSG = {
   'home.sessExtra': ['따로 개설한 모임 꼬리표', '특별 모임'],
   'home.sessMeta': ['모임 카드 시간·장소·비용 — {시작} {끝} {장소} {비용}', '{시작}~{끝}\n{장소} · {비용}'],
   'home.sessEmpty': ['열린 모임이 없을 때', '다음 모임 일정을 준비하고 있어요.\n스레드 @nicehanchoice 에서 먼저 알려드릴게요.'],
+  'home.weekLabel': ['사진 넘겨보기 위 날짜 — {날짜}', '{날짜} 모임'],
   'home.galCount': ['함께한 시간 숫자 — {n}', '{n}회'],
   'home.galPeople': ['사진 아래 회차 정보 — {날짜} {n}', '{날짜} · {n}명 참여'],
 };
@@ -452,7 +483,43 @@ function drawSessions() {
 /* ---------- 함께한 시간: 이번 달·전체 회차 + 최근 사진 6장 ---------- */
 async function loadActivity() {
   try { const { j } = await post({ action: 'activity' }); if (j && j.ok) ACT = j; } catch (e) {}
-  drawGallery();
+  drawWeek(); drawGallery();
+}
+/* ---------- 이번 주 스터디: 가장 최근 회차 사진 3장이 먼저, 오른쪽으로 넘기면 이전 주차 ---------- */
+let wWired = false;
+function drawWeek() {
+  const sec = $('#week'), track = $('#wTrack');
+  const weeks = ACT ? ACT.sessions.filter(s => s.photos.length) : []; // 최근 회차가 먼저
+  track.textContent = '';
+  if (!weeks.length) { sec.hidden = !EDIT; $('.wnav').hidden = true; return; }
+  const labels = [];
+  for (const s of weeks) for (let i = 0; i < s.photos.length; i += 3) { // 한 주에 3장보다 많으면 3장씩 나눠요
+    const slide = el('div', 'wslide'); labels.push(T('home.weekLabel', { 날짜: SC.label(s.date) }));
+    for (const p of s.photos.slice(i, i + 3)) {
+      const f = el('figure'), b = el('button'), img = el('img'); b.type = 'button';
+      img.loading = labels.length > 1 ? 'lazy' : 'eager';
+      img.alt = p.caption || SC.label(s.date) + ' 스터디 활동 사진';
+      img.src = '/api/study-photo?id=' + encodeURIComponent(p.id);
+      b.setAttribute('aria-label', '사진 크게 보기'); b.append(img);
+      b.onclick = () => { if (EDIT) return; $('#zImg').src = img.src; $('#zImg').alt = img.alt; $('#zCap').textContent = p.caption || ''; $('#zoom').showModal(); };
+      f.append(b); if (p.caption) f.append(el('figcaption', null, p.caption));
+      slide.append(f);
+    }
+    track.append(slide);
+  }
+  const at = () => Math.max(0, Math.min(labels.length - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+  const sync = () => { const i = at(); $('#wPos').textContent = labels[i]; $('#wPrev').disabled = i === 0; $('#wNext').disabled = i === labels.length - 1; };
+  const go = d => track.scrollTo({ left: (at() + d) * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  drawWeek.sync = sync; drawWeek.go = go;
+  if (!wWired) { wWired = true;
+    $('#wPrev').onclick = () => drawWeek.go(-1); $('#wNext').onclick = () => drawWeek.go(1);
+    let t; track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => drawWeek.sync(), 60); }, { passive: true });
+    track.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); drawWeek.go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); drawWeek.go(-1); } });
+    addEventListener('resize', () => drawWeek.sync());
+    $('#zoom').addEventListener('click', e => { if (e.target === $('#zoom')) $('#zoom').close(); });
+  }
+  $('.wnav').hidden = labels.length < 2 && !EDIT;
+  sec.hidden = false; track.scrollLeft = 0; sync();
 }
 function drawGallery() {
   const sec = $('#gal');
@@ -502,6 +569,7 @@ function enterEdit() {
   .edit-note{background:#FFF4D6;color:#0B1B40;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:14px}`;
   document.head.append(css);
   document.querySelectorAll('details').forEach(d => { d.open = true; });
+  if (!ACT || !ACT.sessions.some(s => s.photos.length)) $('#week .wrap').append(el('div', 'edit-note', '사진이 아직 없어서 방문자에게는 이 칸이 숨겨져 있어요. 관리 화면 \'월 누적 · 사진\' 탭의 \'사진 올리기\'로 올리면 가장 최근 날짜 사진 3장이 여기 나오고, 오른쪽 화살표로 이전 주차를 볼 수 있어요.'));
   if (!ACT || !ACT.sessions.length) $('#gal .wrap').append(el('div', 'edit-note', '사진이 아직 없어서 방문자에게는 이 칸이 숨겨져 있어요. 관리 화면 \'월 누적 · 사진\'에서 사진을 올리면 나타나요.'));
   $('#next .wrap').insertBefore(el('div', 'edit-note', '모임 카드는 관리 화면 \'모임 개설\' 탭의 일정이 자동으로 들어가요. 카드 안 글은 아래 \'그때그때 만들어지는 문구\'에서 고쳐요.'), $('#sList'));
   const sec = el('section', 'band msgs'), wrap = el('div', 'wrap');

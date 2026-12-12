@@ -41,6 +41,11 @@ td.ph{white-space:nowrap}
 .thumbs figcaption{padding:4px 6px;font-size:12px;overflow-wrap:anywhere;white-space:pre-line}.thumbs .btn{min-height:32px;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--err);font-size:12px}
 .upl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.upl input,.upl textarea{min-height:40px;flex:1 1 180px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
 .upl label.btn{display:inline-flex;align-items:center;min-height:40px;font-size:14px}.upl input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.quick{border:2px solid var(--sig,#0857E0);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:#fff}.quick h3{margin:0 0 10px;font-size:17px}
+.qrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.qrow>div{display:grid;gap:4px}.qrow .grow{flex:1 1 220px}.qrow label:not(.btn){font-size:13px;font-weight:700}
+.qrow input[type=date],.qrow textarea{min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical;width:100%}
+.qrow label.btn{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}.qrow input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.quick .hint{margin:10px 0 0}.quick .hint.bad{color:var(--err);font-weight:700}.quick .hint.good{color:var(--sig,#0857E0);font-weight:700}
 .empty{border:1px dashed var(--line);border-radius:14px;padding:20px;color:var(--soft);text-align:center;font-size:14px}
 .hint{font-size:13px;color:var(--soft)}
 .mini{min-height:36px;padding:0 10px;font-size:13px}.lock{color:var(--err);font-weight:700;font-size:13px}
@@ -172,13 +177,22 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
 
   <section id="photoBox" class="tabp" hidden>
     <h2>월 누적 스터디 · 회차별 사진</h2>
+    <div class="quick">
+      <h3>사진 올리기</h3>
+      <div class="qrow">
+        <div><label for="qd">① 모임 날짜</label><input id="qd" type="date"></div>
+        <div class="grow"><label for="qc">② 사진 설명 (안 써도 돼요)</label><textarea id="qc" rows="1" maxlength="200" placeholder="예: 망친 보고서, 20분 만에 살렸어요"></textarea></div>
+        <div><label class="btn pri" for="qf" id="ql">③ 사진 고르기</label><input id="qf" type="file" accept="image/*" multiple></div>
+      </div>
+      <p class="hint" id="qMsg" role="status">날짜를 확인하고 사진을 고르면 바로 올라가요. 한 번에 여러 장(예: 3장)을 고를 수 있어요. 가장 최근 날짜의 사진이 홈페이지 첫 화면에 나와요.</p>
+    </div>
     <div class="mon">
       <div class="kpi">
         <div class="mnav"><button type="button" id="mPrev" aria-label="이전 달">‹</button><b id="mLabel"></b><button type="button" id="mNext" aria-label="다음 달">›</button></div>
         <b class="big" id="mCount">0회</b>
         <span>이 달 누적 스터디 횟수</span>
         <span class="tot" id="mTotal"></span>
-        <div class="addday"><label for="nd">온라인 신청 없이 열린 회차 추가</label><div class="row2"><input id="nd" type="date"><button type="button" class="btn mini" id="ndAdd">추가</button></div></div>
+        
       </div>
       <div class="rounds" id="rounds"></div>
     </div>
@@ -282,7 +296,7 @@ function applyStatic(){for(const s of STATIC){const v=A(s.t);if(s.ph)s.ph.placeh
 
 const api=async b=>{const r=await fetch('/api/study',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...b})});const j=await r.json().catch(()=>null);if(!j||!j.ok)throw new Error((j&&j.error)||A('요청이 실패했어요'));return j};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-$('#nd').max=today();
+$('#qd').max=today();$('#qd').value=today();
 $('#f').addEventListener('submit',async ev=>{ev.preventDefault();$('#e').textContent='';KEY=$('#k').value;
   try{data=await api({action:'admin'});$('#tabs').hidden=false;$('#aEdit').hidden=false;showTab(location.hash.slice(1)||'meetBox');draw();loadActivity();loadQnaAdmin();await loadConfig()}catch(x){$('#e').textContent=x.message}});
 
@@ -391,7 +405,7 @@ function drawMonth(){
   $('#mTotal').textContent=A('지금까지 총 {n}회',{n:all.filter(s=>!s.manual).length});
   $('#mNext').disabled=month>=today().slice(0,7);
   const box=$('#rounds');box.textContent='';
-  if(!inMonth.length){box.append(el('div','empty',A('이 달에는 진행한 회차가 없어요. 모임이 끝나면 여기서 사진을 올려요.')));return}
+  if(!inMonth.length){box.append(el('div','empty',A('이 달에는 진행한 회차가 없어요. 위 사진 올리기 칸에서 날짜를 고르고 사진을 올리면 회차가 생겨요.')));return}
   inMonth.forEach(s=>{const no=s.manual?null:real.indexOf(s)+1;
     const card=el('div','rd'),h=el('h3');if(no)h.append(el('span','no',A('{n}회차',{n:no})));h.append(dayLabel(s.date)+(s.time?' '+s.time:''));
     card.append(h,el('div','sub',[s.title||A('제목 없음'),s.manual?A('사진을 올리면 회차로 기록돼요'):A('온라인 신청 {n}명',{n:s.count}),A('사진 {n}장',{n:s.photos.length})].join(' · ')));
@@ -403,15 +417,22 @@ function drawMonth(){
     const up=el('div','upl'),cap=el('textarea');cap.rows=1;cap.maxLength=200;cap.placeholder=A('사진 설명 (예: 망친 보고서, 20분 만에 살렸어요)');
     const id='f'+s.date.replace(/-/g,''),lb=el('label','btn pri',A('+ 사진 올리기'));lb.htmlFor=id;
     const fi=el('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.id=id;
-    fi.onchange=async()=>{const fs=[...fi.files];if(!fs.length)return;$('#e').textContent='';
-      try{for(let k=0;k<fs.length;k++){lb.textContent=A('올리는 중 {k}/{n}',{k:k+1,n:fs.length});await api({action:'admin-photo-upload',dataUrl:await shrink(fs[k]),caption:cap.value,date:s.date})}
-        extraDays.delete(s.date);await loadActivity()}catch(x){$('#e').textContent=x.message;lb.textContent=A('+ 사진 올리기')}};
+    fi.onchange=()=>uploadFiles(fi,lb,A('+ 사진 올리기'),s.date,cap.value);
     up.append(cap,lb,fi);card.append(up);box.append(card)});
 }
 $('#mPrev').onclick=()=>{month=shiftMonth(month,-1);drawMonth()};
 $('#mNext').onclick=()=>{month=shiftMonth(month,1);drawMonth()};
-$('#ndAdd').onclick=()=>{const d=$('#nd').value;if(!d||d>today()){$('#e').textContent=A('오늘 이전 날짜를 골라주세요');return}
-  extraDays.add(d);month=d.slice(0,7);drawMonth()};
+/* 사진 올리기 공통: 줄여서 한 장씩 올리고, 결과를 버튼 바로 아래에 알려줘요 */
+let uploading=false;
+async function uploadFiles(fi,lb,idle,date,caption){const fs=[...fi.files];fi.value='';if(!fs.length||uploading)return;
+  const msg=$('#qMsg'),say=(t,c)=>{msg.textContent=t;msg.className='hint '+(c||'')};$('#e').textContent='';
+  if(!date||date>today()){say(A('오늘이거나 지난 날짜를 골라주세요'),'bad');return}
+  uploading=true;let done=0;
+  try{for(let k=0;k<fs.length;k++){lb.textContent=A('올리는 중 {k}/{n}',{k:k+1,n:fs.length});await api({action:'admin-photo-upload',dataUrl:await shrink(fs[k]),caption,date});done++}
+    month=date.slice(0,7);$('#qc').value='';await loadActivity();say(A('{날짜} 사진 {n}장을 올렸어요. 홈페이지에 바로 보여요',{날짜:SC.label(date),n:done}),'good')}
+  catch(x){say(A('{n}장 올리고 멈췄어요: {이유}',{n:done,이유:x.message}),'bad');if(done)await loadActivity()}
+  uploading=false;lb.textContent=idle}
+$('#qf').onchange=()=>uploadFiles($('#qf'),$('#ql'),A('③ 사진 고르기'),$('#qd').value,$('#qc').value);
 
 /* 모임 이야기방 (운영자): 읽기 · 운영자로 보내기 · 지우기 */
 const adminChat={date:null,timer:null,sig:''};
