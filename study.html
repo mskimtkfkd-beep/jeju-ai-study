@@ -14,13 +14,25 @@
    TEXT: data-t="키"가 붙은 글자는 관리 화면 '문구 편집'에서 바꿔요. 여기 적힌 글은 기본값이에요. */
 :root{color-scheme:light;--navy:#0B1B40;--sig:#0857E0;--gold:#FFB000;--tint:#E1EDFB;--cloud:#F2F4F6;--line:#CBD0D7;--soft:#3C4A64;--err:#C0392B}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--navy);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:64px}
+body{margin:0;background:#fff;color:var(--navy);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
 button,input{font:inherit;font-size:16px}
 [data-t]{white-space:pre-line}
 /* 관리 화면에서 줄을 바꿔 쓴 글은 여기서도 줄이 바뀌어요 */
 .err,.sub,.btn,.tag,.place,.note,#hi,#payTitle,#payMsg,#gSub,.rnd .no,.rnd .meta,.wait-box,.chat h3,.csub,.chathint,.cerr,.qempty,.qwho,.qst,.qa .q,.qa .a,.qerr,.memcnt,figcaption,.s span{white-space:pre-line}
 .wait [data-t]{visibility:hidden}
+/* 오픈채팅방: data-chat 이 붙은 것은 관리 화면 '모임 개설' 탭에서 켜고 꺼요 */
+[data-chat][hidden]{display:none!important}
+.chatbar{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:6px max(5vw,16px);background:var(--tint);color:var(--navy);text-decoration:none;font-size:15px;font-weight:700;line-height:1.35}
+.chatbar .go2{flex:none;display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:8px;background:var(--navy);color:#fff;font-size:14px}
+.chatbar:hover .go2{background:#061230}
+.chatbar:focus-visible{outline:3px solid var(--sig);outline-offset:-3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.chatbar{position:sticky;top:0;z-index:20}
+.chatcard{display:grid;gap:10px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px}
+.chatcard h3{font-size:17px}.chatcard p{margin:0;font-size:15px;color:var(--soft)}
+.chatcard a{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .band{padding:clamp(24px,5vw,56px) max(5vw,16px)}.wrap{max-width:720px;margin:0 auto}
 .btn{min-height:52px;width:100%;border-radius:12px;border:0;background:var(--sig);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
 .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);min-height:44px;font-size:15px}
@@ -30,6 +42,7 @@ button,input{font:inherit;font-size:16px}
 </style>
 </head>
 <body>
+<a class="chatbar" data-chat href="https://open.kakao.com/o/gUs9XkZi" target="_blank" rel="noopener"><span data-t="chatbar.text">AI 아이디어, 오픈채팅방에서 같이 나눠요</span><span class="go2" data-t="chatbar.go">입장하기</span><span class="sr">(새 창에서 카카오톡 오픈채팅 열림)</span></a>
 
 
 <style>
@@ -70,7 +83,7 @@ button,input{font:inherit;font-size:16px}
 #qForm textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;color:var(--navy);resize:vertical}
 .qerr{font-size:13px;min-height:18px;color:var(--soft)}.qerr.bad{color:var(--err)}
 #qSend{min-height:44px;font-size:15px}
-@media(max-width:480px){.qbub{max-height:70vh}}
+@media(max-width:480px){.qbub{max-height:70vh;top:88px}.qdot{top:24px}.hero svg{top:-134px}}
 </style>
 <header class="hero band">
   <svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#2C77F0"><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="98" stroke="#FFB000" stroke-width=".8"/></g></svg>
@@ -228,7 +241,7 @@ button,input{font:inherit;font-size:16px}
     <h2><span class="num">3</span><span id="payTitle">회비 안내</span></h2>
     <p class="sub" id="payMsg"></p>
     <style>
-    .pay{display:grid;gap:10px}.pay>div{background:var(--cloud);border-radius:12px;padding:14px}
+    .pay{display:grid;gap:10px}.pay[hidden]{display:none}.pay>div{background:var(--cloud);border-radius:12px;padding:14px}
     .pay h3{font-size:17px;margin-bottom:4px}.acct{font-size:18px;font-weight:800;margin:6px 0;overflow-wrap:anywhere}
     .note{font-size:14px;color:var(--soft);margin-top:12px}
     </style>
@@ -239,6 +252,7 @@ button,input{font:inherit;font-size:16px}
     <div class="pay" id="payDrink" hidden>
       <div><h3 data-t="pay.drinkTitle">회비 없이, 본인 음료값만</h3><span data-t="pay.drinkText">카페에서 각자 마실 음료만 주문하시면 돼요. 따로 입금할 건 없어요.</span></div>
     </div>
+    <div class="chatcard" data-chat><h3 data-t="done.chatTitle">모임 전까지 오픈채팅방에서 만나요</h3><p data-t="done.chatText">같이 해보고 싶은 아이디어나 궁금한 점을 미리 나눠요.</p><a class="btn" data-chat href="https://open.kakao.com/o/gUs9XkZi" target="_blank" rel="noopener"><span data-t="done.chatBtn">오픈채팅방 들어가기</span><span class="sr">(새 창에서 카카오톡 오픈채팅 열림)</span></a></div>
     <p class="note" data-t="pay.contact">문의는 {문의처}</p>
   </section>
 
@@ -274,6 +288,7 @@ window.StudyCommon = (() => {
     meetings: [],   // 개설한 모임 { date, start, end, title, place, fee }  fee: 숫자(원) 또는 'drink'(본인 음료값)
     skip: [],       // 정기 모임을 쉬는 날
     texts: {},      // 화면 문구 바꾼 것 { 키: 문구 }
+    chat: { on: true, url: 'https://open.kakao.com/o/gUs9XkZi' },   // 오픈채팅방 (관리 화면 '모임 개설' 탭에서 바꿔요)
   };
   const DAYS = '일월화수목금토';
   const pad = n => String(n).padStart(2, '0');
@@ -290,7 +305,19 @@ window.StudyCommon = (() => {
       meetings: Array.isArray(c.meetings) ? c.meetings : [],
       skip: Array.isArray(c.skip) ? c.skip : [],
       texts: { ...(c.texts || {}) },
+      chat: { ...DEFAULTS.chat, ...(c.chat || {}) },
     };
+  }
+
+  /* 오픈채팅방: data-chat 이 붙은 배너·버튼·안내를 한꺼번에 켜고 꺼요. 카카오 오픈채팅 주소만 써요. */
+  const okChatUrl = u => /^https:\/\/open\.kakao\.com\/[\w\-./?=&%]+$/.test(String(u ?? ''));
+  function applyChat(cfg, edit) {
+    const { on, url } = merge(cfg).chat, show = on && okChatUrl(url);
+    document.documentElement.classList.toggle('nochat', !show && !edit);
+    document.querySelectorAll('[data-chat]').forEach(e => {
+      e.hidden = !show && !edit;
+      if (e.tagName === 'A') { if (show) e.href = url; else e.removeAttribute('href'); }
+    });
   }
 
   /* 앞으로 열릴 모임 목록: 정기 모임(기본값으로 자동) + 개설한 모임. 같은 날짜면 개설한 모임이 우선.
@@ -319,7 +346,7 @@ window.StudyCommon = (() => {
   }
   const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
 
-  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill };
+  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
 </script>
@@ -362,6 +389,8 @@ const MSG = {
   'pay.titleDrink': ['음료값 모임 안내 제목', '비용 안내'],
   'pay.msg': ['신청 완료 — {날짜} {시간} {장소} {회비}', '{날짜} {시간} · {장소} 모임 신청이 접수됐어요. 아래 방법 중 편한 걸로 회비 {회비}을 내주세요.'],
   'pay.msgDrink': ['음료값 모임 신청 완료', '{날짜} {시간} · {장소} 모임 신청이 접수됐어요.'],
+  'pay.titleFree': ['무료 모임 안내 제목', '신청 완료'],
+  'pay.msgFree': ['무료 모임 신청 완료', '{날짜} {시간} · {장소} 모임 신청이 접수됐어요. 참가비는 무료예요.'],
   'pay.copy': ['계좌 복사 버튼', '계좌번호 복사'],
   'pay.copied': ['복사 성공', '복사했어요'],
   'pay.copyFail': ['복사가 막혔을 때', '길게 눌러 복사해 주세요'],
@@ -415,6 +444,7 @@ function applyTexts() {
     const keep = $('#qq').value; $('#qq').replaceChildren(...qs.map(q => el('option', null, q)));
     if (qs.includes(keep)) $('#qq').value = keep;
   }
+  SC.applyChat(CFG, EDIT);
   $('#copyA').textContent = T('pay.copy');
   if (rStep === 1) $('#rBtn').textContent = T('reset.check');
 }
@@ -564,10 +594,10 @@ async function cancel(s, btn) {
   catch (x) { btn.disabled = false; btn.textContent = T('join.cancel'); $('#jErr').textContent = x.message; }
 }
 function showPay(s, chatOpen) {
-  const drink = s.fee === 'drink' || Number(s.fee) === 0, v = { 날짜: SC.label(s.date), 시간: s.start, 장소: s.place, 회비: SC.feeText(s.fee), 끝: s.end };
-  $('#payFee').hidden = drink; $('#payDrink').hidden = !drink;
-  $('#payTitle').textContent = T(drink ? 'pay.titleDrink' : 'pay.title');
-  $('#payMsg').textContent = T(drink ? 'pay.msgDrink' : 'pay.msg', v);
+  const drink = s.fee === 'drink', free = Number(s.fee) === 0, v = { 날짜: SC.label(s.date), 시간: s.start, 장소: s.place, 회비: SC.feeText(s.fee), 끝: s.end };
+  $('#payFee').hidden = drink || free; $('#payDrink').hidden = !drink;
+  $('#payTitle').textContent = T(drink ? 'pay.titleDrink' : free ? 'pay.titleFree' : 'pay.title');
+  $('#payMsg').textContent = T(drink ? 'pay.msgDrink' : free ? 'pay.msgFree' : 'pay.msg', v);
   $('#stepPay').hidden = false;
   // 방금 참여했으면 바로 아래 열린 이야기방이 보이게, 아니면 회비 안내로
   const chat = chatOpen && $('#sess .chat');

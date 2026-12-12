@@ -14,8 +14,8 @@
    COLOUR and TYPE: 나초 브랜드 — 네이비 #0B1B40, 블루 #0857E0(버튼만), 골드 #FFB000(포인트), Pretendard */
 :root{color-scheme:light;--navy:#0B1B40;--sig:#0857E0;--gold:#FFB000;--tint:#E1EDFB;--cloud:#F2F4F6;--line:#CBD0D7;--soft:#3C4A64}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--navy);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:108px}
+body{margin:0;background:#fff;color:var(--navy);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
 p{margin:0}
 a{color:inherit}
@@ -30,6 +30,17 @@ a{color:inherit}
 .cta.light{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .cta:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* 오픈채팅방: data-chat 이 붙은 것은 관리 화면 '모임 개설' 탭에서 켜고 꺼요 */
+[data-chat][hidden]{display:none!important}
+.chatbar{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:6px max(5vw,16px);background:var(--tint);color:var(--navy);text-decoration:none;font-size:15px;font-weight:700;line-height:1.35}
+.chatbar .go2{flex:none;display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:8px;background:var(--navy);color:#fff;font-size:14px}
+.chatbar:hover .go2{background:#061230}
+.chatbar:focus-visible{outline:3px solid var(--sig);outline-offset:-3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cta.second{background:transparent;color:#fff;border:1px solid rgba(225,237,251,.45)}
+.nochat .cta.second{background:var(--sig);border-color:var(--sig)}
+html:not(.nochat) .offonly{display:none}
 
 /* 상단 바 */
 .top{position:sticky;top:0;z-index:20;background:rgba(11,27,64,.94);backdrop-filter:blur(8px);color:#fff}
@@ -51,6 +62,15 @@ a{color:inherit}
 .hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
 .chip{font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(225,237,251,.25);color:var(--tint)}
+
+/* 나초 이야기 */
+.story .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.nums{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:0;border:1px solid var(--line);border-radius:18px;padding:24px}
+.nums div{display:grid;gap:2px}.nums span{font-size:14px;color:var(--soft);font-weight:600}
+.nums b{font-size:clamp(24px,3.4vw,34px);font-weight:800;line-height:1.2}.nums .was b{color:var(--soft);font-weight:600}
+.nums i{font-style:normal;font-size:22px;color:var(--sig)}
+@media(max-width:760px){.story .wrap{grid-template-columns:1fr;gap:22px}.nums{padding:18px}}
+.line{border-top:1px solid var(--line)}
 
 /* 전후 비교 */
 .ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:28px}
@@ -78,6 +98,10 @@ a{color:inherit}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:14px;margin-bottom:12px}
 .steps h3{font-size:17px;margin-bottom:4px}.steps p{color:var(--soft);font-size:15px}
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* 함께하는 길 */
+.steps.path{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(max-width:900px){.steps.path{grid-template-columns:1fr}.steps.path li{padding:16px 18px 16px 62px}.steps.path li::before{position:absolute;left:18px;top:16px}}
 
 /* 다가오는 모임 */
 .next{background:var(--navy);color:#fff}
@@ -137,7 +161,7 @@ footer a{color:#fff}
 </head>
 <body>
 
-<div class="top"><div class="wrap">
+<div class="top"><a class="chatbar" data-chat href="https://open.kakao.com/o/gUs9XkZi" target="_blank" rel="noopener"><span data-t="home.chatBar.text">AI 아이디어, 오픈채팅방에서 같이 나눠요</span><span class="go2" data-t="home.chatBar.go">입장하기</span><span class="sr">(새 창에서 카카오톡 오픈채팅 열림)</span></a><div class="wrap">
   <a class="brand" href="#"><i></i><span data-t="home.brand">성장이 존재하는 커뮤니티</span></a>
   <nav class="nav" aria-label="바로가기">
     <a href="#how"><span data-t="home.nav1">진행 방식</span></a>
@@ -155,8 +179,9 @@ footer a{color:#fff}
 같이 풀면 달라져요.</h1>
     <p class="lead" data-t="home.lead">“AI 써봤는데 별로던데요?” 그 결과물을 72인치 TV에 띄워 같이 다시 해봐요. 처음 써보는 분도, 이미 잘 쓰는 분도 함께하는 제주의 AI 커뮤니티예요.</p>
     <div class="ctas">
-      <a class="cta" href="study.html"><span data-t="home.ctaJoin">스터디 참여 신청하기</span></a>
-      <a class="cta line" href="#next"><span data-t="home.ctaNext">다가오는 모임 보기</span></a>
+      <a class="cta" data-chat href="https://open.kakao.com/o/gUs9XkZi" target="_blank" rel="noopener"><span data-t="home.ctaChat">오픈채팅방 들어가기</span><span class="sr">(새 창에서 카카오톡 오픈채팅 열림)</span></a>
+      <a class="cta second" href="study.html"><span data-t="home.ctaJoin">모임 신청하기</span></a>
+      <a class="cta line offonly" href="#next"><span data-t="home.ctaNext">다가오는 모임 보기</span></a>
     </div>
     <div class="chips">
       <span class="chip" data-t="home.chip1">매주 {요일} {시작}~{끝}</span>
@@ -167,7 +192,20 @@ footer a{color:#fff}
   </div>
 </header>
 
-<section class="band" id="why"><div class="wrap">
+<section class="band story" id="story"><div class="wrap">
+  <div>
+    <div class="eyebrow"><i></i><span data-t="home.storyEyebrow">나초 이야기</span></div>
+    <h2 class="sec-title" data-t="home.storyTitle">평범한 직장인이에요.
+AI로 일하는 시간이 달라졌어요.</h2>
+    <p class="sec-sub" data-t="home.storyText">매번 몇 시간씩 걸리던 일을 AI와 함께 하면서 훨씬 빨리 끝내게 됐어요. 혼자 알기 아까워서, 제주에서 같이 배우고 성장할 사람을 찾고 있어요.</p>
+  </div>
+  <div class="nums">
+    <div class="was"><span data-t="home.storyBeforeTag">AI를 쓰기 전</span><b data-t="home.storyBefore">3~4시간</b></div><i aria-hidden="true">→</i>
+    <div><span data-t="home.storyAfterTag">지금</span><b data-t="home.storyAfter">30~40분</b></div>
+  </div>
+</div></section>
+
+<section class="band line" id="why"><div class="wrap">
   <div class="eyebrow"><i></i><span data-t="home.whyEyebrow">우리가 모이는 이유</span></div>
   <h2 class="sec-title" data-t="home.whyTitle">AI가 못한 게 아니라,
 사용법을 몰랐던 거예요.</h2>
@@ -202,6 +240,19 @@ footer a{color:#fff}
   </ol>
 </div></section>
 
+<section class="band line" id="path"><div class="wrap">
+  <div class="eyebrow"><i></i><span data-t="home.pathEyebrow">함께하는 길</span></div>
+  <h2 class="sec-title" data-t="home.pathTitle">가볍게 들어와서, 내 속도로 성장해요</h2>
+  <p class="sec-sub" data-t="home.pathSub">꼭 끝까지 가지 않아도 돼요. 편한 단계에서 함께하면 돼요.</p>
+  <ol class="steps path">
+    <li data-chat><h3 data-t="home.path1Title">오픈채팅방</h3><p data-t="home.path1Text">가입 없이 들어와서 AI 아이디어와 막힌 점을 편하게 나눠요.</p></li>
+    <li><h3 data-t="home.path2Title">스터디벙</h3><p data-t="home.path2Text">평일 저녁, 카페에서 가볍게 만나요. 본인 음료값만 있으면 돼요.</p></li>
+    <li><h3 data-t="home.path3Title">정기 모임</h3><p data-t="home.path3Text">매주 {요일}요일, 강의실에 모여 막힌 화면을 같이 풀어요.</p></li>
+    <li><h3 data-t="home.path4Title">메이트 발표</h3><p data-t="home.path4Text">배운 것을 10분 동안 나눠요. 가르치면서 한 번 더 배워요.</p></li>
+    <li><h3 data-t="home.path5Title">내 강의 열기</h3><p data-t="home.path5Text">준비가 되면 스터디 강의실에서 직접 AI 강의를 열어요.</p></li>
+  </ol>
+</div></section>
+
 <section class="band next" id="next"><div class="wrap">
   <div class="eyebrow"><i></i><span data-t="home.nextEyebrow">다가오는 모임</span></div>
   <h2 class="sec-title" data-t="home.nextTitle">이번에 같이 할래요?</h2>
@@ -211,7 +262,7 @@ footer a{color:#fff}
     <div><b data-t="home.info1k">정기 모임</b><span data-t="home.info1v">매주 {요일} {시작}~{끝}</span></div>
     <div><b data-t="home.info2k">장소</b><span data-t="home.info2v">{장소}</span></div>
     <div><b data-t="home.info3k">회비</b><span data-t="home.info3v">{회비} · 카페 벙은 본인 음료값</span></div>
-    <div><b data-t="home.info4k">결제</b><span data-t="home.info4v">계좌이체 또는 현장 카드 (탐나는전 가능)</span></div>
+    <div id="payInfo"><b data-t="home.info4k">결제</b><span data-t="home.info4v">계좌이체 또는 현장 카드 (탐나는전 가능)</span></div>
   </div>
   <div class="ctas"><a class="cta" href="study.html"><span data-t="home.nextCta">가입하고 모임 신청하기</span></a></div>
 </div></section>
@@ -232,9 +283,11 @@ footer a{color:#fff}
   <div class="eyebrow"><i></i><span data-t="home.faqEyebrow">자주 묻는 질문</span></div>
   <h2 class="sec-title" data-t="home.faqTitle">처음이라 궁금한 것들</h2>
   <div class="faq">
+    <details data-chat><summary><span data-t="home.faq0q">오픈채팅방은 어떤 곳인가요?</span></summary><p data-t="home.faq0a">AI 아이디어와 막힌 점을 평소에 편하게 나누는 카카오톡 방이에요. 홈페이지에 가입하지 않아도 바로 들어올 수 있어요.</p></details>
     <details><summary><span data-t="home.faq1q">AI를 거의 안 써봤는데 따라갈 수 있을까요?</span></summary><p data-t="home.faq1a">그럼요. 강의처럼 진도가 있는 게 아니라 내 화면, 내 속도로 진행해요. 처음 쓰는 분일수록 얻어가는 게 많아요.</p></details>
     <details><summary><span data-t="home.faq2q">사람이 적으면 모임이 취소되나요?</span></summary><p data-t="home.faq2a">아니요. 1명이 와도 진행해요. 사람이 적을수록 더 꼼꼼하게 같이 볼 수 있어요.</p></details>
-    <details><summary><span data-t="home.faq3q">무료 강좌도 많은데 왜 회비가 있나요?</span></summary><p data-t="home.faq3a">수강료가 아니라 공간 이용료와 음료·간식이 포함된 모임비예요. 평일 카페 벙은 본인 음료값만 내면 돼요.</p></details>
+    <details><summary><span data-t="home.faq3q">참가비가 있나요?</span></summary><p data-t="home.faq3a">정기 모임 참가비: {회비} (공간·음료·간식 포함)
+평일 카페 벙은 본인 음료값만 내면 돼요.</p></details>
     <details><summary><span data-t="home.faq4q">무엇을 준비해 가면 되나요?</span></summary><p data-t="home.faq4a">노트북과 요즘 막힌 일 하나면 충분해요. TV 연결용 HDMI 케이블은 준비되어 있어요.</p></details>
     <details><summary><span data-t="home.faq5q">신청은 어떻게 하나요?</span></summary><p data-t="home.faq5a">참여 신청 페이지에서 닉네임·비밀번호·휴대폰 번호로 가입한 뒤, 원하는 모임 버튼을 누르면 바로 신청돼요. 다음부터는 닉네임과 비밀번호만 있으면 돼요.</p></details>
   </div>
@@ -254,7 +307,7 @@ footer a{color:#fff}
   <h2 data-t="home.lastTitle">막힌 화면 들고 오세요.
 같이 풀어요.</h2>
   <p data-t="home.lastText">가입은 1분이면 끝나요. 이번 주 모임에서 만나요.</p>
-  <div class="ctas"><a class="cta" href="study.html"><span data-t="home.lastCta">스터디 참여 신청하기</span></a></div>
+  <div class="ctas"><a class="cta" data-chat href="https://open.kakao.com/o/gUs9XkZi" target="_blank" rel="noopener"><span data-t="home.lastChat">오픈채팅방 들어가기</span><span class="sr">(새 창에서 카카오톡 오픈채팅 열림)</span></a><a class="cta second" href="study.html"><span data-t="home.lastCta">모임 신청하기</span></a></div>
 </div></section>
 
 <footer><span data-t="home.footer">성장이 존재하는 커뮤니티 (가칭) · 운영 나초 · 문의 {문의처}</span></footer>
@@ -269,6 +322,7 @@ window.StudyCommon = (() => {
     meetings: [],   // 개설한 모임 { date, start, end, title, place, fee }  fee: 숫자(원) 또는 'drink'(본인 음료값)
     skip: [],       // 정기 모임을 쉬는 날
     texts: {},      // 화면 문구 바꾼 것 { 키: 문구 }
+    chat: { on: true, url: 'https://open.kakao.com/o/gUs9XkZi' },   // 오픈채팅방 (관리 화면 '모임 개설' 탭에서 바꿔요)
   };
   const DAYS = '일월화수목금토';
   const pad = n => String(n).padStart(2, '0');
@@ -285,7 +339,19 @@ window.StudyCommon = (() => {
       meetings: Array.isArray(c.meetings) ? c.meetings : [],
       skip: Array.isArray(c.skip) ? c.skip : [],
       texts: { ...(c.texts || {}) },
+      chat: { ...DEFAULTS.chat, ...(c.chat || {}) },
     };
+  }
+
+  /* 오픈채팅방: data-chat 이 붙은 배너·버튼·안내를 한꺼번에 켜고 꺼요. 카카오 오픈채팅 주소만 써요. */
+  const okChatUrl = u => /^https:\/\/open\.kakao\.com\/[\w\-./?=&%]+$/.test(String(u ?? ''));
+  function applyChat(cfg, edit) {
+    const { on, url } = merge(cfg).chat, show = on && okChatUrl(url);
+    document.documentElement.classList.toggle('nochat', !show && !edit);
+    document.querySelectorAll('[data-chat]').forEach(e => {
+      e.hidden = !show && !edit;
+      if (e.tagName === 'A') { if (show) e.href = url; else e.removeAttribute('href'); }
+    });
   }
 
   /* 앞으로 열릴 모임 목록: 정기 모임(기본값으로 자동) + 개설한 모임. 같은 날짜면 개설한 모임이 우선.
@@ -314,7 +380,7 @@ window.StudyCommon = (() => {
   }
   const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
 
-  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill };
+  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
 </script>
@@ -352,6 +418,8 @@ function applyTexts() {
     const raw = CFG.texts[e.dataset.t] ?? e.dataset.def;
     e.textContent = EDIT ? raw : SC.fill(raw, base());
   });
+  SC.applyChat(CFG, EDIT);
+  $('#payInfo').hidden = !EDIT && CFG.regular.fee === 0; // 무료면 결제 방법 칸은 필요 없어요
 }
 
 async function post(data) {
@@ -426,7 +494,7 @@ function enterEdit() {
   css.textContent = `[data-t][contenteditable]{outline:1px dashed #0857E0;outline-offset:2px;border-radius:4px;cursor:text;min-width:2em}
   [data-t][contenteditable]:hover,[data-t][contenteditable]:focus{background:rgba(255,176,0,.22);outline:2px solid #FFB000}
   .hero [data-t][contenteditable],.next [data-t][contenteditable],.last [data-t][contenteditable],.top [data-t][contenteditable]{outline-color:#FFB000}
-  .top{position:static}
+  .top{position:static}.offonly{display:inline-flex!important}
   .msgs{background:#fff}.msgs .mrow{display:grid;gap:2px;padding:10px 0;border-top:1px solid #E8EBEF}.msgs small{color:#3C4A64;font-size:12px}
   .edit-note{background:#FFF4D6;color:#0B1B40;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:14px}`;
   document.head.append(css);

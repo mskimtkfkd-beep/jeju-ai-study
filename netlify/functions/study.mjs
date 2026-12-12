@@ -58,6 +58,8 @@ const chatOut = (list) => list.sort((a, b) => a.at.localeCompare(b.at)).slice(-2
 /* 관리 화면에서 저장하는 설정: 깨진 값이 들어와도 신청 페이지가 멈추지 않게 걸러서 저장 */
 const okTime = (v) => (/^\d{2}:\d{2}$/.test(String(v ?? "")) ? String(v) : null);
 const okFee = (v) => (v === "drink" ? "drink" : Number.isFinite(+v) && +v >= 0 && +v <= 1e6 ? Math.round(+v) : null);
+const CHAT_URL = "https://open.kakao.com/o/gUs9XkZi";
+const okChatUrl = (u) => typeof u === "string" && u.length <= 200 && /^https:\/\/open\.kakao\.com\/[\w\-./?=&%]+$/.test(u);
 function cleanConfig(c) {
   c = c && typeof c === "object" ? c : {};
   const r = c.regular || {};
@@ -79,7 +81,8 @@ function cleanConfig(c) {
   for (const [k, v] of Object.entries(c.texts && typeof c.texts === "object" ? c.texts : {}).slice(0, 400)) {
     if (/^[a-zA-Z0-9._-]{1,40}$/.test(k) && typeof v === "string") texts[k] = v.replace(/\r/g, "").slice(0, 1000);
   }
-  return { regular, meetings, skip, texts };
+  const chat = { on: c.chat?.on !== false, url: okChatUrl(c.chat?.url) ? c.chat.url : CHAT_URL };
+  return { regular, meetings, skip, texts, chat };
 }
 
 async function getMember(nick) { return members().get(nickKey(nick), { type: "json" }); }
@@ -304,7 +307,11 @@ export default async (req) => {
 
   if (action === "admin-config-save") {
     if (JSON.stringify(body.config ?? {}).length > 200000) return fail("설정이 너무 커요.");
-    const cfg = cleanConfig(body.config);
+    const chat = body.config?.chat;
+    if (chat && !okChatUrl(chat.url)) return fail("오픈채팅방 주소는 https://open.kakao.com/ 으로 시작해야 해요.");
+    // 예전에 열어 둔 관리 화면에서 저장하면 채팅방 칸이 없어요. 그때는 저장돼 있던 값을 지켜요.
+    const kept = chat ?? (await settings().get("config", { type: "json" }))?.chat;
+    const cfg = cleanConfig({ ...body.config, chat: kept });
     await settings().setJSON("config", cfg);
     await bump();
     return json({ ok: true, config: cfg });

@@ -135,6 +135,14 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
         <div class="bar" style="margin:0"><button type="button" class="btn pri" id="nSave">모임 열기</button><button type="button" class="btn" id="nReset">기본값으로 다시 채우기</button></div>
       </div>
     </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>오픈채팅방</h2>
+      <p class="hint">홈페이지와 신청 페이지 맨 위 배너, 채팅방 버튼이 이 주소로 연결돼요. 끄면 배너와 버튼이 모두 사라져요.</p>
+      <label class="chk"><input type="checkbox" id="cOn"> 오픈채팅방 배너와 버튼 보이기</label>
+      <div class="fld"><label for="cUrl">채팅방 주소</label><input id="cUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://open.kakao.com/o/..."></div>
+      <div class="err" id="cErr" role="alert"></div>
+      <button type="button" class="btn pri" id="cSave">채팅방 설정 저장</button>
+    </div>
     <h2>앞으로 열릴 모임 <span class="hint" style="font-weight:400">신청 페이지에 이 순서로 보여요</span></h2>
     <div id="mList"></div>
   </section>
@@ -188,6 +196,7 @@ window.StudyCommon = (() => {
     meetings: [],   // 개설한 모임 { date, start, end, title, place, fee }  fee: 숫자(원) 또는 'drink'(본인 음료값)
     skip: [],       // 정기 모임을 쉬는 날
     texts: {},      // 화면 문구 바꾼 것 { 키: 문구 }
+    chat: { on: true, url: 'https://open.kakao.com/o/gUs9XkZi' },   // 오픈채팅방 (관리 화면 '모임 개설' 탭에서 바꿔요)
   };
   const DAYS = '일월화수목금토';
   const pad = n => String(n).padStart(2, '0');
@@ -204,7 +213,19 @@ window.StudyCommon = (() => {
       meetings: Array.isArray(c.meetings) ? c.meetings : [],
       skip: Array.isArray(c.skip) ? c.skip : [],
       texts: { ...(c.texts || {}) },
+      chat: { ...DEFAULTS.chat, ...(c.chat || {}) },
     };
+  }
+
+  /* 오픈채팅방: data-chat 이 붙은 배너·버튼·안내를 한꺼번에 켜고 꺼요. 카카오 오픈채팅 주소만 써요. */
+  const okChatUrl = u => /^https:\/\/open\.kakao\.com\/[\w\-./?=&%]+$/.test(String(u ?? ''));
+  function applyChat(cfg, edit) {
+    const { on, url } = merge(cfg).chat, show = on && okChatUrl(url);
+    document.documentElement.classList.toggle('nochat', !show && !edit);
+    document.querySelectorAll('[data-chat]').forEach(e => {
+      e.hidden = !show && !edit;
+      if (e.tagName === 'A') { if (show) e.href = url; else e.removeAttribute('href'); }
+    });
   }
 
   /* 앞으로 열릴 모임 목록: 정기 모임(기본값으로 자동) + 개설한 모임. 같은 날짜면 개설한 모임이 우선.
@@ -233,7 +254,7 @@ window.StudyCommon = (() => {
   }
   const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
 
-  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill };
+  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
 </script>
@@ -282,7 +303,11 @@ async function saveConfig(msg){const j=await api({action:'admin-config-save',con
 const setFee=(t,n,f)=>{$(t).value=f==='drink'?'drink':'won';$(n).value=f==='drink'?'':f;$(n).disabled=f==='drink'};
 const getFee=(t,n)=>$(t).value==='drink'?'drink':Math.max(0,Math.round(Number($(n).value)||0));
 ['d','n'].forEach(p=>$('#'+p+'FeeType').onchange=()=>{$('#'+p+'Fee').disabled=$('#'+p+'FeeType').value==='drink';if(!$('#'+p+'Fee').disabled&&!$('#'+p+'Fee').value)$('#'+p+'Fee').value=20000});
-function fillDefaults(){const r=CFG.regular;$('#dOn').checked=r.on;$('#dDay').value=r.day;$('#dWeeks').value=r.weeksAhead;$('#dStart').value=r.start;$('#dEnd').value=r.end;setFee('#dFeeType','#dFee',r.fee);$('#dPlace').value=r.place;$('#dTitle').value=r.title}
+function fillDefaults(){const r=CFG.regular;$('#dOn').checked=r.on;$('#dDay').value=r.day;$('#dWeeks').value=r.weeksAhead;$('#dStart').value=r.start;$('#dEnd').value=r.end;setFee('#dFeeType','#dFee',r.fee);$('#dPlace').value=r.place;$('#dTitle').value=r.title;$('#cOn').checked=CFG.chat.on;$('#cUrl').value=CFG.chat.url}
+$('#cSave').onclick=async()=>{$('#cErr').textContent='';const url=$('#cUrl').value.trim(),was=CFG.chat;
+  if(!SC.okChatUrl(url)){$('#cErr').textContent=A('카카오톡 오픈채팅 주소를 넣어주세요. https://open.kakao.com/ 으로 시작해야 해요');return}
+  CFG.chat={on:$('#cOn').checked,url};
+  try{await saveConfig(CFG.chat.on?A('채팅방 설정을 저장했어요. 홈페이지에 바로 반영돼요'):A('채팅방 배너와 버튼을 숨겼어요'))}catch(x){CFG.chat=was;$('#cErr').textContent=x.message}};
 $('#dSave').onclick=async()=>{$('#e').textContent='';
   if(!$('#dStart').value||!$('#dEnd').value||$('#dEnd').value<=$('#dStart').value){$('#e').textContent=A('끝나는 시간이 시작보다 뒤여야 해요');return}
   if(!$('#dPlace').value.trim()||!$('#dTitle').value.trim()){$('#e').textContent=A('장소와 모임 이름을 채워주세요');return}
