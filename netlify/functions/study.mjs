@@ -40,9 +40,12 @@ const bump = () => settings().setJSON("rev", { rev: Date.now() });
 const getRev = async () => ((await settings().get("rev", { type: "json" })) || { rev: 0 }).rev;
 const newId = () => Date.now().toString(36) + randomBytes(3).toString("hex");
 const multiline = (s, max) => String(s ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
+/* 저장소는 이름표를 풀어서 돌려줘요 ("…/%EB%82%98" 로 저장해도 목록에는 "…/나").
+   그래서 목록에서 받은 이름표로 다시 읽을 때는 주소에 쓸 수 있게 바꿔서 읽어요. */
+const readKey = (k) => k.split("/").map((p) => { try { p = decodeURIComponent(p); } catch {} return encodeURIComponent(p); }).join("/");
 async function listJSON(store, prefix) {
   const { blobs } = await store.list(prefix ? { prefix } : undefined);
-  return (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+  return (await Promise.all(blobs.map((b) => store.get(readKey(b.key), { type: "json" })))).filter(Boolean);
 }
 // 이야기방에 들어올 수 있는지: 로그인 + 그 날짜 모임에 신청한 사람
 async function chatMember(body) {
@@ -106,10 +109,10 @@ async function joinedDates(nick) {
 // 내가 신청한 날짜 + 오늘 이후 모임별 신청 인원수 (이름은 내보내지 않아요)
 async function joinState(nick) {
   const { blobs } = await joins().list();
-  const k = nickKey(nick), today = kstToday(), counts = {}, joined = [];
+  const mine = [clean(nick).toLowerCase(), nickKey(nick)], today = kstToday(), counts = {}, joined = [];
   for (const { key } of blobs) {
     const date = key.split("/")[0];
-    if (key.endsWith("/" + k)) joined.push(date);
+    if (mine.includes(key.slice(date.length + 1))) joined.push(date);
     if (okDate(date) && date >= today) counts[date] = (counts[date] || 0) + 1;
   }
   return { joined, counts };
@@ -201,7 +204,7 @@ export default async (req) => {
   if (action === "photos") {
     const ms = photoMeta();
     const { blobs } = await ms.list();
-    const list = (await Promise.all(blobs.map((b) => ms.get(b.key, { type: "json" })))).filter(Boolean)
+    const list = (await Promise.all(blobs.map((b) => ms.get(readKey(b.key), { type: "json" })))).filter(Boolean)
       .sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at)).slice(0, 60);
     return json({ ok: true, photos: list });
   }
@@ -227,7 +230,7 @@ export default async (req) => {
       const date = b.key.split("/")[0];
       if (!okDate(date) || date > today) continue;
       at(date).count++;
-      firstKey[date] ??= b.key;
+      firstKey[date] ??= readKey(b.key);
     }
     await Promise.all(Object.entries(firstKey).map(async ([date, key]) => {
       const j = await js.get(key, { type: "json" });
@@ -293,9 +296,9 @@ export default async (req) => {
   if (action === "admin") {
     const ms = members(), js = joins();
     const [{ blobs: mb }, { blobs: jb }] = await Promise.all([ms.list(), js.list()]);
-    const memberList = (await Promise.all(mb.map((b) => ms.get(b.key, { type: "json" }))))
+    const memberList = (await Promise.all(mb.map((b) => ms.get(readKey(b.key), { type: "json" }))))
       .filter(Boolean).map(({ name, phone, createdAt, resetFails }) => ({ name, phone, createdAt, locked: (resetFails || 0) >= MAX_FAILS }));
-    const joinList = (await Promise.all(jb.map((b) => js.get(b.key, { type: "json" })))).filter(Boolean);
+    const joinList = (await Promise.all(jb.map((b) => js.get(readKey(b.key), { type: "json" })))).filter(Boolean);
     return json({ ok: true, members: memberList, joins: joinList });
   }
 
