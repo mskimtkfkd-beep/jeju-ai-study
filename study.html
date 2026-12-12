@@ -14,7 +14,7 @@
    TEXT: data-t="키"가 붙은 글자는 관리 화면 '문구 편집'에서 바꿔요. 여기 적힌 글은 기본값이에요. */
 :root{color-scheme:light;--navy:#0B1B40;--sig:#0857E0;--gold:#FFB000;--tint:#E1EDFB;--cloud:#F2F4F6;--line:#CBD0D7;--soft:#3C4A64;--err:#C0392B}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
+html{scroll-padding-top:116px}
 body{margin:0;background:#fff;color:var(--navy);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
 button,input{font:inherit;font-size:16px}
@@ -29,7 +29,6 @@ button,input{font:inherit;font-size:16px}
 .chatbar:hover .go2{background:#061230}
 .chatbar:focus-visible{outline:3px solid var(--sig);outline-offset:-3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.chatbar{position:sticky;top:0;z-index:20}
 .chatcard{display:grid;gap:10px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px}
 .chatcard h3{font-size:17px}.chatcard p{margin:0;font-size:15px;color:var(--soft)}
 .chatcard a{display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -38,11 +37,46 @@ button,input{font:inherit;font-size:16px}
 .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);min-height:44px;font-size:15px}
 .btn:disabled{opacity:.5;cursor:default}
 .btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,27,64,.94);backdrop-filter:blur(8px);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 max(5vw,16px);max-width:none}
+.brand{color:#fff;display:flex;gap:8px;align-items:center;font-weight:800;font-size:16px;text-decoration:none}.brand i{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{font-size:14px;font-weight:600;color:var(--tint);text-decoration:none;padding:8px 10px;border-radius:8px}.nav a:hover{color:#fff}
+.nav a.go{background:var(--sig);color:#fff;padding:8px 14px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}.nav a[aria-current]:not(.go){color:#fff;box-shadow:inset 0 -2px 0 var(--gold);border-radius:0}
+@media(max-width:720px){.nav a:not(.go,.home){display:none}.top .wrap{gap:6px}.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:360px){.brand{font-size:14px}.nav a.go{padding:8px 10px}}
+
+/* 모임 대화: 참여한 사람끼리 쓰는 말풍선 대화창 (오른쪽 아래) */
+.cfab{position:fixed;right:16px;bottom:64px;z-index:31;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:2px solid #fff;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(6,18,48,.35)}
+.cfab svg{width:22px;height:22px;flex:none}
+.cfab:focus-visible,.cbub button:focus-visible,.cbub textarea:focus-visible,.cbub select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cfab .new{position:absolute;right:-4px;top:-8px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--gold);color:var(--navy);font-size:13px;font-weight:800;display:grid;place-items:center}
+.cbub{position:fixed;right:16px;bottom:132px;z-index:30;width:min(380px,calc(100vw - 32px));height:min(440px,calc(100dvh - 260px));min-height:240px;display:flex;flex-direction:column;gap:8px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px rgba(6,18,48,.3)}
+.cbub::after{content:"";position:absolute;right:38px;bottom:-9px;width:16px;height:16px;background:#fff;border:solid var(--line);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.cfab[hidden],.cbub[hidden],.cbub [hidden],.cfab [hidden]{display:none}
+.cbub .ch{display:flex;justify-content:space-between;align-items:start;gap:8px}.cbub h3{font-size:16px}
+.cbub .csub{font-size:13px;color:var(--soft)}
+.cbub .cx{flex:none;width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:none;color:var(--navy);font-size:24px;line-height:1;cursor:pointer}
+.cbub select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:16px;color:var(--navy);background:#fff}
+.cbub .clog{flex:1;max-height:none}.cbub .cform textarea{font-size:16px}
+/* 휴대폰 자판이 올라오면 대화창을 자판 위에 붙여요 */
+.kb .cfab{display:none}.kb .cbub{bottom:calc(var(--kb) + 8px);height:min(440px,calc(var(--vh) - 16px))}.kb .cbub::after{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<a class="chatbar" data-chat href="https://open.kakao.com/o/gUs9XkZi" target="_blank" rel="noopener"><span data-t="chatbar.text">AI 아이디어, 오픈채팅방에서 같이 나눠요</span><span class="go2" data-t="chatbar.go">입장하기</span><span class="sr">(새 창에서 카카오톡 오픈채팅 열림)</span></a>
+<div class="top"><a class="chatbar" data-chat href="https://open.kakao.com/o/gUs9XkZi" target="_blank" rel="noopener"><span data-t="home.chatBar.text">AI 아이디어, 오픈채팅방에서 같이 나눠요</span><span class="go2" data-t="home.chatBar.go">입장하기</span><span class="sr">(새 창에서 카카오톡 오픈채팅 열림)</span></a><div class="wrap">
+  <a class="brand" href="index.html"><i></i><span data-t="home.brand">성장이 존재하는 커뮤니티</span></a>
+  <nav class="nav" aria-label="바로가기">
+    <a class="home" href="index.html"><span data-t="home.navHome">홈</span></a>
+    <a href="index.html#how"><span data-t="home.nav1">진행 방식</span></a>
+    <a href="index.html#next"><span data-t="home.nav2">모임 일정</span></a>
+    <a href="index.html#faq"><span data-t="home.nav3">자주 묻는 질문</span></a>
+    <a class="go" href="study.html" aria-current="page"><span data-t="home.navGo">참여 신청</span></a>
+  </nav>
+</div></div>
 
 
 <style>
@@ -140,6 +174,7 @@ button,input{font:inherit;font-size:16px}
 .s .act{display:grid;justify-items:center;gap:4px}
 .s .act .cnt{font-size:13px;font-weight:700;color:var(--sig);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
 .s .act .cnt.zero{color:var(--soft);font-weight:400}
+@media(max-width:480px){.s{grid-template-columns:1fr}.s .act{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px}}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--cloud);border-radius:12px;padding:4px;margin-bottom:16px}
 .segb{min-height:44px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--soft);cursor:pointer}.segb[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,27,64,.15)}
 .place{display:block;font-size:14px;color:var(--soft)}
@@ -150,8 +185,6 @@ button,input{font:inherit;font-size:16px}
 .s .info.open-chat{cursor:pointer;border-radius:8px}.s .info.open-chat:hover b{color:var(--sig)}
 .s .info.open-chat:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .chathint{display:inline-block;margin-top:4px;font-size:13px!important;font-weight:700;color:var(--sig)!important}
-.chat{border:1px solid var(--sig);border-radius:12px;padding:12px;display:grid;gap:8px;background:#fff;margin-top:-4px}
-.chat h3{font-size:15px}.chat .csub{font-size:12px;color:var(--soft)}
 .clog{max-height:320px;overflow:auto;display:grid;gap:6px;align-content:start;background:var(--cloud);border-radius:10px;padding:10px}
 .msg{max-width:85%;justify-self:start;background:#fff;border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(11,27,64,.08)}
 .msg small{display:block;font-size:11px;color:var(--soft);font-weight:600}
@@ -373,6 +406,7 @@ const MSG = {
   'err.consent': ['동의를 안 했을 때', '개인정보 수집·이용에 동의해 주셔야 온라인 신청이 돼요.'],
   'err.network': ['인터넷 연결이 안 될 때', '연결이 안 됐어요. 잠시 뒤 다시 시도하거나 {문의처}로 알려주세요.'],
   'err.send': ['신청이 전송되지 않았을 때', '신청이 전송되지 않았어요. {문의처}로 알려주세요.'],
+  'err.expired': ['로그인이 끝났을 때 (7일이 지났거나 비밀번호를 바꿈)', '로그인 시간이 끝났어요. 다시 로그인해 주세요.'],
   'btn.checking': ['가입·로그인 버튼을 누른 직후', '확인 중…'],
   'join.hi': ['로그인 후 인사 — {닉네임}', '{닉네임}님, 반가워요'],
   'join.none': ['열린 모임이 없을 때', '지금 열린 모임이 없어요. 곧 공지할게요.'],
@@ -416,10 +450,14 @@ const MSG = {
   'qna.waitText': ['답을 기다리는 질문 아래 안내', '운영자가 확인하고 답을 달아드릴게요.'],
   'mem.count': ['함께하는 스터디원 수 — {n}', '지금 {n}명이 함께하고 있어요'],
   'mem.me': ['스터디원 목록에서 내 닉네임 옆 표시', '나'],
-  'chat.open': ['신청한 모임 줄에 붙는 안내', '이야기방 열기 ›'],
-  'chat.close': ['이야기방이 열려 있을 때 안내', '이야기방 접기 ‹'],
-  'chat.title': ['이야기방 제목 — {날짜}', '{날짜} 모임 이야기방'],
-  'chat.sub': ['이야기방 설명', '이 모임에 신청한 사람끼리만 보여요. 준비물, 궁금한 점, 인사 모두 좋아요.'],
+  'chat.open': ['신청한 모임 줄에 붙는 안내', '대화창 열기 ›'],
+  'chat.close': ['이야기방이 열려 있을 때 안내', '대화창 접기 ‹'],
+  'chat.title': ['이야기방 제목 — {날짜}', '{날짜} 모임 대화'],
+  'chat.sub': ['이야기방 설명', '이 모임에 참여하는 사람끼리만 보여요.'],
+  'chat.fab': ['오른쪽 아래 대화 단추', '모임 대화'],
+  'chat.min': ['대화창 접기 단추 (화면 읽어주는 기능용)', '대화창 접기'],
+  'chat.pick': ['여러 모임에 참여했을 때 모임 고르기 (화면 읽어주는 기능용)', '대화할 모임 고르기'],
+  'chat.new': ['안 읽은 메시지 수 (화면 읽어주는 기능용) — {n}', '새 메시지 {n}개'],
   'chat.empty': ['대화가 아직 없을 때', '아직 대화가 없어요. 먼저 인사해 보세요.'],
   'chat.ph': ['메시지 입력칸 안 흐린 글씨', '메시지를 입력하세요'],
   'chat.send': ['메시지 보내기 버튼', '보내기'],
@@ -475,7 +513,7 @@ async function checkRev() {
 async function refreshCounts() {
   if (EDIT || !me || document.hidden || $('#stepJoin').hidden) return;
   try {
-    const j = await api({ action: 'join-counts', name: me.name, password: me.password });
+    const j = await api({ action: 'join-counts', name: me.name, token: me.token });
     if (JSON.stringify(j.counts) === JSON.stringify(me.counts)) return;
     me.counts = j.counts;
     document.querySelectorAll('#sess .s').forEach((row, i) => {
@@ -500,10 +538,37 @@ async function api(data) {
   let res;
   try { res = await post(data); } catch (e) { throw new Error(T('err.network')); }
   const { r, j } = res;
+  if (r.status === 401 && data.token) { if (me && me.token === data.token) logout(T('err.expired')); throw new Error(T('err.expired')); }
   if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || T('err.send'));
   return j;
 }
 const remember = { get() { try { return localStorage.getItem('study-name') || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem('study-name', v); } catch (e) {} } };
+
+/* 로그인 유지: 이 창(탭)을 닫기 전까지만. 비밀번호가 아니라 서버가 준 증표만 잠깐 보관해요 */
+const keepLogin = {
+  get() { try { return JSON.parse(sessionStorage.getItem('study-login')) || null; } catch (e) { return null; } },
+  set(v) { try { v ? sessionStorage.setItem('study-login', JSON.stringify(v)) : sessionStorage.removeItem('study-login'); } catch (e) {} },
+};
+function enter(j, token) {
+  me = { name: j.name, token, joined: j.joined || [], counts: j.counts || {} };
+  keepLogin.set({ name: me.name, token }); remember.set(me.name);
+  showJoin(); onAuthChange();
+}
+function logout(msg) {
+  stopChat(); me = null; keepLogin.set(null); onAuthChange();
+  $('#stepJoin').hidden = true; $('#stepPay').hidden = true; $('#stepSign').hidden = false;
+  setMode(false); $('#nm').value = remember.get(); $('#sErr').textContent = msg || '';
+}
+async function resume() {
+  const k = keepLogin.get(); if (!k || !k.token) return;
+  $('#stepSign').hidden = true; // 확인하는 잠깐 동안 로그인 칸이 번쩍이지 않게
+  try {
+    const { r, j } = await post({ action: 'login', name: k.name, token: k.token });
+    if (r.ok && j && j.ok) { enter(j, k.token); return; }
+    if (r.status === 401) keepLogin.set(null);
+  } catch (e) {}
+  $('#stepSign').hidden = false;
+}
 
 /* ---------- 가입·로그인 ---------- */
 let me = null, isNew = true;
@@ -537,9 +602,8 @@ function init() {
     const b = $('#sBtn'), keep = [...b.childNodes]; b.disabled = true; b.textContent = T('btn.checking');
     try {
       const j = await api(isNew ? { action: 'signup', name, password, phone: $('#ph').value, question, answer: $('#qa').value, consent: true } : { action: 'login', name, password });
-      me = { name: j.name, password, joined: j.joined || [], counts: j.counts || {} };
-      remember.set(j.name); $('#pw').value = '';
-      showJoin(); onAuthChange();
+      $('#pw').value = '';
+      enter(j, j.token);
     } catch (x) { err.textContent = x.message; }
     b.disabled = false; b.replaceChildren(...keep);
   });
@@ -547,7 +611,7 @@ function init() {
   $('#forgot').onclick = () => resetView(true);
   $('#rBack').onclick = () => resetView(false);
   $('#resetForm').addEventListener('submit', onReset);
-  $('#reset').onclick = () => { stopChat(); me = null; onAuthChange();$('#stepJoin').hidden = true; $('#stepPay').hidden = true; $('#stepSign').hidden = false; setMode(false); };
+  $('#reset').onclick = () => logout();
   $('#copyA').onclick = async () => { try { await navigator.clipboard.writeText($('#acct').textContent); $('#copyA').textContent = T('pay.copied'); } catch (e) { $('#copyA').textContent = T('pay.copyFail'); } };
 }
 
@@ -557,7 +621,7 @@ function showJoin() {
   $('#hi').textContent = T('join.hi', { 닉네임: me.name });
   const box = $('#sess'); box.textContent = '';
   const list = SC.sessions(CFG);
-  if (!list.length) { box.append(el('p', 'sub', T('join.none'))); return; }
+  if (!list.length) { box.append(el('p', 'sub', T('join.none'))); syncChat(); return; }
   for (const s of list) {
     const done = me.joined.includes(s.date), offDay = SC.parse(s.date).getDay() !== Number(CFG.regular.day);
     const row = el('div', 's' + (done ? ' done' : '')), info = el('div', 'info');
@@ -570,66 +634,117 @@ function showJoin() {
     act.append(el('span', 'cnt' + (n ? '' : ' zero'), n ? T('join.count', { 인원: n }) : T('join.countZero')), btn);
     row.append(info, act); box.append(row);
     if (done) { // 신청한 모임: 일정 부분을 누르면 이 모임 이야기방이 열려요
-      const hint = el('span', 'chathint', chatDate === s.date ? T('chat.close') : T('chat.open'));
+      const on = chatOn && chatDate === s.date, hint = el('span', 'chathint', on ? T('chat.close') : T('chat.open'));
       info.append(hint); info.classList.add('open-chat');
-      info.tabIndex = 0; info.setAttribute('role', 'button'); info.setAttribute('aria-expanded', chatDate === s.date);
-      const toggle = () => { chatDate = chatDate === s.date ? null : s.date; showJoin(); };
+      info.tabIndex = 0; info.setAttribute('role', 'button'); info.setAttribute('aria-expanded', on);
+      const toggle = () => (on ? closeChat() : openChat(s.date, true));
       info.onclick = toggle; info.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
-      if (chatDate === s.date) box.append(chatPanel(s));
     }
   }
-  if (chatDate && !me.joined.includes(chatDate)) stopChat();
+  syncChat();
 }
 async function join(s, btn) {
   btn.disabled = true; btn.textContent = T('join.ing'); $('#jErr').textContent = '';
   try {
-    const j = await api({ action: 'join', name: me.name, password: me.password, date: s.date, session: { title: s.title, time: s.start, place: s.place, fee: SC.feeText(s.fee) } });
-    me.joined = j.joined; me.counts = j.counts || me.counts; chatDate = s.date; showJoin(); showPay(s, true);
+    const j = await api({ action: 'join', name: me.name, token: me.token, date: s.date, session: { title: s.title, time: s.start, place: s.place, fee: SC.feeText(s.fee) } });
+    me.joined = j.joined; me.counts = j.counts || me.counts; openChat(s.date); showPay(s);
   } catch (x) { btn.disabled = false; btn.textContent = T('join.btn'); $('#jErr').textContent = x.message; }
 }
 async function cancel(s, btn) {
   if (!btn.dataset.c) { btn.dataset.c = 1; btn.textContent = T('join.cancelConfirm'); return; }
   btn.disabled = true; btn.textContent = T('join.canceling'); $('#jErr').textContent = '';
-  try { const j = await api({ action: 'cancel', name: me.name, password: me.password, date: s.date }); me.joined = j.joined; me.counts = j.counts || me.counts; showJoin(); $('#stepPay').hidden = true; }
+  try { const j = await api({ action: 'cancel', name: me.name, token: me.token, date: s.date }); me.joined = j.joined; me.counts = j.counts || me.counts; showJoin(); $('#stepPay').hidden = true; }
   catch (x) { btn.disabled = false; btn.textContent = T('join.cancel'); $('#jErr').textContent = x.message; }
 }
-function showPay(s, chatOpen) {
+function showPay(s) {
   const drink = s.fee === 'drink', free = Number(s.fee) === 0, v = { 날짜: SC.label(s.date), 시간: s.start, 장소: s.place, 회비: SC.feeText(s.fee), 끝: s.end };
   $('#payFee').hidden = drink || free; $('#payDrink').hidden = !drink;
   $('#payTitle').textContent = T(drink ? 'pay.titleDrink' : free ? 'pay.titleFree' : 'pay.title');
   $('#payMsg').textContent = T(drink ? 'pay.msgDrink' : free ? 'pay.msgFree' : 'pay.msg', v);
   $('#stepPay').hidden = false;
-  // 방금 참여했으면 바로 아래 열린 이야기방이 보이게, 아니면 회비 안내로
-  const chat = chatOpen && $('#sess .chat');
-  (chat || $('#stepPay')).scrollIntoView({ behavior: 'smooth', block: chat ? 'center' : 'start' });
+  $('#stepPay').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/* ---------- 모임 이야기방: 신청한 모임 일정을 누르면 열려요 (5초마다 새 메시지 확인) ---------- */
-let chatDate = null, chatTimer = null, chatSig = '';
-function stopChat() { chatDate = null; clearInterval(chatTimer); chatTimer = null; chatSig = ''; }
-function chatPanel(s) {
-  clearInterval(chatTimer); chatSig = '';
-  const p = el('div', 'chat'), log = el('div', 'clog'), err = el('div', 'cerr');
-  p.setAttribute('aria-label', T('chat.title', { 날짜: SC.label(s.date) }));
-  p.append(el('h3', null, T('chat.title', { 날짜: SC.label(s.date) })), el('div', 'csub', T('chat.sub')), log);
-  const f = el('form', 'cform'), ta = el('textarea'), send = el('button', 'btn', T('chat.send'));
-  ta.rows = 1; ta.maxLength = 500; ta.placeholder = T('chat.ph'); ta.setAttribute('aria-label', T('chat.ph'));
+/* ---------- 모임 대화 말풍선 ----------
+   모임에 참여하면 오른쪽 아래에 대화창이 열려요. 같은 모임을 신청한 사람끼리만 보여요.
+   열려 있으면 5초마다, 접혀 있으면 20초마다 새 메시지를 확인해요(새 글 수를 금색 숫자로). */
+let chatDate = null, chatOn = false, chatTimer = null, chatSig = null, C = null;
+const myChats = () => (me ? SC.sessions(CFG).filter(s => me.joined.includes(s.date)) : []);
+const seen = {
+  key: d => 'study-seen-' + me.name + '-' + d,
+  get(d) { try { return localStorage.getItem(this.key(d)) || ''; } catch (e) { return ''; } },
+  set(d, at) { try { localStorage.setItem(this.key(d), at); } catch (e) {} },
+};
+function initChat() {
+  const fab = el('button', 'cfab'), box = el('section', 'cbub'), head = el('div', 'ch'), tt = el('div'), h = el('h3'), sub = el('div', 'csub');
+  const x = el('button', 'cx', '×'), pick = el('select'), log = el('div', 'clog'), err = el('div', 'cerr');
+  const f = el('form', 'cform'), ta = el('textarea'), send = el('button', 'btn'), label = el('span'), badge = el('span', 'new');
+  fab.type = x.type = 'button'; fab.hidden = box.hidden = badge.hidden = true;
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12Z"/><path d="M9 11h8M9 14h5"/></svg>';
+  fab.append(label, badge); fab.setAttribute('aria-controls', 'cBub'); fab.setAttribute('aria-expanded', 'false');
+  box.id = 'cBub'; h.id = 'cTitle'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'cTitle');
+  log.setAttribute('role', 'log'); log.tabIndex = 0; err.setAttribute('role', 'alert');
+  ta.rows = 1; ta.maxLength = 500;
+  tt.append(h, sub); head.append(tt, x); f.append(ta, send); box.append(head, pick, log, f, err); document.body.append(box, fab);
+  C = { fab, label, badge, box, h, sub, x, pick, log, err, ta, send };
+  fab.onclick = () => (chatOn ? closeChat() : openChat(chatDate, true));
+  x.onclick = () => { closeChat(); fab.focus(); };
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') { closeChat(); fab.focus(); } });
+  pick.onchange = () => openChat(pick.value);
   ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
-  f.append(ta, send); p.append(f, err);
-  log.append(el('div', 'csub', '…'));
-  const load = async extra => {
-    try {
-      const j = await api({ action: extra ? 'chat-send' : 'chat-list', name: me.name, password: me.password, date: s.date, ...(extra || {}) });
-      drawLog(log, j.list); err.textContent = ''; return true;
-    } catch (x) { err.textContent = x.message; return false; }
-  };
   f.addEventListener('submit', async e => {
-    e.preventDefault(); const text = ta.value.trim(); if (!text) return;
-    send.disabled = true; if (await load({ text })) { ta.value = ''; log.scrollTop = log.scrollHeight; } send.disabled = false; ta.focus();
+    e.preventDefault(); const text = ta.value.trim(); if (!text || send.disabled) return;
+    send.disabled = true; if (await loadChat({ text })) { ta.value = ''; log.scrollTop = log.scrollHeight; } send.disabled = false; ta.focus();
   });
-  load();
-  chatTimer = setInterval(() => { if (!document.hidden && chatDate === s.date && me) load(); }, 5000);
-  return p;
+  const vv = window.visualViewport; // 휴대폰 자판 높이만큼 대화창을 올려요
+  if (vv) { const fit = () => { const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop), r = document.documentElement;
+    r.classList.toggle('kb', chatOn && kb > 120); r.style.setProperty('--kb', kb + 'px'); r.style.setProperty('--vh', vv.height + 'px'); };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+}
+// 신청 상태가 바뀔 때마다: 단추를 보일지, 어느 모임 대화인지 다시 정해요
+function syncChat() {
+  if (!C) return;
+  const list = myChats();
+  if (!list.length) { stopChat(); return; }
+  if (!list.some(s => s.date === chatDate)) { chatDate = list[0].date; chatSig = null; C.ta.value = ''; C.badge.hidden = true; if (chatOn) { openChat(chatDate); return; } }
+  C.fab.hidden = false; C.label.textContent = T('chat.fab'); C.x.setAttribute('aria-label', T('chat.min'));
+  C.ta.placeholder = T('chat.ph'); C.ta.setAttribute('aria-label', T('chat.ph')); C.send.textContent = T('chat.send');
+  C.h.textContent = T('chat.title', { 날짜: SC.label(chatDate) }); C.sub.textContent = T('chat.sub');
+  C.pick.setAttribute('aria-label', T('chat.pick')); C.pick.hidden = list.length < 2;
+  C.pick.replaceChildren(...list.map(s => { const o = el('option', null, SC.label(s.date) + ' · ' + s.title); o.value = s.date; return o; })); C.pick.value = chatDate;
+  if (!chatTimer) pollChat();
+}
+function pollChat() {
+  clearInterval(chatTimer);
+  chatTimer = setInterval(() => { if (!document.hidden && me && chatDate) loadChat(); }, chatOn ? 5000 : 20000);
+  loadChat();
+}
+function openChat(date, focus) {
+  if (date !== chatDate) { chatDate = date; C.ta.value = ''; }
+  chatOn = true; chatSig = null; C.err.textContent = ''; C.log.replaceChildren(el('div', 'csub', '…')); delete C.log.dataset.seen;
+  C.box.hidden = false; C.badge.hidden = true; C.fab.setAttribute('aria-expanded', 'true');
+  showJoin(); pollChat();
+  if (focus) (matchMedia('(pointer:fine)').matches ? C.ta : C.x).focus(); // 휴대폰에서는 자판이 갑자기 올라오지 않게
+}
+function closeChat() {
+  chatOn = false; C.box.hidden = true; C.fab.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('kb');
+  if (me) { showJoin(); pollChat(); }
+}
+function stopChat() {
+  clearInterval(chatTimer); chatTimer = null; chatDate = null; chatOn = false; chatSig = null;
+  if (C) { C.box.hidden = C.fab.hidden = C.badge.hidden = true; C.log.textContent = ''; C.ta.value = ''; C.fab.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('kb'); }
+}
+async function loadChat(extra) {
+  const date = chatDate, who = me;
+  try {
+    const j = await api({ action: extra ? 'chat-send' : 'chat-list', name: who.name, token: who.token, date, ...(extra || {}) });
+    if (me !== who || chatDate !== date) return true; // 그사이 로그아웃했거나 다른 모임으로 바꿨어요
+    const last = j.list.length ? j.list[j.list.length - 1].at : '';
+    if (chatOn) { drawLog(C.log, j.list); C.err.textContent = ''; if (last) seen.set(date, last); }
+    else { const s = seen.get(date), n = j.list.filter(m => m.at > s && (m.admin || m.name !== who.name)).length;
+      C.badge.hidden = !n; C.badge.textContent = n > 99 ? '99+' : n; C.fab.setAttribute('aria-label', T('chat.fab') + (n ? ', ' + T('chat.new', { n }) : '')); }
+    return true;
+  } catch (x) { if (chatOn && me === who) C.err.textContent = x.message; return false; }
 }
 function drawLog(log, list) {
   const sig = list.map(m => m.id).join(); if (sig === chatSig) return; chatSig = sig;
@@ -665,7 +780,7 @@ function qRender(reload) {
 async function loadQna() {
   const box = $('#qList');
   if (!qData) { box.textContent = ''; box.append(el('div', 'qempty', '…')); }
-  try { qData = await api({ action: 'qna-list', name: me.name, password: me.password }); }
+  try { qData = await api({ action: 'qna-list', name: me.name, token: me.token }); }
   catch (x) { box.textContent = ''; box.append(el('div', 'qempty', x.message)); return; }
   drawQ();
 }
@@ -703,7 +818,7 @@ function initQna() {
     if (text.length < 2) { msg.textContent = T('qna.short'); $('#qText').focus(); return; }
     b.disabled = true; b.textContent = T('qna.sending'); msg.textContent = '';
     try {
-      await api({ action: 'qna-ask', name: me.name, password: me.password, text });
+      await api({ action: 'qna-ask', name: me.name, token: me.token, text });
       $('#qText').value = ''; msg.className = 'qerr'; msg.textContent = T('qna.sent'); qTab = 'mine'; qRender(true);
     } catch (x) { msg.textContent = x.message; }
     b.disabled = false; b.replaceChildren(...keep);
@@ -716,7 +831,7 @@ async function loadMembers() {
   if (!me) return;
   const cnt = $('#memCnt'), box = $('#memList');
   try {
-    const j = await api({ action: 'members-list', name: me.name, password: me.password });
+    const j = await api({ action: 'members-list', name: me.name, token: me.token });
     cnt.textContent = T('mem.count', { n: j.count });
     box.textContent = '';
     for (const n of j.names) {
@@ -830,7 +945,7 @@ function enterEdit() {
     d.append(...b.childNodes); b.replaceWith(d);
   });
   $('#copyA').textContent = MSG['pay.copy'][1];
-  const all = () => document.querySelectorAll('[data-t]');
+  const all = () => document.querySelectorAll('[data-t]:not([data-t^="home."])'); // 상단 메뉴·배너는 '홈페이지 문구' 탭에서 고쳐요
   all().forEach(e => {
     e.setAttribute('contenteditable', 'plaintext-only');
     if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true');
@@ -863,8 +978,8 @@ setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
   applyTexts();
   document.documentElement.classList.remove('wait');
   if (EDIT) { enterEdit(); loadGallery(); return; }
-  init(); initQna(); setMode(!remember.get()); if (remember.get()) $('#nm').value = remember.get();
-  loadGallery(); startLive();
+  init(); initChat(); initQna(); setMode(!remember.get()); if (remember.get()) $('#nm').value = remember.get();
+  loadGallery(); resume(); startLive();
 })();
 }
 

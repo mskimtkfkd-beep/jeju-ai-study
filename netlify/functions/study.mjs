@@ -2,7 +2,7 @@
 // 주소: /api/study   (POST, JSON 본문 { action, ... })
 // 관리자 키: Netlify 환경 변수 STUDY_ADMIN_KEY 에 나초만 아는 긴 문자열을 넣어주세요.
 import { getStore } from "@netlify/blobs";
-import { scryptSync, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { scryptSync, randomBytes, randomInt, timingSafeEqual, createHmac } from "node:crypto";
 
 export const config = { path: "/api/study" };
 
@@ -46,7 +46,7 @@ async function listJSON(store, prefix) {
 }
 // 이야기방에 들어올 수 있는지: 로그인 + 그 날짜 모임에 신청한 사람
 async function chatMember(body) {
-  const m = await login(body.name, body.password);
+  const m = await login(body);
   if (!m) return { err: fail("닉네임 또는 비밀번호가 맞지 않아요.", 401) };
   if (!okDate(body.date)) return { err: fail("모임 날짜가 올바르지 않아요.") };
   if (!(await joins().get(`${body.date}/${nickKey(m.name)}`))) return { err: fail("이 모임에 신청한 사람만 이야기방에 들어올 수 있어요.", 403) };
@@ -86,10 +86,19 @@ function cleanConfig(c) {
 }
 
 async function getMember(nick) { return members().get(nickKey(nick), { type: "json" }); }
-async function login(nick, password) {
-  const m = await getMember(nick);
-  if (!m || !same(password, m.salt, m.hash)) return null;
-  return m;
+/* 로그인 증표(토큰): 비밀번호를 기기에 저장하지 않고 로그인을 이어가게 해요.
+   회원마다 다른 비밀번호 해시로 서명해서, 비밀번호를 바꾸거나 회원을 지우면 예전 증표는 바로 못 써요. 7일 뒤 만료. */
+const TOKEN_MS = 7 * 864e5;
+const sign = (m, exp) => createHmac("sha256", m.hash).update(`study-login|${nickKey(m.name)}|${exp}`).digest("hex");
+const newToken = (m) => { const exp = Date.now() + TOKEN_MS; return `${exp}.${sign(m, exp)}`; };
+function okToken(m, token) {
+  const [, exp, sig] = /^(\d{13})\.([0-9a-f]{64})$/.exec(String(token ?? "")) || [];
+  return !!exp && +exp > Date.now() && timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(sign(m, exp), "hex"));
+}
+async function login({ name, password, token }) {
+  const m = await getMember(name);
+  if (!m) return null;
+  return (token != null ? okToken(m, token) : same(password, m.salt, m.hash)) ? m : null;
 }
 async function joinedDates(nick) {
   return (await joinState(nick)).joined;
@@ -130,13 +139,13 @@ export default async (req) => {
     setPassword(m, pw);
     const r = await store.setJSON(key, m, { onlyIfNew: true });
     if (r && r.modified === false) return fail("이미 쓰고 있는 닉네임이에요. 다른 닉네임을 정해주세요.", 409);
-    return json({ ok: true, name: nick, joined: [] });
+    return json({ ok: true, name: nick, token: newToken(m), joined: [] });
   }
 
   if (action === "login") {
-    const m = await login(body.name, body.password);
+    const m = await login(body);
     if (!m) return fail("닉네임 또는 비밀번호가 맞지 않아요.", 401);
-    return json({ ok: true, name: m.name, ...(await joinState(m.name)) });
+    return json({ ok: true, name: m.name, token: newToken(m), ...(await joinState(m.name)) });
   }
 
   // 비밀번호 찾기 1단계: 닉네임으로 질문 확인
@@ -167,7 +176,7 @@ export default async (req) => {
   }
 
   if (action === "join" || action === "cancel") {
-    const m = await login(body.name, body.password);
+    const m = await login(body);
     if (!m) return fail("닉네임 또는 비밀번호가 맞지 않아요.", 401);
     if (!okDate(body.date)) return fail("모임 날짜가 올바르지 않아요.");
     const key = `${body.date}/${nickKey(m.name)}`;
@@ -183,7 +192,7 @@ export default async (req) => {
   }
   // 로그인한 스터디원: 모임별 신청 인원수 새로 받기 (20초마다)
   if (action === "join-counts") {
-    const m = await login(body.name, body.password);
+    const m = await login(body);
     if (!m) return fail("닉네임 또는 비밀번호가 맞지 않아요.", 401);
     return json({ ok: true, ...(await joinState(m.name)) });
   }
@@ -235,7 +244,7 @@ export default async (req) => {
 
   /* ---------- Q&A (로그인한 스터디원만) ---------- */
   if (action === "qna-ask") {
-    const m = await login(body.name, body.password);
+    const m = await login(body);
     if (!m) return fail("로그인한 스터디원만 질문할 수 있어요.", 401);
     const text = multiline(body.text, 500);
     if (text.length < 2) return fail("질문을 적어주세요.");
@@ -247,7 +256,7 @@ export default async (req) => {
   }
   // 내 질문(답변 대기 포함) + 모두의 Q&A(운영자가 답한 질문)
   if (action === "qna-list") {
-    const m = await login(body.name, body.password);
+    const m = await login(body);
     if (!m) return fail("로그인한 스터디원만 볼 수 있어요.", 401);
     const all = await listJSON(qnas()), me = nickKey(m.name);
     const mine = all.filter((q) => q.owner === me).sort((a, b) => b.at.localeCompare(a.at))
@@ -259,7 +268,7 @@ export default async (req) => {
 
   /* ---------- 함께하는 스터디원 (로그인한 스터디원만, 닉네임만) ---------- */
   if (action === "members-list") {
-    const m = await login(body.name, body.password);
+    const m = await login(body);
     if (!m) return fail("로그인한 스터디원만 볼 수 있어요.", 401);
     const names = (await listJSON(members())).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((x) => x.name);
     return json({ ok: true, count: names.length, names });
