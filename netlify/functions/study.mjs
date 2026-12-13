@@ -106,7 +106,15 @@ async function login({ name, password, token }) {
 async function joinedDates(nick) {
   return (await joinState(nick)).joined;
 }
-// 내가 신청한 날짜 + 오늘 이후 모임별 신청 인원수 (이름은 내보내지 않아요)
+// 오늘 이후 모임별 참석자 닉네임 (신청한 순서). 누구나 보는 명단이라 닉네임만 꺼내요 — 휴대폰 번호는 절대 넣지 않기
+async function attendees(blobs) {
+  const today = kstToday(), by = {};
+  const up = blobs.filter(({ key }) => { const d = key.split("/")[0]; return okDate(d) && d >= today; });
+  const list = (await Promise.all(up.map((b) => joins().get(readKey(b.key), { type: "json" })))).filter(Boolean);
+  for (const j of list.sort((a, b) => String(a.at).localeCompare(String(b.at)))) (by[j.date] ??= []).push(clean(j.name, 20));
+  return by;
+}
+// 내가 신청한 날짜 + 오늘 이후 모임별 신청 인원수·참석자 닉네임
 async function joinState(nick) {
   const { blobs } = await joins().list();
   const mine = [clean(nick).toLowerCase(), nickKey(nick)], today = kstToday(), counts = {}, joined = [];
@@ -115,7 +123,7 @@ async function joinState(nick) {
     if (mine.includes(key.slice(date.length + 1))) joined.push(date);
     if (okDate(date) && date >= today) counts[date] = (counts[date] || 0) + 1;
   }
-  return { joined, counts };
+  return { joined, counts, names: await attendees(blobs) };
 }
 function setPassword(m, pw) { m.salt = randomBytes(16).toString("hex"); m.hash = hash(pw, m.salt); }
 
@@ -193,7 +201,12 @@ export default async (req) => {
     } else await joins().delete(key);
     return json({ ok: true, ...(await joinState(m.name)) });
   }
-  // 로그인한 스터디원: 모임별 신청 인원수 새로 받기 (20초마다)
+  // 모임별 참석자 명단 (누구나): 닉네임만
+  if (action === "attendees") {
+    const { blobs } = await joins().list();
+    return json({ ok: true, names: await attendees(blobs) });
+  }
+  // 로그인한 스터디원: 모임별 신청 인원수·명단 새로 받기 (20초마다)
   if (action === "join-counts") {
     const m = await login(body);
     if (!m) return fail("닉네임 또는 비밀번호가 맞지 않아요.", 401);

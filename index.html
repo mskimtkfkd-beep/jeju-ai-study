@@ -132,6 +132,8 @@ dialog.zoom button{min-height:44px;padding:0 22px;border-radius:999px;border:0;b
 .sc .t{font-weight:700}
 .sc .m{font-size:14px;color:var(--tint);white-space:pre-line}
 .sc .tag{justify-self:start;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;background:var(--gold);color:var(--navy);margin-bottom:4px}
+.sc .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(225,237,251,.22)}.sc .names b{flex-basis:100%;font-size:13px;color:var(--gold)}
+.sc .names span{font-size:13px;background:rgba(225,237,251,.14);border-radius:999px;padding:2px 10px;overflow-wrap:anywhere}
 .sc a{margin-top:10px;justify-self:start;font-size:14px;font-weight:700;color:#fff;text-decoration:none;border-bottom:1px solid var(--gold)}
 .sempty{margin-top:28px;border:1px dashed rgba(225,237,251,.4);border-radius:16px;padding:20px;color:var(--tint);white-space:pre-line}
 .info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
@@ -429,7 +431,7 @@ const SC = window.StudyCommon;
 const $ = s => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const EDIT = new URLSearchParams(location.search).has('edit');
-let CFG = SC.merge(null), ACT = null;
+let CFG = SC.merge(null), ACT = null, WHO = null;
 
 /* 화면에 그때그때 만들어지는 문구 — [설명, 기본값]. {칸}은 실제 값으로 바뀌어요. */
 const MSG = {
@@ -437,6 +439,8 @@ const MSG = {
   'home.sessCafe': ['비용이 본인 음료값인 모임 꼬리표', '평일 벙 · 카페'],
   'home.sessExtra': ['따로 개설한 모임 꼬리표', '특별 모임'],
   'home.sessMeta': ['모임 카드 시간·장소·비용 — {시작} {끝} {장소} {비용}', '{시작}~{끝}\n{장소} · {비용}'],
+  'home.sessWho': ['모임 카드 참석자 명단 앞에 붙는 말 — {n}', '참석자 {n}명'],
+  'home.sessWhoZero': ['모임 카드에 아직 참석자가 없을 때', '첫 신청을 기다려요'],
   'home.sessEmpty': ['열린 모임이 없을 때', '다음 모임 일정을 준비하고 있어요.\n스레드 @nicehanchoice 에서 먼저 알려드릴게요.'],
   'home.weekLabel': ['사진 넘겨보기 위 날짜 — {날짜}', '{날짜} 모임'],
   'home.galCount': ['함께한 시간 숫자 — {n}', '{n}회'],
@@ -462,7 +466,13 @@ async function post(data) {
   return { r, j };
 }
 
-/* ---------- 다가오는 모임 ---------- */
+/* ---------- 다가오는 모임 (참석자 닉네임은 누구나 볼 수 있어요) ---------- */
+async function loadWho() {
+  try {
+    const { j } = await post({ action: 'attendees' });
+    if (j && j.ok && JSON.stringify(j.names) !== JSON.stringify(WHO)) { WHO = j.names; drawSessions(); }
+  } catch (e) {}
+}
 function drawSessions() {
   const box = $('#sList'); box.textContent = '';
   const list = SC.sessions(CFG).slice(0, 4);
@@ -475,6 +485,12 @@ function drawSessions() {
     else if (s.kind === 'extra') c.append(el('span', 'tag', T('home.sessExtra')));
     c.append(el('span', 'd', SC.label(s.date)), el('span', 't', s.title),
       el('span', 'm', T('home.sessMeta', { 시작: s.start, 끝: s.end, 장소: s.place, 비용: SC.feeText(s.fee) })));
+    if (WHO) {
+      const names = WHO[s.date] || [], w = el('div', 'names');
+      w.append(el('b', null, names.length ? T('home.sessWho', { n: names.length }) : T('home.sessWhoZero')));
+      for (const n of names) w.append(el('span', null, n));
+      c.append(w);
+    }
     const a = el('a', null, T('home.sessCta')); a.href = 'study.html'; c.append(a);
     box.append(c);
   }
@@ -612,12 +628,13 @@ setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
   applyTexts();
   document.documentElement.classList.remove('wait');
   drawSessions();
-  await loadActivity();
+  await Promise.all([loadActivity(), loadWho()]);
   // 신청 페이지 메뉴에서 넘어온 경우: 모임·사진이 채워진 뒤 자리를 다시 맞춰요
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   if (EDIT) { enterEdit(); return; }
   setInterval(checkRev, 20000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkRev(); });
+  setInterval(() => { if (!document.hidden) loadWho(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkRev(); loadWho(); } });
 })();
 }
 
