@@ -45,6 +45,9 @@ td.ph{white-space:nowrap}
 .qrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.qrow>div{display:grid;gap:4px}.qrow .grow{flex:1 1 220px}.qrow label:not(.btn){font-size:13px;font-weight:700}
 .qrow input[type=date],.qrow textarea{min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical;width:100%}
 .qrow label.btn{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}.qrow input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.quick .thumbs{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.quick #qDay{display:block;margin-top:12px;font-size:14px}
+.thumbs .fail{border:2px solid var(--err)}.thumbs .fail figcaption{color:var(--err);font-weight:700}.thumbs .wait img,.thumbs .busy img{opacity:.55}.thumbs .noimg{aspect-ratio:4/3;display:grid;place-items:center;padding:8px;font-size:12px;overflow-wrap:anywhere;color:var(--soft)}
+.qrow input[type=file]:focus-visible{outline:none}.qrow label:has(+input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .quick .hint{margin:10px 0 0}.quick .hint.bad{color:var(--err);font-weight:700}.quick .hint.good{color:var(--sig,#0857E0);font-weight:700}
 .empty{border:1px dashed var(--line);border-radius:14px;padding:20px;color:var(--soft);text-align:center;font-size:14px}
 .hint{font-size:13px;color:var(--soft)}
@@ -181,10 +184,12 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
       <h3>사진 올리기</h3>
       <div class="qrow">
         <div><label for="qd">① 모임 날짜</label><input id="qd" type="date"></div>
-        <div class="grow"><label for="qc">② 사진 설명 (안 써도 돼요)</label><textarea id="qc" rows="1" maxlength="200" placeholder="예: 망친 보고서, 20분 만에 살렸어요"></textarea></div>
-        <div><label class="btn pri" for="qf" id="ql">③ 사진 고르기</label><input id="qf" type="file" accept="image/*" multiple></div>
+        <div class="grow"><label for="qc">② 이 사진 설명 (안 써도 돼요)</label><textarea id="qc" rows="1" maxlength="200" placeholder="예: 망친 보고서, 20분 만에 살렸어요"></textarea></div>
+        <div><label class="btn pri" for="qf" id="ql">③ 사진 1장 고르기</label><input id="qf" type="file" accept="image/*,.heic,.heif"></div>
       </div>
-      <p class="hint" id="qMsg" role="status">날짜를 확인하고 사진을 고르면 바로 올라가요. 한 번에 여러 장(예: 3장)을 고를 수 있어요. 가장 최근 날짜의 사진이 홈페이지 첫 화면에 나와요.</p>
+      <p class="hint" id="qMsg" role="status">사진은 한 장씩 올려요. 사진을 고르면 바로 올라가고, 3장이면 ③을 세 번 누르면 돼요. 아이폰 사진도 돼요.</p>
+      <b id="qDay"></b>
+      <div class="thumbs" id="qList"></div>
     </div>
     <div class="mon">
       <div class="kpi">
@@ -383,17 +388,35 @@ $('#tUndo').onclick=()=>{$('#tFrame').contentWindow.location.reload();$('#tMsg')
 $('#tDefault').onclick=async()=>{const b=$('#tDefault');if(!b.dataset.c){b.dataset.c=1;b.textContent=A('바꾼 문구가 모두 사라져요 · 한 번 더');return}
   delete b.dataset.c;b.textContent=A('모두 기본 문구로');CFG.texts=adminOnly();try{await saveConfig(A('기본 문구로 되돌렸어요'));$('#tFrame').contentWindow.location.reload()}catch(x){$('#e').textContent=x.message}};
 
-/* 사진: 긴 변 1600px JPEG로 줄여서 업로드 */
-function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};
-  im.onerror=()=>no(new Error(A('{파일} 사진을 읽지 못했어요',{파일:file.name})));im.src=u})}
+/* 사진 준비: 긴 변 1600px JPEG로 줄여요. 아이폰 사진(HEIC)은 크롬이 못 읽어서, 그때만 변환 도구를 불러와 바꿔요 */
+const decode=blob=>new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>ok({im,u});im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};im.src=u});
+let heicLib=null;
+const loadHeic=()=>heicLib??=new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/heic-to.js';x.onload=()=>ok(window.HeicTo);x.onerror=()=>{heicLib=null;x.remove();no(new Error(A('아이폰 사진 변환 도구를 불러오지 못했어요. 인터넷을 확인하고 다시 올려주세요')))};document.head.append(x)});
+async function isHeic(file){const t=new TextDecoder('latin1').decode(await file.slice(4,12).arrayBuffer());return /^ftyp(hei|hev|mif1|msf1)/.test(t)}
+async function shrink(file){
+  if(!file.size)throw new Error(A('빈 파일이에요. 사진이 이 기기에 내려받아져 있는지 확인해 주세요'));
+  let got;
+  try{got=await decode(file)}catch(x){
+    if(!(await isHeic(file)))throw new Error(A('사진으로 읽을 수 없는 파일이에요. JPG나 PNG로 저장해서 올려주세요'));
+    const conv=await loadHeic();let jpg;
+    try{jpg=await conv({blob:file,type:'image/jpeg',quality:.9});got=await decode(jpg)}catch(e){throw new Error(A('아이폰 사진을 바꾸지 못했어요. 휴대폰에서 JPG로 저장해서 올려주세요'))}
+  }
+  const {im,u}=got;let out='';
+  for(const [side,q] of [[1600,.82],[1280,.75],[1000,.7]]){ // 너무 크면 한 단계씩 더 줄여요
+    const k=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    out=c.toDataURL('image/jpeg',q);if(out.startsWith('data:image/jpeg')&&out.length<1.2e6)break}
+  URL.revokeObjectURL(u);
+  if(!out.startsWith('data:image/jpeg'))throw new Error(A('사진을 줄이지 못했어요. 더 작은 사진으로 올려주세요'));
+  return out}
 
 /* 월 누적 횟수 + 회차별 사진 (회차 = 지난 신청 날짜 ∪ 사진 날짜) */
 let act={sessions:[],today:today()},month=today().slice(0,7);const extraDays=new Set();
 const dayLabel=s=>SC.label(s);
 const shiftMonth=(ym,n)=>{const [y,m]=ym.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-async function loadActivity(){try{act=await api({action:'activity'})}catch(x){$('#e').textContent=x.message}drawMonth()}
+async function loadActivity(){try{act=await api({action:'activity'})}catch(x){$('#e').textContent=x.message}
+  if(!dayPicked&&act.sessions.length)$('#qd').value=act.sessions[0].date; // 처음에는 가장 최근 모임 날짜로
+  drawMonth();drawQueue()}
 function rounds(){const map=new Map(act.sessions.map(s=>[s.date,s]));
   for(const d of extraDays)if(!map.has(d))map.set(d,{date:d,title:'',time:'',count:0,photos:[],manual:true});
   return [...map.values()]}
@@ -414,25 +437,50 @@ function drawMonth(){
       const d=el('button','btn',A('삭제'));d.onclick=async()=>{if(!d.dataset.c){d.dataset.c=1;d.textContent=A('한 번 더');return}d.disabled=true;await api({action:'admin-photo-delete',id:p.id});loadActivity()};
       f.append(im);if(p.caption)f.append(el('figcaption',null,p.caption));f.append(d);g.append(f)}
     if(s.photos.length)card.append(g);
-    const up=el('div','upl'),cap=el('textarea');cap.rows=1;cap.maxLength=200;cap.placeholder=A('사진 설명 (예: 망친 보고서, 20분 만에 살렸어요)');
-    const id='f'+s.date.replace(/-/g,''),lb=el('label','btn pri',A('+ 사진 올리기'));lb.htmlFor=id;
-    const fi=el('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.id=id;
-    fi.onchange=()=>uploadFiles(fi,lb,A('+ 사진 올리기'),s.date,cap.value);
-    up.append(cap,lb,fi);card.append(up);box.append(card)});
+    const go=el('button','btn',A('이 날짜에 사진 올리기'));go.type='button';go.style.marginTop='8px';
+    go.onclick=()=>{$('#qd').value=s.date;dayPicked=true;drawQueue();$('.quick').scrollIntoView({block:'center',behavior:'smooth'});$('#qf').focus({preventScroll:true})};
+    card.append(go);box.append(card)});
 }
 $('#mPrev').onclick=()=>{month=shiftMonth(month,-1);drawMonth()};
 $('#mNext').onclick=()=>{month=shiftMonth(month,1);drawMonth()};
-/* 사진 올리기 공통: 줄여서 한 장씩 올리고, 결과를 버튼 바로 아래에 알려줘요 */
-let uploading=false;
-async function uploadFiles(fi,lb,idle,date,caption){const fs=[...fi.files];fi.value='';if(!fs.length||uploading)return;
-  const msg=$('#qMsg'),say=(t,c)=>{msg.textContent=t;msg.className='hint '+(c||'')};$('#e').textContent='';
+/* 사진 올리기: 한 장씩 줄을 세워 올려요. 한 장이 실패해도 나머지는 계속되고, 실패한 사진 칸에 이유와 '다시 올리기'가 남아요 */
+let queue=[],line=Promise.resolve(),dayPicked=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function sendPhoto(it){ // 연결이 끊기거나 서버가 잠깐 멈추면 3번까지 다시 해요. 같은 id로 보내서 두 장이 되지 않아요
+  for(let n=1;;n++){
+    const stop=new AbortController(),t=setTimeout(()=>stop.abort(),60000);let r=null,j=null;
+    try{r=await fetch('/api/study',{method:'POST',signal:stop.signal,headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,action:'admin-photo-upload',id:it.id,dataUrl:it.data,caption:it.caption,date:it.date})});j=await r.json().catch(()=>null)}catch(x){}
+    clearTimeout(t);
+    if(j&&j.ok)break;
+    if(j&&j.error&&r.status<500)throw new Error(j.error);
+    if(n>=3)throw new Error(r?A('서버가 사진을 받지 못했어요 (번호 {n})',{n:r.status}):A('인터넷 연결이 끊겼거나 너무 느려요'));
+    it.msg=A('다시 시도하는 중 {n}/3',{n:n+1});drawQueue();await wait(1500*n)}
+  it.msg=A('저장 확인 중…');drawQueue();
+  for(let n=1;;n++){const ok=await fetch('/api/study-photo?id='+it.id,{cache:'no-store'}).then(r=>r.ok,()=>false);if(ok)return;if(n>=4)throw new Error(A('올렸는데 저장이 확인되지 않아요'));await wait(1000*n)}}
+async function runPhoto(it){
+  try{it.state='busy';it.msg=A('사진 준비 중…');drawQueue();it.data??=await shrink(it.file);it.url=it.data;it.msg=A('올리는 중…');drawQueue();await sendPhoto(it);
+    queue=queue.filter(x=>x!==it);month=it.date.slice(0,7);await loadActivity();say(A('{날짜} 사진을 올렸어요. 다음 사진을 골라주세요',{날짜:SC.label(it.date)}),'good')}
+  catch(x){it.state='fail';it.msg=x.message;say(A('사진 1장을 못 올렸어요. 아래 빨간 칸을 봐주세요'),'bad')}
+  drawQueue()}
+const addLine=it=>{it.state='wait';it.msg=A('차례를 기다리는 중');drawQueue();line=line.then(()=>runPhoto(it))};
+function say(t,c){const m=$('#qMsg');m.textContent=t;m.className='hint '+(c||'')}
+function photoBox(p){const f=el('figure'),im=el('img');im.src='/api/study-photo?id='+encodeURIComponent(p.id);im.alt=p.caption||'';
+  const d=el('button','btn',A('삭제'));d.type='button';d.onclick=async()=>{if(!d.dataset.c){d.dataset.c=1;d.textContent=A('한 번 더');return}d.disabled=true;try{await api({action:'admin-photo-delete',id:p.id})}catch(x){say(x.message,'bad')}loadActivity()};
+  f.append(im);if(p.caption)f.append(el('figcaption',null,p.caption));f.append(d);return f}
+function drawQueue(){const box=$('#qList'),date=$('#qd').value,s=act.sessions.find(x=>x.date===date),have=s?s.photos:[];box.textContent='';
+  $('#qDay').textContent=date?A('{날짜} · 올린 사진 {n}장',{날짜:SC.label(date),n:have.length}):'';
+  for(const p of have)box.append(photoBox(p));
+  for(const it of queue){const f=el('figure',it.state),b=el('figcaption',null,(it.date===date?'':SC.label(it.date)+'\n')+it.msg);
+    if(it.url){const im=el('img');im.src=it.url;im.alt='';f.append(im)}else f.append(el('div','noimg',it.file.name));
+    f.append(b);
+    if(it.state==='fail'){const r=el('button','btn',A('다시 올리기')),x=el('button','btn',A('빼기'));r.type=x.type='button';r.onclick=()=>addLine(it);x.onclick=()=>{queue=queue.filter(q=>q!==it);say('');drawQueue()};f.append(r,x)}
+    box.append(f)}}
+$('#qd').onchange=()=>{dayPicked=true;drawQueue()};
+$('#qf').onchange=()=>{const file=$('#qf').files[0],date=$('#qd').value;$('#qf').value='';if(!file)return;
   if(!date||date>today()){say(A('오늘이거나 지난 날짜를 골라주세요'),'bad');return}
-  uploading=true;let done=0;
-  try{for(let k=0;k<fs.length;k++){lb.textContent=A('올리는 중 {k}/{n}',{k:k+1,n:fs.length});await api({action:'admin-photo-upload',dataUrl:await shrink(fs[k]),caption,date});done++}
-    month=date.slice(0,7);$('#qc').value='';await loadActivity();say(A('{날짜} 사진 {n}장을 올렸어요. 홈페이지에 바로 보여요',{날짜:SC.label(date),n:done}),'good')}
-  catch(x){say(A('{n}장 올리고 멈췄어요: {이유}',{n:done,이유:x.message}),'bad');if(done)await loadActivity()}
-  uploading=false;lb.textContent=idle}
-$('#qf').onchange=()=>uploadFiles($('#qf'),$('#ql'),A('③ 사진 고르기'),$('#qd').value,$('#qc').value);
+  const it={id:Date.now().toString(36)+Math.random().toString(16).slice(2,8).padEnd(6,'0'),file,date,caption:$('#qc').value};
+  $('#qc').value='';say('');queue.push(it);addLine(it)};
+addEventListener('beforeunload',e=>{if(queue.some(q=>q.state!=='fail'))e.preventDefault()});
 
 /* 모임 이야기방 (운영자): 읽기 · 운영자로 보내기 · 지우기 */
 const adminChat={date:null,timer:null,sig:''};

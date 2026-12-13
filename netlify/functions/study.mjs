@@ -380,7 +380,8 @@ export default async (req) => {
     if (!m) return fail("사진 형식이 올바르지 않아요 (JPG·PNG·WEBP).");
     const bytes = Buffer.from(m[2], "base64");
     if (bytes.length > 3 * 1024 * 1024) return fail("사진이 너무 커요 (3MB 이하).");
-    const id = Date.now().toString(36) + randomBytes(3).toString("hex");
+    // 관리 화면이 정한 번호를 써요: 다시 시도해도 같은 사진이 두 장 저장되지 않게
+    const id = /^[a-z0-9]{12,30}$/.test(String(body.id ?? "")) ? body.id : newId();
     const type = "image/" + m[1];
     await photos().set(id, bytes, { metadata: { type } });
     const meta = { id, type, caption: multiline(body.caption, 200), date: okDate(body.date) ? body.date : kstToday(), at: new Date().toISOString() };
