@@ -337,7 +337,23 @@ export default async (req) => {
     // 예전에 열어 둔 관리 화면에서 저장하면 채팅방 칸이 없어요. 그때는 저장돼 있던 값을 지켜요.
     const kept = chat ?? (await settings().get("config", { type: "json" }))?.chat;
     const cfg = cleanConfig({ ...body.config, chat: kept });
+    // 모임을 수정했을 때: 신청 명단과 이야기방을 새 날짜·내용으로 함께 옮겨요.
+    // 복사 → 설정 저장 → 예전 것 지우기 순서라, 중간에 끊겨 다시 저장해도 신청이 사라지지 않아요.
+    const from = body.meetingFrom, to = body.meetingTo, old = [];
+    const mt = okDate(from) && okDate(to) ? cfg.meetings.find((m) => m.date === to) : null;
+    if (mt) {
+      const fee = mt.fee === "drink" ? "본인 음료값" : mt.fee === 0 ? "무료" : mt.fee.toLocaleString("ko-KR") + "원";
+      for (const j of await listJSON(joins(), from + "/")) {
+        await joins().setJSON(`${to}/${nickKey(j.name)}`, { ...j, date: to, title: mt.title, time: mt.start, place: mt.place, fee });
+        if (from !== to) old.push(() => joins().delete(`${from}/${nickKey(j.name)}`));
+      }
+      if (from !== to) for (const c of await listJSON(chats(), from + "/")) {
+        await chats().setJSON(`${to}/${c.id}`, c);
+        old.push(() => chats().delete(`${from}/${c.id}`));
+      }
+    }
     await settings().setJSON("config", cfg);
+    for (const del of old) await del();
     await bump();
     return json({ ok: true, config: cfg });
   }

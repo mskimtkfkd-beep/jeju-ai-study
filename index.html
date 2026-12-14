@@ -475,7 +475,7 @@ async function loadWho() {
 }
 function drawSessions() {
   const box = $('#sList'); box.textContent = '';
-  const list = SC.sessions(CFG).slice(0, 4);
+  const list = SC.sessions(CFG);
   const empty = $('#sEmpty'); if (empty) empty.remove();
   if (!list.length) { box.after(Object.assign(el('div', 'sempty', T('home.sessEmpty')), { id: 'sEmpty' })); box.hidden = true; return; }
   box.hidden = false;
