@@ -382,9 +382,18 @@ window.StudyCommon = (() => {
     const r = merge(cfg).regular;
     return { 요일: DAYS[r.day], 시작: r.start, 끝: r.end, 회비: feeText(r.fee), 장소: r.place, 모임이름: r.title };
   }
+  /* 자료실 게시판 이름·소개·투자 안내 (관리 화면 '게시판' 탭에서 바꿔요). 홈 배너와 게시판 페이지가 같이 써요 */
+  const BOARD = {
+    'board.aiName': 'AI 카드뉴스',
+    'board.aiIntro': '매일 스레드에 올리는 AI 기능 카드뉴스를 한곳에 모았어요.',
+    'board.closeName': '종가베팅 리포트',
+    'board.closeIntro': '그날의 종가베팅 리포트를 카드뉴스로 정리했어요. 원본은 내려받아 볼 수 있어요.',
+    'board.notice': '이 자료는 공부용 기록이에요. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있어요.',
+  };
+  const boardText = (cfg, k) => merge(cfg).texts[k] || BOARD[k];
   const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
 
-  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
+  return { BOARD, boardText, DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
 </script>

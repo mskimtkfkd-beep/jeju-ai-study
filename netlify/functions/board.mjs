@@ -1,0 +1,112 @@
+// 자료실 게시판 (AI 카드뉴스 · 종가베팅 리포트) — 주소: /api/board (POST, JSON 본문 { action, ... })
+// 글 목록은 저장소 study-board 의 "index" 하나에 모두 담고, 카드 이미지·HTML 원본은 study-board-files 에 따로 둬요.
+// 관리자 키는 신청 시스템과 같은 STUDY_ADMIN_KEY 예요.
+import { getStore } from "@netlify/blobs";
+
+export const config = { path: "/api/board" };
+
+const boardStore = () => getStore({ name: "study-board", consistency: "strong" });
+const files = () => getStore({ name: "study-board-files", consistency: "strong" });
+const study = () => getStore({ name: "study-config", consistency: "strong" });
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+const fail = (msg, status = 400) => json({ ok: false, error: msg }, status);
+
+const BOARDS = ["ai", "close"];
+const PAGE = 10;
+const MAX_CARD = 3 * 1024 * 1024, MAX_HTML = 4 * 1024 * 1024, MAX_CARDS = 30;
+const okId = (v) => /^[a-z0-9]{12,30}$/.test(String(v ?? ""));
+const okDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d ?? ""));
+const clean = (s, max) => String(s ?? "").trim().replace(/\s+/g, " ").slice(0, max);
+const multiline = (s, max) => String(s ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
+const isAdmin = (body) => { const k = process.env.STUDY_ADMIN_KEY; return !!k && String(body.key ?? "") === k; };
+// 홈페이지·신청 페이지가 보는 번호를 올려서, 열려 있는 홈페이지가 배너를 새로 그리게 해요
+const bump = () => study().setJSON("rev", { rev: Date.now() });
+
+const readIndex = async () => ((await boardStore().get("index", { type: "json" })) || { posts: [] }).posts;
+const writeIndex = (posts) => boardStore().setJSON("index", { posts });
+const newest = (a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at);
+const fileIds = (p) => [...p.cards, ...(p.original ? [p.original.id] : [])];
+
+export default async (req) => {
+  if (req.method !== "POST") return fail("POST만 받아요", 405);
+  let body;
+  try { body = await req.json(); } catch { return fail("요청 형식이 올바르지 않아요"); }
+  const action = String(body.action || "");
+
+  /* ---------- 누구나 ---------- */
+  if (action === "list") {
+    if (!BOARDS.includes(body.board)) return fail("게시판이 올바르지 않아요.");
+    const offset = Math.max(0, parseInt(body.offset, 10) || 0);
+    const all = (await readIndex()).filter((p) => p.board === body.board).sort(newest);
+    return json({ ok: true, posts: all.slice(offset, offset + PAGE), more: all.length > offset + PAGE });
+  }
+  // 홈페이지 배너: 게시판마다 가장 최근 글 하나
+  if (action === "latest") {
+    const all = (await readIndex()).sort(newest), latest = {};
+    for (const b of BOARDS) latest[b] = all.find((p) => p.board === b) || null;
+    return json({ ok: true, latest });
+  }
+
+  /* ---------- 관리자 ---------- */
+  if (!action.startsWith("admin")) return fail("알 수 없는 요청이에요.");
+  if (!isAdmin(body)) return fail("관리자 키가 맞지 않아요.", 401);
+
+  // 파일 하나 올리기 (게시하기 전 단계). 번호는 관리 화면이 정해요: 다시 시도해도 두 개가 되지 않게
+  if (action === "admin-file") {
+    if (!okId(body.id)) return fail("파일 번호가 올바르지 않아요.");
+    if (body.kind === "card") {
+      const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(String(body.dataUrl ?? ""));
+      if (!m) return fail("카드 이미지 형식이 올바르지 않아요 (JPG·PNG·WEBP).");
+      const bytes = Buffer.from(m[2], "base64");
+      if (bytes.length > MAX_CARD) return fail("카드 이미지가 너무 커요 (3MB 이하).");
+      await files().set(body.id, bytes, { metadata: { kind: "card", type: "image/" + m[1] } });
+    } else if (body.kind === "original") {
+      const html = String(body.html ?? "");
+      if (!html.trim()) return fail("빈 파일이에요.");
+      if (Buffer.byteLength(html) > MAX_HTML) return fail("원본 파일이 너무 커요 (4MB 이하).");
+      const name = clean(body.name, 100).replace(/[\\/:*?"<>|]/g, "_") || "report.html";
+      await files().set(body.id, html, { metadata: { kind: "original", type: "text/html; charset=utf-8", name } });
+    } else return fail("파일 종류가 올바르지 않아요.");
+    return json({ ok: true, id: body.id });
+  }
+
+  // 게시하기 (새 글이든 수정이든). 수정에서 빠진 파일은 저장소에서도 지워요
+  if (action === "admin-save") {
+    const p = body.post || {};
+    if (!okId(p.id)) return fail("글 번호가 올바르지 않아요.");
+    if (!BOARDS.includes(p.board)) return fail("게시판을 골라주세요.");
+    if (!okDate(p.date)) return fail("날짜를 골라주세요.");
+    const title = clean(p.title, 80);
+    if (!title) return fail("제목을 적어주세요.");
+    const cards = Array.isArray(p.cards) ? [...new Set(p.cards)] : [];
+    if (!cards.length) return fail("카드뉴스 이미지를 1장 이상 올려주세요.");
+    if (cards.length > MAX_CARDS || !cards.every(okId)) return fail(`카드는 ${MAX_CARDS}장까지 올릴 수 있어요.`);
+    const original = p.original && okId(p.original.id) ? { id: p.original.id, name: clean(p.original.name, 100) || "report.html" } : null;
+    // 올린 파일이 정말 저장돼 있는지 확인
+    const metas = await Promise.all([...cards, ...(original ? [original.id] : [])].map((id) => files().getMetadata(id)));
+    if (metas.some((m) => !m)) return fail("아직 저장되지 않은 파일이 있어요. 빨간 칸의 파일을 다시 올려주세요.");
+    if (original && metas.at(-1).metadata?.kind !== "original") return fail("원본 파일이 올바르지 않아요.");
+
+    const all = await readIndex(), before = all.find((x) => x.id === p.id);
+    const post = { id: p.id, board: p.board, date: p.date, title, note: multiline(p.note, 300), cards, original, at: before?.at || new Date().toISOString() };
+    await writeIndex([...all.filter((x) => x.id !== p.id), post]);
+    if (before) { const keep = new Set(fileIds(post)); await Promise.all(fileIds(before).filter((id) => !keep.has(id)).map((id) => files().delete(id))); }
+    await bump();
+    return json({ ok: true, post });
+  }
+
+  if (action === "admin-delete") {
+    const all = await readIndex(), gone = all.find((x) => x.id === body.id);
+    if (!gone) return fail("그 글이 없어요.", 404);
+    await writeIndex(all.filter((x) => x.id !== body.id));
+    await Promise.all(fileIds(gone).map((id) => files().delete(id)));
+    await bump();
+    return json({ ok: true });
+  }
+
+  if (action === "admin-list") return json({ ok: true, posts: (await readIndex()).sort(newest) });
+
+  return fail("알 수 없는 요청이에요.");
+};

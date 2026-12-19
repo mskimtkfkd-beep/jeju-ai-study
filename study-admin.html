@@ -48,6 +48,14 @@ td.ph{white-space:nowrap}
 .quick .thumbs{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.quick #qDay{display:block;margin-top:12px;font-size:14px}
 .thumbs .fail{border:2px solid var(--err)}.thumbs .fail figcaption{color:var(--err);font-weight:700}.thumbs .wait img,.thumbs .busy img{opacity:.55}.thumbs .noimg{aspect-ratio:4/3;display:grid;place-items:center;padding:8px;font-size:12px;overflow-wrap:anywhere;color:var(--soft)}
 .qrow input[type=file]:focus-visible{outline:none}.qrow label:has(+input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+/* 게시판 탭 */
+#bCards img{aspect-ratio:4/5;object-fit:contain;background:#fff}#bCards .mv{display:flex}#bCards .mv .btn{color:var(--navy);border-right:1px solid var(--line)}#bCards .mv .btn:last-child{border-right:0;color:var(--err)}
+.bfile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.bfile b{font-size:14px}.bfile .st{font-size:13px;color:var(--soft)}.bfile .st.bad{color:var(--err);font-weight:700}.bfile .st.good{color:var(--sig);font-weight:700}
+.bpost{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+.bpost img{width:64px;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:var(--cloud)}.bpost .sub{font-size:13px;color:var(--soft)}.bpost h3{margin:0;font-size:16px}.bpost .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bpost.on{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig) inset}
+@media(max-width:640px){.bpost{grid-template-columns:52px minmax(0,1fr)}.bpost img{width:52px}.bpost .acts{grid-column:1/-1;justify-content:flex-start}}
+.bwords{margin-top:18px}.bwords summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}.bwords .fld{margin-top:8px}.bwords textarea{width:100%;min-height:60px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;resize:vertical}
 .quick .hint{margin:10px 0 0}.quick .hint.bad{color:var(--err);font-weight:700}.quick .hint.good{color:var(--sig,#0857E0);font-weight:700}
 .empty{border:1px dashed var(--line);border-radius:14px;padding:20px;color:var(--soft);text-align:center;font-size:14px}
 .hint{font-size:13px;color:var(--soft)}
@@ -114,6 +122,7 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
     <button type="button" role="tab" data-tab="meetBox">모임 개설</button>
     <button type="button" role="tab" data-tab="joinBox">신청 현황</button>
     <button type="button" role="tab" data-tab="photoBox">월 누적 · 사진</button>
+    <button type="button" role="tab" data-tab="boardBox">게시판</button>
     <button type="button" role="tab" data-tab="qnaBox">Q&amp;A <span class="cnt" id="qnaCnt" hidden></span></button>
     <button type="button" role="tab" data-tab="textBox">문구 편집</button>
     <button type="button" role="tab" data-tab="homeBox">홈페이지 문구</button>
@@ -157,6 +166,32 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
   </section>
 
   <section id="joinBox" class="tabp" hidden><div id="out"></div></section>
+
+  <section id="boardBox" class="tabp" hidden>
+    <h2>자료실 게시판</h2>
+    <p class="hint">홈페이지 남색 칸 아래 배너 → <a href="board.html#ai" target="_blank" rel="noopener">AI 카드뉴스</a> · <a href="board.html#close" target="_blank" rel="noopener">종가베팅 리포트</a> 게시판에 보여요. '게시하기'를 누르기 전에는 방문자에게 안 보여요.</p>
+    <div class="quick" id="bForm">
+      <h3 id="bHead">새 글 올리기</h3>
+      <div class="qrow">
+        <div><label for="bBoard">① 게시판</label><select id="bBoard" style="min-height:44px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:0 10px"><option value="ai">AI 카드뉴스</option><option value="close">종가베팅 리포트</option></select></div>
+        <div><label for="bDate">② 날짜</label><input id="bDate" type="date"></div>
+        <div class="grow"><label for="bTitle">③ 제목</label><textarea id="bTitle" rows="1" maxlength="80" placeholder="예: 클로드로 엑셀 정리 3분 만에"></textarea></div>
+      </div>
+      <div class="qrow" style="margin-top:10px"><div class="grow"><label for="bNote">짧은 설명 (안 써도 돼요)</label><textarea id="bNote" rows="1" maxlength="300" placeholder="한두 줄 요약"></textarea></div></div>
+      <div class="bfile"><label class="btn pri" for="bFile" id="bFileL">④ 카드 이미지 고르기</label><input id="bFile" type="file" accept="image/*,.heic,.heif" multiple style="position:absolute;width:1px;height:1px;opacity:0"><span class="hint">여러 장을 한 번에 골라도 파일 이름 순서대로 한 장씩 올라가요. 순서는 아래 ◀ ▶로 바꿔요.</span></div>
+      <div class="thumbs" id="bCards" style="margin-top:10px"></div>
+      <div class="bfile" id="bOrigRow"><label class="btn" for="bOrig">⑤ HTML 원본 고르기</label><input id="bOrig" type="file" accept=".html,.htm,text/html" style="position:absolute;width:1px;height:1px;opacity:0"><b id="bOrigName"></b><span class="st" id="bOrigSt">방문자가 내려받아 볼 원본 리포트 (4MB까지)</span><button type="button" class="btn mini" id="bOrigX" hidden>원본 빼기</button></div>
+      <div class="err" id="bErr" role="alert" style="font-weight:700;margin-top:8px"></div>
+      <div class="bar" style="margin:6px 0 0"><button type="button" class="btn pri" id="bSave">게시하기</button><button type="button" class="btn" id="bNew">새로 쓰기</button></div>
+    </div>
+    <h2 style="margin-top:22px">올린 글 <select id="bFilter" aria-label="게시판 골라 보기" style="min-height:40px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-left:8px"><option value="">전체</option><option value="ai">AI 카드뉴스</option><option value="close">종가베팅 리포트</option></select></h2>
+    <div id="bList"></div>
+    <details class="bwords">
+      <summary>게시판 이름 · 소개 · 투자 안내 문구 바꾸기</summary>
+      <div id="bWords"></div>
+      <button type="button" class="btn pri" id="bWordsSave" style="margin-top:10px">문구 저장</button>
+    </details>
+  </section>
 
   <section id="qnaBox" class="tabp" hidden>
     <h2>Q&amp;A 답하기</h2>
@@ -272,9 +307,18 @@ window.StudyCommon = (() => {
     const r = merge(cfg).regular;
     return { 요일: DAYS[r.day], 시작: r.start, 끝: r.end, 회비: feeText(r.fee), 장소: r.place, 모임이름: r.title };
   }
+  /* 자료실 게시판 이름·소개·투자 안내 (관리 화면 '게시판' 탭에서 바꿔요). 홈 배너와 게시판 페이지가 같이 써요 */
+  const BOARD = {
+    'board.aiName': 'AI 카드뉴스',
+    'board.aiIntro': '매일 스레드에 올리는 AI 기능 카드뉴스를 한곳에 모았어요.',
+    'board.closeName': '종가베팅 리포트',
+    'board.closeIntro': '그날의 종가베팅 리포트를 카드뉴스로 정리했어요. 원본은 내려받아 볼 수 있어요.',
+    'board.notice': '이 자료는 공부용 기록이에요. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있어요.',
+  };
+  const boardText = (cfg, k) => merge(cfg).texts[k] || BOARD[k];
   const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
 
-  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
+  return { BOARD, boardText, DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
 </script>
@@ -300,7 +344,7 @@ const STATIC=[];
 })();
 function applyStatic(){for(const s of STATIC){const v=A(s.t);if(s.ph)s.ph.placeholder=v;else s.n.nodeValue=s.lead+v+s.trail}}
 
-const api=async b=>{let r;try{r=await fetch('/api/study',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...b})})}catch(x){throw Object.assign(new Error(A('인터넷 연결이 끊겼어요. 연결을 확인하고 다시 눌러주세요')),{again:true})}
+const api=async(b,url='/api/study')=>{let r;try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...b})})}catch(x){throw Object.assign(new Error(A('인터넷 연결이 끊겼어요. 연결을 확인하고 다시 눌러주세요')),{again:true})}
   const j=await r.json().catch(()=>null);if(!j||!j.ok)throw Object.assign(new Error((j&&j.error)||A('서버가 받지 못했어요 (번호 {n}). 잠시 뒤 다시 눌러주세요',{n:r.status})),{again:r.status>=500});return j};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('#qd').max=today();$('#qd').value=today();
@@ -313,7 +357,7 @@ let curTab='meetBox';
 function showTab(id){if(!document.getElementById(id))id='meetBox';curTab=id;
   document.querySelectorAll('.tabp').forEach(s=>s.hidden=s.id!==id);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
-  history.replaceState(null,'','#'+id);if(id==='qnaBox'&&KEY)loadQnaAdmin();if(id==='textBox'&&!$('#tFrame').src)$('#tFrame').src='study.html?edit=1';if(id==='homeBox'&&!$('#hFrame').src)$('#hFrame').src='index.html?edit=1'}
+  history.replaceState(null,'','#'+id);if(id==='qnaBox'&&KEY)loadQnaAdmin();if(id==='boardBox'&&KEY)loadBoardList();if(id==='textBox'&&!$('#tFrame').src)$('#tFrame').src='study.html?edit=1';if(id==='homeBox'&&!$('#hFrame').src)$('#hFrame').src='index.html?edit=1'}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 /* ---------- 모임 개설 (설정은 서버에 저장 → 신청 페이지가 읽어요) ---------- */
@@ -410,7 +454,7 @@ const decode=blob=>new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=ne
 let heicLib=null;
 const loadHeic=()=>heicLib??=new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/heic-to.js';x.onload=()=>ok(window.HeicTo);x.onerror=()=>{heicLib=null;x.remove();no(new Error(A('아이폰 사진 변환 도구를 불러오지 못했어요. 인터넷을 확인하고 다시 올려주세요')))};document.head.append(x)});
 async function isHeic(file){const t=new TextDecoder('latin1').decode(await file.slice(4,12).arrayBuffer());return /^ftyp(hei|hev|mif1|msf1)/.test(t)}
-async function shrink(file){
+async function shrink(file,steps=[[1600,.82],[1280,.75],[1000,.7]],limit=1.2e6){
   if(!file.size)throw new Error(A('빈 파일이에요. 사진이 이 기기에 내려받아져 있는지 확인해 주세요'));
   let got;
   try{got=await decode(file)}catch(x){
@@ -419,10 +463,10 @@ async function shrink(file){
     try{jpg=await conv({blob:file,type:'image/jpeg',quality:.9});got=await decode(jpg)}catch(e){throw new Error(A('아이폰 사진을 바꾸지 못했어요. 휴대폰에서 JPG로 저장해서 올려주세요'))}
   }
   const {im,u}=got;let out='';
-  for(const [side,q] of [[1600,.82],[1280,.75],[1000,.7]]){ // 너무 크면 한 단계씩 더 줄여요
+  for(const [side,q] of steps){ // 너무 크면 한 단계씩 더 줄여요
     const k=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
     const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
-    out=c.toDataURL('image/jpeg',q);if(out.startsWith('data:image/jpeg')&&out.length<1.2e6)break}
+    out=c.toDataURL('image/jpeg',q);if(out.startsWith('data:image/jpeg')&&out.length<limit)break}
   URL.revokeObjectURL(u);
   if(!out.startsWith('data:image/jpeg'))throw new Error(A('사진을 줄이지 못했어요. 더 작은 사진으로 올려주세요'));
   return out}
@@ -498,6 +542,83 @@ $('#qf').onchange=()=>{const file=$('#qf').files[0],date=$('#qd').value;$('#qf')
   const it={id:Date.now().toString(36)+Math.random().toString(16).slice(2,8).padEnd(6,'0'),file,date,caption:$('#qc').value};
   $('#qc').value='';say('');queue.push(it);addLine(it)};
 addEventListener('beforeunload',e=>{if(queue.some(q=>q.state!=='fail'))e.preventDefault()});
+
+/* ---------- 자료실 게시판: 카드는 한 장씩 줄 세워 올리고(자동 재시도·저장 확인), '게시하기'로 공개 ---------- */
+const bApi=b=>keep(()=>api(b,'/api/board'));
+const bFileUrl=id=>'/api/board-file?id='+encodeURIComponent(id);
+const newKey=()=>Date.now().toString(36)+Math.random().toString(16).slice(2,8).padEnd(6,'0');
+const BNAME={ai:'AI 카드뉴스',close:'종가베팅 리포트'};
+let B=null,bLine=Promise.resolve(),bPosts=[];
+async function bVerify(id){for(let n=1;;n++){const ok=await fetch(bFileUrl(id),{cache:'no-store'}).then(r=>r.ok,()=>false);if(ok)return;if(n>=4)throw new Error(A('올렸는데 저장이 확인되지 않아요'));await new Promise(r=>setTimeout(r,800*n))}}
+function bNew(){B={id:newKey(),cards:[],original:null,editing:null};$('#bDate').value=today();$('#bTitle').value='';$('#bNote').value='';$('#bErr').textContent='';
+  $('#bHead').textContent=A('새 글 올리기');$('#bSave').textContent=A('게시하기');document.querySelectorAll('.bpost.on').forEach(x=>x.classList.remove('on'));bDraw()}
+function bDraw(){
+  $('#bOrigRow').hidden=$('#bBoard').value!=='close';
+  const box=$('#bCards');box.textContent='';
+  B.cards.forEach((c,i)=>{const f=el('figure',c.state==='ok'?'':c.state),im=el('img');im.alt='';if(c.url)im.src=c.url;f.append(c.url?im:el('div','noimg',c.file?.name||''));
+    f.append(el('figcaption',null,A('{n}번째 카드',{n:i+1})+(c.state==='ok'?'':'\n'+c.msg)));
+    const mv=el('div','mv'),B2=(t,fn,lbl)=>{const b=el('button','btn',t);b.type='button';if(lbl)b.setAttribute('aria-label',lbl);b.onclick=fn;mv.append(b);return b};
+    B2('◀',()=>{if(i){[B.cards[i-1],B.cards[i]]=[B.cards[i],B.cards[i-1]];bDraw()}},A('앞으로')).disabled=!i;
+    B2('▶',()=>{if(i<B.cards.length-1){[B.cards[i+1],B.cards[i]]=[B.cards[i],B.cards[i+1]];bDraw()}},A('뒤로')).disabled=i===B.cards.length-1;
+    if(c.state==='fail')B2(A('다시'),()=>bQueue(c));
+    B2(A('빼기'),()=>{B.cards=B.cards.filter(x=>x!==c);bDraw()});
+    f.append(mv);box.append(f)});
+  const o=B.original;$('#bOrigName').textContent=o?o.name:'';$('#bOrigX').hidden=!o;
+  $('#bOrigSt').textContent=o?o.msg:A('방문자가 내려받아 볼 원본 리포트 (4MB까지)');$('#bOrigSt').className='st '+(o?o.state==='fail'?'bad':o.state==='ok'?'good':'':'')}
+function bQueue(c){c.state='wait';c.msg=A('차례를 기다리는 중');bDraw();
+  bLine=bLine.then(async()=>{if(!B.cards.includes(c))return;
+    try{c.state='busy';c.msg=A('준비 중…');bDraw();c.data??=await shrink(c.file,[[2000,.9],[1600,.85],[1280,.8]],4e6);c.url=c.data;c.msg=A('올리는 중…');bDraw();
+      await bApi({action:'admin-file',id:c.id,kind:'card',dataUrl:c.data});c.msg=A('저장 확인 중…');bDraw();await bVerify(c.id);c.state='ok';c.data=null}
+    catch(x){c.state='fail';c.msg=x.message}
+    bDraw()})}
+$('#bFile').onchange=()=>{const fs=[...$('#bFile').files].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));$('#bFile').value='';$('#bErr').textContent='';
+  if(B.cards.length+fs.length>30){$('#bErr').textContent=A('카드는 30장까지 올릴 수 있어요');return}
+  for(const file of fs){const c={id:newKey(),file,state:'wait',msg:''};B.cards.push(c);bQueue(c)}};
+$('#bOrig').onchange=async()=>{const file=$('#bOrig').files[0];$('#bOrig').value='';if(!file)return;
+  const o={id:newKey(),name:file.name,state:'busy',msg:A('올리는 중…')};B.original=o;bDraw();
+  try{if(!/\.html?$/i.test(file.name))throw new Error(A('.html 파일만 올릴 수 있어요'));
+    if(file.size>4*1024*1024)throw new Error(A('원본이 너무 커요 (4MB까지). 지금 {n}MB예요',{n:(file.size/1048576).toFixed(1)}));
+    const html=await file.text();if(!/<(html|body|div|table|p)[\s>]/i.test(html))throw new Error(A('HTML 리포트 파일이 아닌 것 같아요'));
+    await bApi({action:'admin-file',id:o.id,kind:'original',html,name:file.name});o.msg=A('저장 확인 중…');bDraw();await bVerify(o.id);o.state='ok';o.msg=A('올렸어요')}
+  catch(x){o.state='fail';o.msg=x.message}
+  if(B.original===o)bDraw()};
+$('#bOrigX').onclick=()=>{B.original=null;bDraw()};
+$('#bBoard').onchange=bDraw;
+$('#bNew').onclick=bNew;
+$('#bSave').onclick=async()=>{const b=$('#bSave'),bad=t=>{$('#bErr').textContent=t};bad('');
+  const close=$('#bBoard').value==='close',o=close?B.original:null;
+  if(!$('#bDate').value)return bad(A('날짜를 골라주세요'));
+  if(!$('#bTitle').value.trim())return bad(A('제목을 적어주세요'));
+  if(!B.cards.length)return bad(A('카드 이미지를 1장 이상 올려주세요'));
+  if(B.cards.some(c=>c.state==='wait'||c.state==='busy')||o?.state==='busy')return bad(A('아직 올리는 중이에요. 다 올라간 뒤 눌러주세요'));
+  if(B.cards.some(c=>c.state==='fail'))return bad(A('빨간 카드가 있어요. 다시 올리거나 빼주세요'));
+  if(o?.state==='fail')return bad(A('원본이 올라가지 않았어요. 다시 고르거나 빼주세요'));
+  b.disabled=true;b.textContent=A('게시 중…');
+  try{await bApi({action:'admin-save',post:{id:B.id,board:$('#bBoard').value,date:$('#bDate').value,title:$('#bTitle').value,note:$('#bNote').value,cards:B.cards.map(c=>c.id),original:o?{id:o.id,name:o.name}:null}});
+    toast(B.editing?A('수정했어요. 게시판에 바로 보여요'):A('게시했어요. 홈페이지 배너와 게시판에 바로 보여요'));bNew();await loadBoardList()}
+  catch(x){bad(x.message)}
+  b.disabled=false;b.textContent=B.editing?A('수정한 내용 게시'):A('게시하기')};
+function bEdit(p){B={id:p.id,editing:p.id,cards:p.cards.map(id=>({id,state:'ok',msg:'',url:bFileUrl(id)})),original:p.original?{...p.original,state:'ok',msg:A('올려 둔 원본')}:null};
+  $('#bBoard').value=p.board;$('#bDate').value=p.date;$('#bTitle').value=p.title;$('#bNote').value=p.note||'';$('#bErr').textContent='';
+  $('#bHead').textContent=A('{날짜} 글 수정',{날짜:SC.label(p.date)});$('#bSave').textContent=A('수정한 내용 게시');bDraw();drawBoardList();$('#bForm').scrollIntoView({behavior:'smooth',block:'start'})}
+async function loadBoardList(){try{bPosts=(await bApi({action:'admin-list'})).posts}catch(x){$('#bErr').textContent=x.message}drawBoardList()}
+function drawBoardList(){const box=$('#bList'),f=$('#bFilter').value;box.textContent='';const list=bPosts.filter(p=>!f||p.board===f);
+  if(!list.length){box.append(el('div','empty',A('아직 올린 글이 없어요. 위에서 첫 글을 올려보세요.')));return}
+  for(const p of list){const row=el('div','bpost'+(B&&B.editing===p.id?' on':'')),im=el('img'),info=el('div'),acts=el('div','acts');im.src=bFileUrl(p.cards[0]);im.alt='';im.loading='lazy';
+    info.append(el('div','sub',BNAME[p.board]+' · '+SC.label(p.date)),el('h3',null,p.title),el('div','sub',A('카드 {n}장',{n:p.cards.length})+(p.original?A(' · 원본 있음'):'')));
+    const e=el('button','btn mini',A('수정'));e.type='button';e.onclick=()=>bEdit(p);
+    const v=el('a','btn mini',A('보기'));v.href='board.html#'+p.board;v.target='_blank';v.rel='noopener';v.style.cssText='display:inline-flex;align-items:center;text-decoration:none';
+    const d=el('button','btn mini',A('삭제'));d.type='button';d.style.color='var(--err)';
+    d.onclick=async()=>{if(!d.dataset.c){d.dataset.c=1;d.textContent=A('한 번 더 누르면 삭제');return}d.disabled=true;try{await bApi({action:'admin-delete',id:p.id});if(B.editing===p.id)bNew();toast(A('글을 지웠어요'));await loadBoardList()}catch(x){d.disabled=false;$('#bErr').textContent=x.message}};
+    acts.append(e,v,d);row.append(im,info,acts);box.append(row)}}
+$('#bFilter').onchange=drawBoardList;
+const BWORDS=[['board.aiName','AI 카드뉴스 게시판 이름'],['board.aiIntro','AI 카드뉴스 소개'],['board.closeName','종가베팅 게시판 이름'],['board.closeIntro','종가베팅 소개'],['board.notice','종가베팅 투자 안내 문구']];
+function drawWords(){const box=$('#bWords');box.textContent='';for(const [k,label] of BWORDS){const d=el('div','fld'),l=el('label',null,A(label)),t=el('textarea');t.id='w_'+k.replace('.','_');l.htmlFor=t.id;t.value=SC.boardText(CFG,k);t.dataset.k=k;d.append(l,t);box.append(d)}}
+$('.bwords').addEventListener('toggle',()=>{if($('.bwords').open)drawWords()});
+$('#bWordsSave').onclick=async()=>{const rows=[...document.querySelectorAll('#bWords textarea')].map(t=>[t.dataset.k,t.value.replace(/\r/g,'').trim()]);
+  try{await saveConfig(c=>{for(const [k,v] of rows)if(!v||v===SC.BOARD[k])delete c.texts[k];else c.texts[k]=v},A('게시판 문구를 저장했어요'));drawWords()}catch(x){$('#bErr').textContent=x.message}};
+bNew();
+addEventListener('beforeunload',e=>{if(B&&(B.cards.some(c=>c.state==='wait'||c.state==='busy')||B.original?.state==='busy'))e.preventDefault()});
 
 /* 모임 이야기방 (운영자): 읽기 · 운영자로 보내기 · 지우기 */
 const adminChat={date:null,timer:null,sig:''};

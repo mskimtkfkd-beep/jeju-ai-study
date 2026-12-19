@@ -50,8 +50,10 @@ html:not(.nochat) .offonly{display:none}
 .nav a{font-size:14px;font-weight:600;color:var(--tint);text-decoration:none;padding:8px 10px;border-radius:8px}.nav a:hover{color:#fff}
 .nav a.go{background:var(--sig);color:#fff;padding:8px 14px}
 .nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}.nav a[aria-current]:not(.go){color:#fff;box-shadow:inset 0 -2px 0 var(--gold);border-radius:0}
-@media(max-width:720px){.nav a:not(.go,.home){display:none}.top .wrap{gap:6px}.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-@media(max-width:360px){.brand{font-size:14px}.nav a.go{padding:8px 10px}}
+@media(max-width:720px){.nav a:not(.go,.home,.lib){display:none}.top .wrap{gap:6px}.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.nav a [data-t]{white-space:nowrap}
+@media(max-width:420px){.nav a{padding:8px 8px}.nav a.go{padding:8px 10px}}
+@media(max-width:360px){.brand{font-size:14px}}
 
 /* 첫 화면 */
 .hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
@@ -64,6 +66,18 @@ html:not(.nochat) .offonly{display:none}
 .hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
 .chip{font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(225,237,251,.25);color:var(--tint)}
+
+/* 자료실 배너: 남색 첫 화면 바로 아래 (AI 카드뉴스 · 종가베팅 리포트) */
+.boards{padding-top:22px;padding-bottom:0}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bcard{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--navy);text-decoration:none;box-shadow:0 1px 3px rgba(11,27,64,.08);min-height:124px}
+.bcard:hover{border-color:var(--sig);box-shadow:0 6px 18px rgba(8,87,224,.14)}
+.bcard .th{width:96px;aspect-ratio:4/5;border-radius:12px;background:var(--tint) center/cover no-repeat;display:grid;place-items:center;font-size:28px}
+.bcard .k{font-size:13px;font-weight:700;color:var(--sig);display:flex;gap:6px;align-items:center}.bcard .k i{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.bcard b{display:block;font-size:19px;font-weight:800;margin:2px 0 4px}
+.bcard .d{font-size:14px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bcard .ar{font-size:22px;color:var(--sig);font-weight:800}
+@media(max-width:760px){.bgrid{grid-template-columns:1fr;gap:10px}.bcard{grid-template-columns:72px minmax(0,1fr) auto;min-height:0;padding:12px;gap:12px}.bcard .th{width:72px}.bcard b{font-size:17px}}
 
 /* 이번 주 스터디 사진: 주차별 3장씩, 좌우로 넘겨 보기 */
 .week{padding-bottom:0}
@@ -190,6 +204,7 @@ footer a{color:#fff}
     <a href="#how"><span data-t="home.nav1">진행 방식</span></a>
     <a href="#next"><span data-t="home.nav2">모임 일정</span></a>
     <a href="#faq"><span data-t="home.nav3">자주 묻는 질문</span></a>
+    <a class="lib" href="board.html"><span data-t="home.navBoard">자료실</span></a>
     <a class="go" href="study.html"><span data-t="home.navGo">참여 신청</span></a>
   </nav>
 </div></div>
@@ -214,6 +229,11 @@ footer a{color:#fff}
     </div>
   </div>
 </header>
+
+<section class="band boards" id="boards" aria-label="자료실"><div class="wrap bgrid">
+  <a class="bcard" href="board.html#ai" data-board="ai"><span class="th" aria-hidden="true">🤖</span><span><span class="k"><i></i><span class="when"></span></span><b class="nm"></b><span class="d"></span></span><span class="ar" aria-hidden="true">›</span></a>
+  <a class="bcard" href="board.html#close" data-board="close"><span class="th" aria-hidden="true">📈</span><span><span class="k"><i></i><span class="when"></span></span><b class="nm"></b><span class="d"></span></span><span class="ar" aria-hidden="true">›</span></a>
+</div></section>
 
 <section class="band week" id="week" hidden><div class="wrap">
   <div class="whead">
@@ -413,9 +433,18 @@ window.StudyCommon = (() => {
     const r = merge(cfg).regular;
     return { 요일: DAYS[r.day], 시작: r.start, 끝: r.end, 회비: feeText(r.fee), 장소: r.place, 모임이름: r.title };
   }
+  /* 자료실 게시판 이름·소개·투자 안내 (관리 화면 '게시판' 탭에서 바꿔요). 홈 배너와 게시판 페이지가 같이 써요 */
+  const BOARD = {
+    'board.aiName': 'AI 카드뉴스',
+    'board.aiIntro': '매일 스레드에 올리는 AI 기능 카드뉴스를 한곳에 모았어요.',
+    'board.closeName': '종가베팅 리포트',
+    'board.closeIntro': '그날의 종가베팅 리포트를 카드뉴스로 정리했어요. 원본은 내려받아 볼 수 있어요.',
+    'board.notice': '이 자료는 공부용 기록이에요. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있어요.',
+  };
+  const boardText = (cfg, k) => merge(cfg).texts[k] || BOARD[k];
   const fill = (str, vars) => String(str ?? '').replace(/\{([^{}\s]{1,10})\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
 
-  return { DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
+  return { BOARD, boardText, DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
 </script>
@@ -443,6 +472,8 @@ const MSG = {
   'home.sessWhoZero': ['모임 카드에 아직 참석자가 없을 때', '첫 신청을 기다려요'],
   'home.sessEmpty': ['열린 모임이 없을 때', '다음 모임 일정을 준비하고 있어요.\n스레드 @nicehanchoice 에서 먼저 알려드릴게요.'],
   'home.weekLabel': ['사진 넘겨보기 위 날짜 — {날짜}', '{날짜} 모임'],
+  'home.boardWhen': ['자료실 배너의 최신 글 날짜 — {날짜}', '{날짜} 새 글'],
+  'home.boardSoon': ['자료실 배너에 아직 글이 없을 때', '곧 올라와요'],
   'home.galCount': ['함께한 시간 숫자 — {n}', '{n}회'],
   'home.galPeople': ['사진 아래 회차 정보 — {날짜} {n}', '{날짜} · {n}명 참여'],
 };
@@ -494,6 +525,20 @@ function drawSessions() {
     const a = el('a', null, T('home.sessCta')); a.href = 'study.html'; c.append(a);
     box.append(c);
   }
+}
+
+/* ---------- 자료실 배너: 게시판마다 최신 글 날짜와 첫 카드 ---------- */
+async function loadBoards() {
+  let L = null;
+  try { const r = await fetch('/api/board', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'latest' }) }); const j = await r.json(); if (j.ok) L = j.latest; } catch (e) {}
+  document.querySelectorAll('.bcard').forEach(a => {
+    const b = a.dataset.board, p = L && L[b];
+    a.querySelector('.nm').textContent = SC.boardText(CFG, 'board.' + b + 'Name');
+    a.querySelector('.d').textContent = SC.boardText(CFG, 'board.' + b + 'Intro');
+    a.querySelector('.when').textContent = p ? T('home.boardWhen', { 날짜: SC.label(p.date) }) : T('home.boardSoon');
+    const th = a.querySelector('.th');
+    if (p) { th.style.backgroundImage = 'url("/api/board-file?id=' + p.cards[0] + '")'; th.textContent = ''; }
+  });
 }
 
 /* ---------- 함께한 시간: 이번 달·전체 회차 + 최근 사진 6장 ---------- */
@@ -568,7 +613,7 @@ async function checkRev() {
     if (j && j.ok && REV != null && j.rev !== REV) {
       const { j: c } = await post({ action: 'config' });
       if (c && c.ok) { CFG = SC.merge(c.config); REV = c.rev; } else REV = j.rev;
-      applyTexts(); drawSessions(); loadActivity();
+      applyTexts(); drawSessions(); loadActivity(); loadBoards();
     } else if (j && j.ok && REV == null) REV = j.rev;
   } catch (e) {}
   revBusy = false;
@@ -628,7 +673,7 @@ setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
   applyTexts();
   document.documentElement.classList.remove('wait');
   drawSessions();
-  await Promise.all([loadActivity(), loadWho()]);
+  await Promise.all([loadActivity(), loadWho(), loadBoards()]);
   // 신청 페이지 메뉴에서 넘어온 경우: 모임·사진이 채워진 뒤 자리를 다시 맞춰요
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   if (EDIT) { enterEdit(); return; }
