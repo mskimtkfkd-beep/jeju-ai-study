@@ -52,6 +52,19 @@ async function writeCmts(postId, list) {
 }
 // 밖으로 내보낼 때는 닉네임·내용·날짜만 (휴대폰 번호 등은 애초에 댓글에 없음)
 const cmtOut = ({ id, name, text, at, done, reply }) => ({ id, name, text, at, done: !!done, reply: reply || null });
+// 스터디원 알림함: "inbox/<닉네임>" = [{ postId, id(댓글), at(답글 시각), seen }]
+const inboxKey = (owner) => "inbox/" + owner;
+async function inboxSet(owner, postId, id, at) {
+  const box = ((await cmts().get(inboxKey(owner), { type: "json" })) || []).filter((x) => x.id !== id);
+  if (at) box.unshift({ postId, id, at, seen: false });
+  await cmts().setJSON(inboxKey(owner), box.slice(0, 50));
+}
+const adminSeen = async () => ((await cmts().get("admin-seen", { type: "json" })) || { at: "" }).at;
+async function allComments() {
+  const posts = await readIndex(), out = [];
+  for (const p of posts) for (const c of await readCmts(p.id)) out.push({ ...cmtOut(c), postId: p.id, board: p.board, title: p.title });
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}
 const newCid = () => Date.now().toString(36) + randomBytes(3).toString("hex");
 const fileIds = (p) => [...p.cards, ...(p.original ? [p.original.id] : [])];
 
@@ -77,6 +90,27 @@ export default async (req) => {
     const all = (await readIndex()).sort(newest), latest = {};
     for (const b of BOARDS) latest[b] = all.find((p) => p.board === b) || null;
     return json({ ok: true, latest });
+  }
+
+  // 글 하나 (게시물 바로가기 주소 board.html?post=…)
+  if (action === "one") {
+    const p = okId(body.id) && (await readIndex()).find((x) => x.id === body.id);
+    if (!p) return fail("그 글을 찾을 수 없어요. 지워졌을 수 있어요.", 404);
+    const counts = (await cmts().get("counts", { type: "json" })) || {};
+    return json({ ok: true, post: { ...p, comments: counts[p.id] || 0 } });
+  }
+  // 내 댓글에 달린 운영자 답글 알림 (로그인한 스터디원)
+  if (action === "my-alerts" || action === "my-alerts-seen") {
+    const m = await member(body);
+    if (!m) return fail("로그인이 풀렸어요. 다시 로그인해 주세요.", 401);
+    const owner = nickKey(m.name), box = (await cmts().get(inboxKey(owner), { type: "json" })) || [];
+    if (action === "my-alerts-seen") { await cmts().setJSON(inboxKey(owner), box.map((x) => ({ ...x, seen: true }))); return json({ ok: true }); }
+    const posts = await readIndex(), alerts = [];
+    for (const a of box) {
+      const p = posts.find((x) => x.id === a.postId), c = p && (await readCmts(p.id)).find((x) => x.id === a.id);
+      if (c && c.reply) alerts.push({ postId: p.id, board: p.board, title: p.title, text: c.text.slice(0, 60), reply: c.reply.text.slice(0, 80), at: a.at, seen: !!a.seen });
+    }
+    return json({ ok: true, alerts, unread: alerts.filter((a) => !a.seen).length });
   }
 
   /* ---------- 댓글: 읽기는 누구나, 쓰기·지우기는 로그인한 스터디원 ---------- */
@@ -179,9 +213,18 @@ export default async (req) => {
 
   // 새 댓글 모아 보기 (최신 200개, 어느 글인지와 함께)
   if (action === "admin-comments") {
-    const posts = await readIndex(), out = [];
-    for (const p of posts) for (const c of await readCmts(p.id)) out.push({ ...cmtOut(c), postId: p.id, board: p.board, title: p.title });
-    return json({ ok: true, comments: out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200) });
+    const out = await allComments(), seen = await adminSeen();
+    return json({ ok: true, comments: out.slice(0, 200), seen, unread: out.filter((c) => c.at > seen).length });
+  }
+  // 관리 화면 오른쪽 위 '새 댓글' 숫자: 운영자가 아직 확인하지 않은 댓글 수
+  if (action === "admin-comments-count") {
+    const seen = await adminSeen();
+    return json({ ok: true, unread: (await allComments()).filter((c) => c.at > seen).length });
+  }
+  if (action === "admin-comments-seen") {
+    const at = String(body.at ?? "").slice(0, 30);
+    if (at > (await adminSeen())) await cmts().setJSON("admin-seen", { at });
+    return json({ ok: true });
   }
   if (action === "admin-comment-reply" || action === "admin-comment-mark" || action === "admin-comment-delete") {
     if (!okId(body.postId)) return fail("글이 올바르지 않아요.");
@@ -191,6 +234,7 @@ export default async (req) => {
     if (action === "admin-comment-mark") c.done = !!body.done;
     else { const t = multiline(body.text, 500); c.reply = t ? { text: t, at: new Date().toISOString() } : null; }
     await writeCmts(body.postId, list);
+    if (action === "admin-comment-reply" && c.owner) await inboxSet(c.owner, body.postId, c.id, c.reply && c.reply.at); // 댓글 쓴 사람에게 알림
     return json({ ok: true, comment: cmtOut(c) });
   }
 

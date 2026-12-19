@@ -95,7 +95,7 @@ code{background:var(--cloud);border-radius:6px;padding:1px 6px;font-size:13px}
 .df{display:flex;gap:6px;flex-wrap:wrap}
 body.aediting{padding-right:min(380px,92vw)}
 body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,span,b,label,button,td,div.sub,div.empty,figcaption,option,code):hover{outline:2px dashed var(--gold);outline-offset:1px;cursor:pointer}
-.cnt[hidden]{display:none}.qrow[hidden],.bfile[hidden]{display:none}
+.cnt[hidden]{display:none}#cBell[hidden]{display:none}#cBell.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}#cBell b{display:inline-block;min-width:1.4em;text-align:center}.qrow[hidden],.bfile[hidden]{display:none}
 .qn{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:grid;gap:6px}
 .qn.wait{border-color:var(--gold);background:#FFFBEF}.qn .sub{font-size:13px;color:var(--soft)}.qn .qt{white-space:pre-line;font-weight:600}
 .qn textarea,.ac textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;min-height:64px;resize:vertical}
@@ -110,7 +110,7 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
 </style>
 </head>
 <body>
-<header><div class="hrow"><h1>스터디 관리</h1><button type="button" class="btn" id="aEdit" hidden>관리 화면 글자 고치기</button></div><div style="color:#E1EDFB;font-size:14px">운영자 전용 · 관리자 키는 이 기기에 저장되지 않아요 · <a href="index.html" target="_blank" rel="noopener" style="color:#fff">홈페이지 열기</a> · <a href="study.html" target="_blank" rel="noopener" style="color:#fff">신청 페이지 열기</a></div></header>
+<header><div class="hrow"><h1>스터디 관리</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="cBell" hidden aria-live="polite">💬 새 댓글 <b id="cBellN">0</b></button><button type="button" class="btn" id="aEdit" hidden>관리 화면 글자 고치기</button></div></div><div style="color:#E1EDFB;font-size:14px">운영자 전용 · 관리자 키는 이 기기에 저장되지 않아요 · <a href="index.html" target="_blank" rel="noopener" style="color:#fff">홈페이지 열기</a> · <a href="study.html" target="_blank" rel="noopener" style="color:#fff">신청 페이지 열기</a></div></header>
 <aside id="aDrawer" hidden aria-label="관리 화면 글자 고치기">
   <div class="dh"><b>관리 화면 글자 고치기</b><button type="button" class="btn mini" id="aClose">끝내기</button></div>
   <p class="dhint">화면의 글자를 누르면 여기 그 줄로 와요. 고친 뒤 '저장'을 누르세요. <code>{n}</code> <code>{날짜}</code> 같은 칸은 숫자·날짜가 들어가는 자리라 그대로 두세요. 사람 이름·날짜 같은 자료는 바꿀 수 없어요.</p>
@@ -358,7 +358,7 @@ const api=async(b,url='/api/study')=>{let r;try{r=await fetch(url,{method:'POST'
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('#qd').max=today();$('#qd').value=today();
 $('#f').addEventListener('submit',async ev=>{ev.preventDefault();$('#e').textContent='';KEY=$('#k').value;
-  try{data=await api({action:'admin'});$('#tabs').hidden=false;$('#aEdit').hidden=false;showTab(location.hash.slice(1)||'meetBox');draw();loadActivity();loadQnaAdmin();await loadConfig()}catch(x){$('#e').textContent=x.message}});
+  try{data=await api({action:'admin'});$('#tabs').hidden=false;$('#aEdit').hidden=false;showTab(location.hash.slice(1)||'meetBox');draw();loadActivity();loadQnaAdmin();bellStart();await loadConfig()}catch(x){$('#e').textContent=x.message}});
 
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2400)}
 /* 탭 */
@@ -621,9 +621,17 @@ function bEdit(p){B={id:p.id,editing:p.id,cards:p.cards.map(id=>({id,state:'ok',
   $('#bHead').textContent=A('{날짜} 글 수정',{날짜:SC.label(p.date)});$('#bSave').textContent=A('수정한 내용 게시');bDraw();drawBoardList();$('#bForm').scrollIntoView({behavior:'smooth',block:'start'})}
 async function loadBoardList(){try{bPosts=(await bApi({action:'admin-list'})).posts}catch(x){$('#bErr').textContent=x.message}drawBoardList();loadComments()}
 /* 게시물 댓글: 새 댓글(마지막으로 본 뒤 달린 것)은 금색 테두리. 본 시각은 이 기기에만 기억해요 */
-let cmts=[];
-async function loadComments(){try{cmts=(await bApi({action:'admin-comments'})).comments}catch(x){$('#cList').textContent=x.message;return}drawComments()}
-function drawComments(){const box=$('#cList');box.textContent='';let seen='';try{seen=localStorage.getItem('board-cmt-seen')||''}catch(e){}
+let cmts=[],cSeen='';
+/* 오른쪽 위 '💬 새 댓글 N': 운영자가 아직 확인하지 않은 댓글 수 (1분마다 새로). 댓글 목록이 화면에 보이면 확인한 걸로 서버에 기억해요 */
+function bellShow(n){$('#cBell').hidden=false;$('#cBellN').textContent=n;$('#cBell').classList.toggle('on',n>0);$('#cBell').setAttribute('aria-label',A('확인하지 않은 댓글 {n}개',{n}))}
+async function bellCheck(){if(!KEY)return;try{bellShow((await bApi({action:'admin-comments-count'})).unread)}catch(e){}}
+function bellStart(){bellCheck();clearInterval(bellStart.t);bellStart.t=setInterval(bellCheck,60e3)}
+$('#cBell').onclick=async()=>{showTab('boardBox');await loadComments();$('#cList').previousElementSibling.previousElementSibling.scrollIntoView({behavior:'smooth'})};
+const cSeenIO=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting)||!cmts.length||cmts[0].at<=cSeen)return;const at=cmts[0].at;cSeen=at;
+  try{await bApi({action:'admin-comments-seen',at});bellShow(0)}catch(e){}});
+cSeenIO.observe($('#cList'));
+async function loadComments(){try{const j=await bApi({action:'admin-comments'});cmts=j.comments;cSeen=j.seen;bellShow(j.unread)}catch(x){$('#cList').textContent=x.message;return}drawComments()}
+function drawComments(){const box=$('#cList');box.textContent='';const seen=cSeen;
   const fresh=cmts.filter(c=>c.at>seen).length;$('#cNew').textContent=fresh?A('새 댓글 {n}개',{n:fresh}):'';
   if(!cmts.length){box.append(el('div','empty',A('아직 댓글이 없어요.')));return}
   for(const c of cmts){const row=el('div','cmt'+(c.at>seen?' new':'')),acts=el('div','acts');
@@ -638,7 +646,7 @@ function drawComments(){const box=$('#cList');box.textContent='';let seen='';try
     const dl=el('button','btn mini',A('삭제'));dl.type='button';dl.style.color='var(--err)';
     dl.onclick=async()=>{if(!dl.dataset.c){dl.dataset.c=1;dl.textContent=A('한 번 더 누르면 삭제');return}dl.disabled=true;try{await bApi({action:'admin-comment-delete',postId:c.postId,id:c.id});toast(A('댓글을 지웠어요'));await loadComments()}catch(x){dl.disabled=false;toast(x.message)}};
     acts.append(rb,mk,dl);row.append(acts);box.append(row)}
-  try{localStorage.setItem('board-cmt-seen',cmts[0].at)}catch(e){}}
+  cSeenIO.unobserve(box);cSeenIO.observe(box)}
 function drawBoardList(){const box=$('#bList'),f=$('#bFilter').value;box.textContent='';const list=bPosts.filter(p=>!f||p.board===f);
   if(!list.length){box.append(el('div','empty',A('아직 올린 글이 없어요. 위에서 첫 글을 올려보세요.')));return}
   for(const p of list){const row=el('div','bpost'+(B&&B.editing===p.id?' on':'')),im=el('img'),info=el('div'),acts=el('div','acts');if(p.cards[0])im.src=bFileUrl(p.cards[0]);else im.style.background='var(--navy)';im.alt='';im.loading='lazy';

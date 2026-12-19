@@ -44,6 +44,7 @@ button,input{font:inherit;font-size:16px}
 .nav{display:flex;gap:4px;align-items:center}
 .nav a{font-size:14px;font-weight:600;color:var(--tint);text-decoration:none;padding:8px 10px;border-radius:8px}.nav a:hover{color:#fff}
 .nav a.go{background:var(--sig);color:#fff;padding:8px 14px}
+.nav a.bell{display:inline-flex!important;gap:4px;font-weight:700;color:var(--navy);background:var(--gold)}.nav a.bell[hidden]{display:none!important}
 .nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}.nav a[aria-current]:not(.go){color:#fff;box-shadow:inset 0 -2px 0 var(--gold);border-radius:0}
 @media(max-width:720px){.nav a:not(.go,.home){display:none}.top .wrap{gap:6px}.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:360px){.brand{font-size:14px}.nav a.go{padding:8px 10px}}
@@ -70,6 +71,7 @@ button,input{font:inherit;font-size:16px}
 <div class="top"><a class="chatbar" data-chat href="https://open.kakao.com/o/gUs9XkZi" target="_blank" rel="noopener"><span data-t="home.chatBar.text">AI 아이디어, 오픈채팅방에서 같이 나눠요</span><span class="go2" data-t="home.chatBar.go">입장하기</span><span class="sr">(새 창에서 카카오톡 오픈채팅 열림)</span></a><div class="wrap">
   <a class="brand" href="index.html"><i></i><span data-t="home.brand">성장이 존재하는 커뮤니티</span></a>
   <nav class="nav" aria-label="바로가기">
+    <a class="bell" id="bell" href="board.html?alerts=1" hidden>🔔 답글 <b id="bellN">0</b></a>
     <a class="home" href="index.html"><span data-t="home.navHome">홈</span></a>
     <a href="index.html#how"><span data-t="home.nav1">진행 방식</span></a>
     <a href="index.html#next"><span data-t="home.nav2">모임 일정</span></a>
@@ -867,7 +869,16 @@ async function loadMembers() {
   } catch (x) { cnt.textContent = x.message; }
 }
 /* 로그인·로그아웃 때 같이 바뀌는 칸 */
-function onAuthChange() { qData = null; if (!$('#qBox').hidden) qRender(true); else qRender(); loadMembers(); }
+/* 🔔 내 자료실 댓글에 운영자 답글이 새로 달렸으면 오른쪽 위에 표시 → 누르면 자료실 알림 목록 */
+async function checkBell() {
+  $('#bell').hidden = true; if (!me) return;
+  try {
+    const r = await fetch('/api/board', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'my-alerts', name: me.name, token: me.token }) });
+    const j = await r.json(); if (!j.ok || !j.unread) return;
+    $('#bellN').textContent = j.unread; $('#bell').setAttribute('aria-label', '내 댓글에 새 답글 ' + j.unread + '개 — 자료실에서 보기'); $('#bell').hidden = false;
+  } catch (e) {}
+}
+function onAuthChange() { checkBell(); qData = null; if (!$('#qBox').hidden) qRender(true); else qRender(); loadMembers(); }
 
 /* ---------- 비밀번호 찾기 ---------- */
 let rStep = 1;

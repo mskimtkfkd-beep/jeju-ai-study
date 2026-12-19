@@ -76,6 +76,18 @@ main{padding:22px 0 60px}
 .acts .dl{background:#fff;color:var(--navy);border:1px solid var(--navy)}.acts .dl:hover{background:var(--cloud)}
 @media(max-width:640px){.edu{grid-template-columns:96px minmax(0,1fr);gap:14px}.acts a{flex:1 1 140px;justify-content:center}.cover.auto{padding:8px}.cover.auto .ct{font-size:12px}.cover.auto .cs{display:none}}
 
+/* 종가베팅 투자 안내: 아래로 내려도 화면 위쪽(상단 바 바로 아래)에 고정 */
+.notice{position:sticky;top:60px;z-index:15;box-shadow:0 4px 12px rgba(11,27,64,.12)}
+/* 스터디원 알림(🔔 답글) + 알림 목록 */
+.bell{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid rgba(225,237,251,.4);background:none;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bell[hidden]{display:none}.bell.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.alerts{border:0;border-radius:18px;padding:20px;width:min(480px,92vw);max-height:80vh}.alerts::backdrop{background:rgba(11,27,64,.5)}
+.alerts h2{font-size:19px;margin:0 0 12px}
+.al{display:block;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;text-decoration:none;color:var(--navy)}
+.al.new{border-color:var(--gold);background:#FFF8E6}.al small{display:block;color:var(--soft);font-size:12px}.al p{margin:4px 0 0;font-size:14px}
+.pickh{font-size:14px;font-weight:800;color:var(--sig);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pickh a{font-size:13px;color:var(--soft)}
+.share{border:0;background:none;color:var(--sig);font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-left:8px;min-height:44px}
 /* 댓글 */
 .talk{grid-column:1/-1;border-top:1px solid var(--cloud);margin-top:16px;padding-top:12px}
 .tbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
@@ -117,7 +129,7 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:0 16px 30px}
 <body>
 <div class="top"><div class="wrap">
   <a class="brand" href="index.html"><i></i><span>성장이 존재하는 커뮤니티</span></a>
-  <nav class="nav" aria-label="바로가기"><a href="index.html">홈</a><a class="go" href="study.html">참여 신청</a></nav>
+  <nav class="nav" aria-label="바로가기"><button type="button" class="bell" id="bell" hidden aria-haspopup="dialog">🔔 답글 <b id="bellN">0</b></button><a href="index.html">홈</a><a class="go" href="study.html">참여 신청</a></nav>
 </div></div>
 
 <div class="head"><div class="wrap">
@@ -128,6 +140,7 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:0 16px 30px}
 </div></div>
 
 <main class="wrap">
+  <div id="pick"></div>
   <p class="notice" id="notice" hidden></p>
   <div class="jobs" id="jobs" role="group" aria-label="직종으로 골라 보기" hidden></div>
   <div id="list" aria-live="polite"></div>
@@ -136,6 +149,7 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:0 16px 30px}
 </main>
 <footer>성장이 존재하는 커뮤니티 · 제주 AI 오프라인 스터디</footer>
 
+<dialog class="alerts" id="alerts" aria-labelledby="alTitle"><h2 id="alTitle">내 댓글에 달린 답글</h2><div id="alList"></div><form method="dialog"><button class="more">닫기</button></form></dialog>
 <dialog class="zoom" id="zoom" aria-label="카드 크게 보기">
   <img id="zImg" alt="">
   <div class="zbar"><button type="button" id="zPrev" aria-label="이전 카드">‹</button><span id="zPos"></span><button type="button" id="zNext" aria-label="다음 카드">›</button><form method="dialog"><button>닫기</button></form></div>
@@ -339,15 +353,59 @@ async function studyLogin(name, password) {
   const r = await fetch('/api/study', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'login', name, password }) });
   const j = await r.json().catch(() => null);
   if (!j || !j.ok) throw new Error((j && j.error) || '로그인하지 못했어요. 잠시 뒤 다시 해주세요.');
-  keepLogin.set({ name: j.name, token: j.token }); redraws.forEach(f => f());
+  keepLogin.set({ name: j.name, token: j.token }); redraws.forEach(f => f()); checkBell();
 }
 
-function talk(p) {
+/* ---------- 🔔 내 댓글에 운영자 답글이 달리면 오른쪽 위에 숫자 ---------- */
+let ALERTS = [];
+async function checkBell() {
+  const me = keepLogin.get(); if (!me) { $('#bell').hidden = true; return; }
+  try { const j = await api({ action: 'my-alerts', name: me.name, token: me.token }); ALERTS = j.alerts; drawBell(j.unread); }
+  catch (x) { if (/로그인이 풀렸어요/.test(x.message)) keepLogin.set(null); $('#bell').hidden = true; }
+}
+function drawBell(n) {
+  $('#bell').hidden = false; $('#bellN').textContent = n; $('#bell').classList.toggle('on', n > 0);
+  $('#bell').setAttribute('aria-label', '내 댓글에 달린 답글 ' + n + '개' + (n ? ' (새 답글 있음)' : ''));
+}
+$('#bell').onclick = async () => {
+  const box = $('#alList'); box.textContent = '';
+  if (!ALERTS.length) box.append(el('p', 'tmsg', '아직 받은 답글이 없어요. 댓글을 남기면 운영자 답글이 여기로 와요.'));
+  ALERTS.forEach(a => {
+    const l = el('a', 'al' + (a.seen ? '' : ' new')); l.href = 'board.html?post=' + encodeURIComponent(a.postId) + '#' + a.board;
+    l.append(el('small', null, SC.boardText(CFG, 'board.' + a.board + 'Name') + ' · ' + SC.label(kst(a.at))), el('b', null, "'" + a.title + "' 글의 내 댓글에 답글이 달렸어요"), el('p', null, '내 댓글: ' + a.text), el('p', null, '↳ 운영자: ' + a.reply));
+    l.onclick = e => { $('#alerts').close(); if (pickId() === a.postId) { e.preventDefault(); showPick(); } };
+    box.append(l);
+  });
+  $('#alerts').showModal();
+  const me = keepLogin.get();
+  if (ALERTS.some(a => !a.seen) && me) { try { await api({ action: 'my-alerts-seen', name: me.name, token: me.token }); ALERTS.forEach(a => a.seen = true); drawBell(0); } catch (e) {} }
+};
+
+/* ---------- 게시물 바로가기: board.html?post=글번호 → 그 글을 맨 위에 보여주고 댓글을 펼쳐요 ---------- */
+const pickId = () => new URLSearchParams(location.search).get('post') || '';
+async function showPick() {
+  const box = $('#pick'), id = pickId(); box.textContent = '';
+  if (!id) return;
+  try {
+    const { post } = await api({ action: 'one', id });
+    if (location.hash.slice(1) !== post.board) { history.replaceState(null, '', location.pathname + location.search + '#' + post.board); show(); }
+    const h = el('p', 'pickh', '🔗 공유된 글'), x = el('a', null, '닫고 전체 보기'); x.href = 'board.html#' + post.board;
+    h.append(x); const a = postBox(post); a.append(talk(post, true)); box.textContent = ''; box.append(h, a);
+    a.scrollIntoView({ block: 'start' });
+  } catch (e) { box.append(el('p', 'err', e.message)); }
+}
+
+function talk(p, auto) {
   const box = el('section', 'talk'), btn = el('button', 'tbtn'), body = el('div', 'tbody');
   let n = p.comments || 0, list = null, open = false;
   btn.type = 'button'; body.hidden = true;
   const label = () => { btn.textContent = '💬 댓글 ' + n + (open ? ' 접기' : ''); btn.setAttribute('aria-expanded', String(open)); };
-  label(); box.append(btn, body);
+  const sh = el('button', 'share', '🔗 이 글 주소 복사'); sh.type = 'button';
+  sh.onclick = async () => { const u = location.origin + '/board.html?post=' + p.id + '#' + p.board;
+    try { await navigator.clipboard.writeText(u); sh.textContent = '✓ 주소를 복사했어요'; } catch (e) { prompt('이 주소를 복사해 쓰세요', u); }
+    setTimeout(() => sh.textContent = '🔗 이 글 주소 복사', 2500); };
+  label(); box.append(btn, sh, body);
+  if (auto) setTimeout(() => btn.onclick(), 0);
   btn.onclick = async () => {
     open = !open; body.hidden = !open; label();
     if (open) { redraws.add(draw); if (!list) { body.textContent = ''; body.append(el('p', 'tmsg', '댓글을 불러오는 중…')); try { list = (await api({ action: 'comments', postId: p.id })).comments; n = list.length; label(); } catch (x) { body.textContent = ''; body.append(el('p', 'terr', x.message)); list = null; return; } } draw(); }
@@ -413,7 +471,7 @@ async function load(reset) {
     if (my !== gen) return; // 그사이 탭을 바꿨으면 버려요
     if (j.jobs && reset) { if (job && !j.jobs.includes(job)) job = ''; drawJobs(j.jobs); }
     if (!offset && !j.posts.length) $('#list').append(el('div', 'empty', '아직 올라온 글이 없어요. 곧 올라와요!'));
-    j.posts.forEach(p => { const a = postBox(p); a.append(talk(p)); $('#list').append(a); });
+    j.posts.forEach(p => { if (p.id === pickId()) return; const a = postBox(p); a.append(talk(p)); $('#list').append(a); }); // 공유된 글은 위에 따로
     offset += j.posts.length; $('#more').hidden = !j.more;
   } catch (x) { if (my === gen) $('#err').textContent = x.message; }
   if (my === gen) { busy = false; $('#more').disabled = false; }
@@ -433,11 +491,13 @@ function show() {
   $('#notice').hidden = board !== 'close'; $('#notice').textContent = SC.boardText(CFG, 'board.notice');
   load(true);
 }
-addEventListener('hashchange', show);
+// 탭을 바꾸면 공유된 글 표시는 닫아요
+addEventListener('hashchange', () => { if (pickId()) { history.replaceState(null, '', location.pathname + location.hash); $('#pick').textContent = ''; } show(); });
 
 (async () => {
   try { const r = await fetch('/api/study', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'config' }) }); const j = await r.json(); if (j.ok) CFG = SC.merge(j.config); } catch (e) {}
-  show();
+  show(); showPick(); checkBell();
+  if (new URLSearchParams(location.search).get('alerts') === '1') setTimeout(() => keepLogin.get() && $('#bell').click(), 800);
 })();
 }
 
