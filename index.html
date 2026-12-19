@@ -69,7 +69,9 @@ html:not(.nochat) .offonly{display:none}
 
 /* 자료실 배너: 남색 첫 화면 바로 아래 (AI 카드뉴스 · 종가베팅 리포트) */
 .boards{padding-top:22px;padding-bottom:0}
-.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(min-width:761px){.bcard{grid-template-columns:76px minmax(0,1fr) auto;gap:12px}.bcard .th{width:76px}.bcard b{font-size:18px}}
+@media(max-width:900px){.bgrid{grid-template-columns:1fr}}
 .bcard{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--navy);text-decoration:none;box-shadow:0 1px 3px rgba(11,27,64,.08);min-height:124px}
 .bcard:hover{border-color:var(--sig);box-shadow:0 6px 18px rgba(8,87,224,.14)}
 .bcard .th{width:96px;aspect-ratio:4/5;border-radius:12px;background:var(--tint) center/cover no-repeat;display:grid;place-items:center;font-size:28px}
@@ -233,6 +235,7 @@ footer a{color:#fff}
 <section class="band boards" id="boards" aria-label="자료실"><div class="wrap bgrid">
   <a class="bcard" href="board.html#ai" data-board="ai"><span class="th" aria-hidden="true">🤖</span><span><span class="k"><i></i><span class="when"></span></span><b class="nm"></b><span class="d"></span></span><span class="ar" aria-hidden="true">›</span></a>
   <a class="bcard" href="board.html#close" data-board="close"><span class="th" aria-hidden="true">📈</span><span><span class="k"><i></i><span class="when"></span></span><b class="nm"></b><span class="d"></span></span><span class="ar" aria-hidden="true">›</span></a>
+  <a class="bcard" href="board.html#edu" data-board="edu"><span class="th" aria-hidden="true">📚</span><span><span class="k"><i></i><span class="when"></span></span><b class="nm"></b><span class="d"></span></span><span class="ar" aria-hidden="true">›</span></a>
 </div></section>
 
 <section class="band week" id="week" hidden><div class="wrap">
@@ -439,6 +442,8 @@ window.StudyCommon = (() => {
     'board.aiIntro': '매일 스레드에 올리는 AI 기능 카드뉴스를 한곳에 모았어요.',
     'board.closeName': '종가베팅 리포트',
     'board.closeIntro': '그날의 종가베팅 리포트를 카드뉴스로 정리했어요. 원본은 내려받아 볼 수 있어요.',
+    'board.eduName': 'AI 기초 학습',
+    'board.eduIntro': '직종별로 바로 써먹는 AI 기초 교육자료예요. 바로 보거나 내려받아 쓰세요.',
     'board.notice': '이 자료는 공부용 기록이에요. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있어요.',
   };
   const boardText = (cfg, k) => merge(cfg).texts[k] || BOARD[k];
@@ -537,7 +542,7 @@ async function loadBoards() {
     a.querySelector('.d').textContent = SC.boardText(CFG, 'board.' + b + 'Intro');
     a.querySelector('.when').textContent = p ? T('home.boardWhen', { 날짜: SC.label(p.date) }) : T('home.boardSoon');
     const th = a.querySelector('.th');
-    if (p) { th.style.backgroundImage = 'url("/api/board-file?id=' + p.cards[0] + '")'; th.textContent = ''; }
+    if (p && p.cards[0]) { th.style.backgroundImage = 'url("/api/board-file?id=' + p.cards[0] + '")'; th.textContent = ''; }
   });
 }
 

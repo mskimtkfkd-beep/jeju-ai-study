@@ -1,4 +1,4 @@
-// 자료실 게시판 (AI 카드뉴스 · 종가베팅 리포트) — 주소: /api/board (POST, JSON 본문 { action, ... })
+// 자료실 게시판 (AI 카드뉴스 · 종가베팅 리포트 · AI 기초 학습) — 주소: /api/board (POST, JSON 본문 { action, ... })
 // 글 목록은 저장소 study-board 의 "index" 하나에 모두 담고, 카드 이미지·HTML 원본은 study-board-files 에 따로 둬요.
 // 관리자 키는 신청 시스템과 같은 STUDY_ADMIN_KEY 예요.
 import { getStore } from "@netlify/blobs";
@@ -13,7 +13,8 @@ const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 const fail = (msg, status = 400) => json({ ok: false, error: msg }, status);
 
-const BOARDS = ["ai", "close"];
+const BOARDS = ["ai", "close", "edu"];
+// edu(AI 기초 학습) = HTML 교육자료 1개가 본문이고, 카드는 표지 0~1장. 직종(job)으로 골라 봐요
 const PAGE = 10;
 const MAX_CARD = 3 * 1024 * 1024, MAX_HTML = 4 * 1024 * 1024, MAX_CARDS = 30;
 const okId = (v) => /^[a-z0-9]{12,30}$/.test(String(v ?? ""));
@@ -39,8 +40,11 @@ export default async (req) => {
   if (action === "list") {
     if (!BOARDS.includes(body.board)) return fail("게시판이 올바르지 않아요.");
     const offset = Math.max(0, parseInt(body.offset, 10) || 0);
-    const all = (await readIndex()).filter((p) => p.board === body.board).sort(newest);
-    return json({ ok: true, posts: all.slice(offset, offset + PAGE), more: all.length > offset + PAGE });
+    const mine = (await readIndex()).filter((p) => p.board === body.board).sort(newest);
+    const job = clean(body.job, 20), all = job ? mine.filter((p) => p.job === job) : mine;
+    const out = { ok: true, posts: all.slice(offset, offset + PAGE), more: all.length > offset + PAGE };
+    if (body.board === "edu") out.jobs = [...new Set(mine.map((p) => p.job).filter(Boolean))];
+    return json(out);
   }
   // 홈페이지 배너: 게시판마다 가장 최근 글 하나
   if (action === "latest") {
@@ -67,7 +71,7 @@ export default async (req) => {
       if (!html.trim()) return fail("빈 파일이에요.");
       if (Buffer.byteLength(html) > MAX_HTML) return fail("원본 파일이 너무 커요 (4MB 이하).");
       const name = clean(body.name, 100).replace(/[\\/:*?"<>|]/g, "_") || "report.html";
-      await files().set(body.id, html, { metadata: { kind: "original", type: "text/html; charset=utf-8", name } });
+      await files().set(body.id, html, { metadata: { kind: "original", type: "text/html; charset=utf-8", name, size: Buffer.byteLength(html) } });
     } else return fail("파일 종류가 올바르지 않아요.");
     return json({ ok: true, id: body.id });
   }
@@ -80,17 +84,28 @@ export default async (req) => {
     if (!okDate(p.date)) return fail("날짜를 골라주세요.");
     const title = clean(p.title, 80);
     if (!title) return fail("제목을 적어주세요.");
+    const edu = p.board === "edu";
     const cards = Array.isArray(p.cards) ? [...new Set(p.cards)] : [];
-    if (!cards.length) return fail("카드뉴스 이미지를 1장 이상 올려주세요.");
-    if (cards.length > MAX_CARDS || !cards.every(okId)) return fail(`카드는 ${MAX_CARDS}장까지 올릴 수 있어요.`);
     const original = p.original && okId(p.original.id) ? { id: p.original.id, name: clean(p.original.name, 100) || "report.html" } : null;
+    const job = edu ? clean(p.job, 20) : "";
+    if (edu) {
+      if (!job) return fail("어떤 직종을 위한 자료인지 적어주세요. (예: 경찰)");
+      if (!original) return fail("교육자료 HTML 파일을 올려주세요.");
+      if (cards.length > 1 || !cards.every(okId)) return fail("표지 이미지는 1장까지 올릴 수 있어요.");
+    } else {
+      if (!cards.length) return fail("카드뉴스 이미지를 1장 이상 올려주세요.");
+      if (cards.length > MAX_CARDS || !cards.every(okId)) return fail(`카드는 ${MAX_CARDS}장까지 올릴 수 있어요.`);
+    }
     // 올린 파일이 정말 저장돼 있는지 확인
     const metas = await Promise.all([...cards, ...(original ? [original.id] : [])].map((id) => files().getMetadata(id)));
     if (metas.some((m) => !m)) return fail("아직 저장되지 않은 파일이 있어요. 빨간 칸의 파일을 다시 올려주세요.");
     if (original && metas.at(-1).metadata?.kind !== "original") return fail("원본 파일이 올바르지 않아요.");
+    if (cards.some((_, i) => metas[i].metadata?.kind !== "card")) return fail("이미지 파일이 올바르지 않아요.");
+    if (original && metas.at(-1).metadata?.size) original.size = metas.at(-1).metadata.size;
 
     const all = await readIndex(), before = all.find((x) => x.id === p.id);
     const post = { id: p.id, board: p.board, date: p.date, title, note: multiline(p.note, 300), cards, original, at: before?.at || new Date().toISOString() };
+    if (edu) post.job = job;
     await writeIndex([...all.filter((x) => x.id !== p.id), post]);
     if (before) { const keep = new Set(fileIds(post)); await Promise.all(fileIds(before).filter((id) => !keep.has(id)).map((id) => files().delete(id))); }
     await bump();

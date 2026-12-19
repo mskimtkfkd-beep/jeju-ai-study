@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>자료실 · AI 카드뉴스 · 종가베팅 리포트 | 제주 AI 스터디</title>
-<meta name="description" content="매일 올라오는 AI 기능 카드뉴스와 종가베팅 리포트 카드뉴스를 모아 봐요.">
+<title>자료실 · AI 카드뉴스 · 종가베팅 리포트 · AI 기초 학습 | 제주 AI 스터디</title>
+<meta name="description" content="AI 기능 카드뉴스, 종가베팅 리포트, 직종별 AI 기초 교육자료를 한곳에서 봐요.">
 <meta property="og:title" content="자료실 · 제주 AI 스터디">
-<meta property="og:description" content="AI 카드뉴스와 종가베팅 리포트를 한곳에서.">
+<meta property="og:description" content="AI 카드뉴스 · 종가베팅 리포트 · AI 기초 학습 자료를 한곳에서.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
-/* 자료실 (board.html#ai · board.html#close). 글은 관리 화면 '게시판' 탭에서 올려요.
+/* 자료실 (board.html#ai · #close · #edu). 글은 관리 화면 '게시판' 탭에서 올려요.
    나초 브랜드 — 네이비 #0B1B40, 블루 #0857E0(버튼만), 골드 #FFB000(포인트), Pretendard */
 :root{color-scheme:light;--navy:#0B1B40;--sig:#0857E0;--gold:#FFB000;--tint:#E1EDFB;--cloud:#F2F4F6;--line:#CBD0D7;--soft:#3C4A64;--err:#B3261E}
 *{box-sizing:border-box;min-width:0}
@@ -32,8 +32,8 @@ h1,h2,h3{line-height:1.25;margin:0}p{margin:0}a{color:inherit}
 .head .eyebrow{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--tint)}.head .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .head h1{font-size:clamp(28px,5vw,40px);font-weight:800;margin:8px 0 6px}
 .head p{color:var(--tint);max-width:640px}
-.tabs{display:flex;gap:6px;margin-top:22px}
-.tabs a{display:inline-flex;align-items:center;min-height:50px;padding:0 20px;border-radius:12px 12px 0 0;font-weight:800;text-decoration:none;color:var(--tint);background:rgba(255,255,255,.07)}
+.tabs{display:flex;gap:6px;margin-top:22px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:50px;padding:0 20px;border-radius:12px 12px 0 0;font-weight:800;text-decoration:none;color:var(--tint);background:rgba(255,255,255,.07)}
 .tabs a[aria-current]{background:var(--cloud);color:var(--navy)}
 
 main{padding:22px 0 60px}
@@ -55,7 +55,26 @@ main{padding:22px 0 60px}
 .deck .nb{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(11,27,64,.78);color:#fff;font-size:22px;font-weight:800;cursor:pointer}
 .deck .nb.p{left:8px}.deck .nb.n{right:8px}.deck .nb:disabled{display:none}
 .count{text-align:center;font-size:13px;color:var(--soft);margin-top:8px}
-@media(max-width:640px){.post{padding:14px;border-radius:16px}.track{gap:8px}.track button{flex-basis:100%}.deck .nb{width:38px;height:38px;font-size:18px}.dl{width:100%;justify-content:center}}
+@media(max-width:640px){.tabs{gap:4px}.tabs a{padding:0 12px;font-size:15px}.post{padding:14px;border-radius:16px}.track{gap:8px}.track button{flex-basis:100%}.deck .nb{width:38px;height:38px;font-size:18px}.dl{width:100%;justify-content:center}}
+
+/* AI 기초 학습: 직종 버튼 + 자료 카드 (표지 · 정보 · 바로 보기/내려받기) */
+.jobs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.jobs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
+.jobs button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.edu{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
+.cover{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--tint)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.cover.auto{background:linear-gradient(160deg,var(--navy),#1B3A80);color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.cover.auto .cj{align-self:flex-start;background:var(--gold);color:var(--navy);font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.cover.auto .ct{font-size:16px;font-weight:800;line-height:1.35;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cover.auto .cs{font-size:11px;color:var(--tint)}
+.job{display:inline-block;background:var(--tint);color:var(--sig);font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;margin-right:6px}
+.meta{font-size:13px;color:var(--soft);margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.view{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--sig);color:#fff;text-decoration:none;font-weight:800;font-size:15px}
+.view:hover{background:#0646B5}
+.acts .dl{background:#fff;color:var(--navy);border:1px solid var(--navy)}.acts .dl:hover{background:var(--cloud)}
+@media(max-width:640px){.edu{grid-template-columns:96px minmax(0,1fr);gap:14px}.acts a{flex:1 1 140px;justify-content:center}.cover.auto{padding:8px}.cover.auto .ct{font-size:12px}.cover.auto .cs{display:none}}
 
 .empty{background:#fff;border-radius:20px;padding:40px 20px;text-align:center;color:var(--soft)}
 .more{display:block;margin:0 auto;min-height:50px;padding:0 28px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:800;cursor:pointer}
@@ -81,11 +100,12 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:0 16px 30px}
   <div class="eyebrow"><i></i><span>자료실</span></div>
   <h1 id="bName"></h1>
   <p id="bIntro"></p>
-  <nav class="tabs" aria-label="게시판"><a href="#ai" data-b="ai"></a><a href="#close" data-b="close"></a></nav>
+  <nav class="tabs" aria-label="게시판"><a href="#ai" data-b="ai"></a><a href="#close" data-b="close"></a><a href="#edu" data-b="edu"></a></nav>
 </div></div>
 
 <main class="wrap">
   <p class="notice" id="notice" hidden></p>
+  <div class="jobs" id="jobs" role="group" aria-label="직종으로 골라 보기" hidden></div>
   <div id="list" aria-live="polite"></div>
   <p class="err" id="err" role="alert"></p>
   <button type="button" class="more" id="more" hidden>더 보기</button>
@@ -169,6 +189,8 @@ window.StudyCommon = (() => {
     'board.aiIntro': '매일 스레드에 올리는 AI 기능 카드뉴스를 한곳에 모았어요.',
     'board.closeName': '종가베팅 리포트',
     'board.closeIntro': '그날의 종가베팅 리포트를 카드뉴스로 정리했어요. 원본은 내려받아 볼 수 있어요.',
+    'board.eduName': 'AI 기초 학습',
+    'board.eduIntro': '직종별로 바로 써먹는 AI 기초 교육자료예요. 바로 보거나 내려받아 쓰세요.',
     'board.notice': '이 자료는 공부용 기록이에요. 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있어요.',
   };
   const boardText = (cfg, k) => merge(cfg).texts[k] || BOARD[k];
@@ -181,14 +203,16 @@ window.StudyCommon = (() => {
 <script>
 /* board.js */
 {
-/* 자료실 게시판: #ai = AI 카드뉴스, #close = 종가베팅 리포트
+/* 자료실 게시판: #ai = AI 카드뉴스, #close = 종가베팅 리포트, #edu = AI 기초 학습(직종별 HTML 교육자료)
    글은 관리 화면 '게시판' 탭에서 올려요. 이름·소개·투자 안내 문구도 그 탭에서 바꿔요.
    종가베팅 원본(HTML)은 이 페이지에서 열지 않고 내려받기만 해요. */
 const SC = window.StudyCommon;
 const $ = s => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const file = id => '/api/board-file?id=' + encodeURIComponent(id);
-let CFG = SC.merge(null), board = 'ai', offset = 0, busy = false, gen = 0;
+let CFG = SC.merge(null), board = 'ai', offset = 0, busy = false, gen = 0, job = '';
+const BOARDS = ['ai', 'close', 'edu'];
+const size = n => !n ? '' : n < 1048576 ? Math.max(1, Math.round(n / 1024)) + 'KB' : (n / 1048576).toFixed(1) + 'MB';
 
 const api = async b => {
   const r = await fetch('/api/board', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
@@ -235,7 +259,38 @@ function deck(p) {
   return [box, count];
 }
 
+/* AI 기초 학습 자료 한 개: 표지 + 직종·제목·설명 + 바로 보기/내려받기 */
+function eduBox(p) {
+  const a = el('article', 'post edu'), cv = el('div', 'cover'), t = el('div');
+  if (p.cards[0]) { const im = el('img'); im.src = file(p.cards[0]); im.alt = p.title + ' 표지'; im.loading = 'lazy'; cv.append(im); }
+  else { cv.classList.add('auto'); cv.setAttribute('aria-hidden', 'true'); cv.append(el('span', 'cj', p.job || 'AI'), el('span', 'ct', p.title), el('span', 'cs', 'AI 기초 학습')); }
+  const d = el('div', 'date'); if (p.job) d.append(el('span', 'job', p.job)); d.append(SC.label(p.date));
+  t.append(d, el('h2', null, p.title));
+  if (p.note) t.append(el('p', 'note', p.note));
+  if (p.original) {
+    t.append(el('p', 'meta', 'HTML 파일 한 개' + (p.original.size ? ' · ' + size(p.original.size) : '') + ' · 인터넷 창(크롬 등)으로 열어요'));
+    const acts = el('div', 'acts'), v = el('a', 'view', '바로 보기'), dl = el('a', 'dl', '내려받기 (HTML)');
+    v.href = file(p.original.id) + '&view=1'; v.target = '_blank'; v.rel = 'noopener'; v.setAttribute('aria-label', p.title + ' 새 창에서 바로 보기');
+    dl.href = file(p.original.id); dl.download = p.original.name;
+    acts.append(v, dl); t.append(acts);
+  }
+  a.append(cv, t);
+  return a;
+}
+
+function drawJobs(list) {
+  const box = $('#jobs'); box.textContent = '';
+  box.hidden = board !== 'edu' || !list || list.length < 1;
+  if (box.hidden) return;
+  ['', ...list].forEach(j => {
+    const b = el('button', null, j || '전체'); b.type = 'button'; b.setAttribute('aria-pressed', String(j === job));
+    b.onclick = () => { if (job === j) return; job = j; drawJobs(list); load(true); };
+    box.append(b);
+  });
+}
+
 function postBox(p) {
+  if (p.board === 'edu') return eduBox(p);
   const a = el('article', 'post'), h = el('header'), t = el('div');
   t.append(el('div', 'date', SC.label(p.date)), el('h2', null, p.title));
   if (p.note) t.append(el('p', 'note', p.note));
@@ -253,8 +308,9 @@ async function load(reset) {
   const my = ++gen; busy = true; $('#err').textContent = ''; $('#more').disabled = true;
   if (reset) { offset = 0; $('#list').textContent = ''; $('#more').hidden = true; }
   try {
-    const j = await api({ action: 'list', board, offset });
+    const j = await api({ action: 'list', board, offset, job: board === 'edu' ? job : '' });
     if (my !== gen) return; // 그사이 탭을 바꿨으면 버려요
+    if (j.jobs && reset) { if (job && !j.jobs.includes(job)) job = ''; drawJobs(j.jobs); }
     if (!offset && !j.posts.length) $('#list').append(el('div', 'empty', '아직 올라온 글이 없어요. 곧 올라와요!'));
     j.posts.forEach(p => $('#list').append(postBox(p)));
     offset += j.posts.length; $('#more').hidden = !j.more;
@@ -264,13 +320,14 @@ async function load(reset) {
 $('#more').onclick = () => load(false);
 
 function show() {
-  board = location.hash === '#close' ? 'close' : 'ai';
+  const h = location.hash.slice(1); board = BOARDS.includes(h) ? h : 'ai'; job = '';
+  drawJobs(null);
   const name = SC.boardText(CFG, 'board.' + board + 'Name');
   $('#bName').textContent = name; $('#bIntro').textContent = SC.boardText(CFG, 'board.' + board + 'Intro');
   document.title = name + ' · 자료실 | 제주 AI 스터디';
   document.querySelectorAll('.tabs a').forEach(a => {
     a.textContent = SC.boardText(CFG, 'board.' + a.dataset.b + 'Name');
-    if (a.dataset.b === board) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.dataset.b === board) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current');
   });
   $('#notice').hidden = board !== 'close'; $('#notice').textContent = SC.boardText(CFG, 'board.notice');
   load(true);
