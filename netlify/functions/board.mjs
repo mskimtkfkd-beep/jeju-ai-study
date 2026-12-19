@@ -2,12 +2,16 @@
 // 글 목록은 저장소 study-board 의 "index" 하나에 모두 담고, 카드 이미지·HTML 원본은 study-board-files 에 따로 둬요.
 // 관리자 키는 신청 시스템과 같은 STUDY_ADMIN_KEY 예요.
 import { getStore } from "@netlify/blobs";
+import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 
 export const config = { path: "/api/board" };
 
 const boardStore = () => getStore({ name: "study-board", consistency: "strong" });
 const files = () => getStore({ name: "study-board-files", consistency: "strong" });
 const study = () => getStore({ name: "study-config", consistency: "strong" });
+// 댓글: 글 하나당 한 묶음(키 = 글 id). "counts" = 글별 댓글 수, "rate/<닉네임>" = 도배 방지
+const cmts = () => getStore({ name: "study-board-comments", consistency: "strong" });
+const members = () => getStore({ name: "study-members", consistency: "strong" });
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8" } });
@@ -28,6 +32,27 @@ const bump = () => study().setJSON("rev", { rev: Date.now() });
 const readIndex = async () => ((await boardStore().get("index", { type: "json" })) || { posts: [] }).posts;
 const writeIndex = (posts) => boardStore().setJSON("index", { posts });
 const newest = (a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at);
+/* 댓글 쓰기는 가입한 스터디원만: 신청 페이지(/api/study login)가 준 로그인 증표를 여기서 똑같이 확인해요.
+   비밀번호는 여기로 오지 않아요(틀린 비밀번호 잠금은 신청 페이지 로그인이 맡아요). */
+const nickKey = (nick) => encodeURIComponent(clean(nick, 40).toLowerCase());
+const sign = (m, exp) => createHmac("sha256", m.hash).update(`study-login|${nickKey(m.name)}|${exp}`).digest("hex");
+async function member({ name, token }) {
+  const [, exp, sig] = /^(\d{13})\.([0-9a-f]{64})$/.exec(String(token ?? "")) || [];
+  if (!exp || +exp <= Date.now()) return null;
+  const m = await members().get(nickKey(name), { type: "json" });
+  return m && timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(sign(m, exp), "hex")) ? m : null;
+}
+const MAX_CMTS = 200, RATE_N = 3, RATE_MS = 60e3;
+const readCmts = async (postId) => ((await cmts().get(postId, { type: "json" })) || { list: [] }).list;
+async function writeCmts(postId, list) {
+  await cmts().setJSON(postId, { list });
+  const c = (await cmts().get("counts", { type: "json" })) || {};
+  if (list.length) c[postId] = list.length; else delete c[postId];
+  await cmts().setJSON("counts", c);
+}
+// 밖으로 내보낼 때는 닉네임·내용·날짜만 (휴대폰 번호 등은 애초에 댓글에 없음)
+const cmtOut = ({ id, name, text, at, done, reply }) => ({ id, name, text, at, done: !!done, reply: reply || null });
+const newCid = () => Date.now().toString(36) + randomBytes(3).toString("hex");
 const fileIds = (p) => [...p.cards, ...(p.original ? [p.original.id] : [])];
 
 export default async (req) => {
@@ -42,7 +67,8 @@ export default async (req) => {
     const offset = Math.max(0, parseInt(body.offset, 10) || 0);
     const mine = (await readIndex()).filter((p) => p.board === body.board).sort(newest);
     const job = clean(body.job, 20), all = job ? mine.filter((p) => p.job === job) : mine;
-    const out = { ok: true, posts: all.slice(offset, offset + PAGE), more: all.length > offset + PAGE };
+    const counts = (await cmts().get("counts", { type: "json" })) || {};
+    const out = { ok: true, posts: all.slice(offset, offset + PAGE).map((p) => ({ ...p, comments: counts[p.id] || 0 })), more: all.length > offset + PAGE };
     if (body.board === "edu") out.jobs = [...new Set(mine.map((p) => p.job).filter(Boolean))];
     return json(out);
   }
@@ -51,6 +77,35 @@ export default async (req) => {
     const all = (await readIndex()).sort(newest), latest = {};
     for (const b of BOARDS) latest[b] = all.find((p) => p.board === b) || null;
     return json({ ok: true, latest });
+  }
+
+  /* ---------- 댓글: 읽기는 누구나, 쓰기·지우기는 로그인한 스터디원 ---------- */
+  if (action === "comments") {
+    if (!okId(body.postId)) return fail("글이 올바르지 않아요.");
+    return json({ ok: true, comments: (await readCmts(body.postId)).map(cmtOut) });
+  }
+  if (action === "comment-add" || action === "comment-delete") {
+    const m = await member(body);
+    if (!m) return fail("로그인이 풀렸어요. 다시 로그인해 주세요.", 401);
+    if (!okId(body.postId) || !(await readIndex()).some((p) => p.id === body.postId)) return fail("그 글이 없어요.", 404);
+    const list = await readCmts(body.postId), owner = nickKey(m.name);
+    if (action === "comment-delete") {
+      const c = list.find((x) => x.id === body.id);
+      if (!c) return fail("그 댓글이 없어요.", 404);
+      if (c.owner !== owner) return fail("내가 쓴 댓글만 지울 수 있어요.", 403);
+      await writeCmts(body.postId, list.filter((x) => x !== c));
+      return json({ ok: true });
+    }
+    const text = multiline(body.text, 500);
+    if (text.length < 2) return fail("댓글을 두 글자 이상 적어주세요.");
+    if (list.length >= MAX_CMTS) return fail("이 글에는 댓글이 가득 찼어요.", 429);
+    const now = Date.now(), rk = "rate/" + owner;
+    const recent = (((await cmts().get(rk, { type: "json" })) || []).filter((t) => now - t < RATE_MS));
+    if (recent.length >= RATE_N) return fail("잠시 뒤에 다시 써 주세요. (1분에 3개까지)", 429);
+    await cmts().setJSON(rk, [...recent, now]);
+    const c = { id: newCid(), postId: body.postId, name: m.name, owner, text, at: new Date(now).toISOString(), done: false, reply: null };
+    await writeCmts(body.postId, [...list, c]);
+    return json({ ok: true, comment: cmtOut(c) });
   }
 
   /* ---------- 관리자 ---------- */
@@ -117,8 +172,26 @@ export default async (req) => {
     if (!gone) return fail("그 글이 없어요.", 404);
     await writeIndex(all.filter((x) => x.id !== body.id));
     await Promise.all(fileIds(gone).map((id) => files().delete(id)));
+    await writeCmts(body.id, []); await cmts().delete(body.id); // 그 글의 댓글도 함께
     await bump();
     return json({ ok: true });
+  }
+
+  // 새 댓글 모아 보기 (최신 200개, 어느 글인지와 함께)
+  if (action === "admin-comments") {
+    const posts = await readIndex(), out = [];
+    for (const p of posts) for (const c of await readCmts(p.id)) out.push({ ...cmtOut(c), postId: p.id, board: p.board, title: p.title });
+    return json({ ok: true, comments: out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200) });
+  }
+  if (action === "admin-comment-reply" || action === "admin-comment-mark" || action === "admin-comment-delete") {
+    if (!okId(body.postId)) return fail("글이 올바르지 않아요.");
+    const list = await readCmts(body.postId), c = list.find((x) => x.id === body.id);
+    if (!c) return fail("그 댓글이 없어요.", 404);
+    if (action === "admin-comment-delete") { await writeCmts(body.postId, list.filter((x) => x !== c)); return json({ ok: true }); }
+    if (action === "admin-comment-mark") c.done = !!body.done;
+    else { const t = multiline(body.text, 500); c.reply = t ? { text: t, at: new Date().toISOString() } : null; }
+    await writeCmts(body.postId, list);
+    return json({ ok: true, comment: cmtOut(c) });
   }
 
   if (action === "admin-list") return json({ ok: true, posts: (await readIndex()).sort(newest) });

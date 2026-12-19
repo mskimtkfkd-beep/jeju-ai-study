@@ -76,6 +76,30 @@ main{padding:22px 0 60px}
 .acts .dl{background:#fff;color:var(--navy);border:1px solid var(--navy)}.acts .dl:hover{background:var(--cloud)}
 @media(max-width:640px){.edu{grid-template-columns:96px minmax(0,1fr);gap:14px}.acts a{flex:1 1 140px;justify-content:center}.cover.auto{padding:8px}.cover.auto .ct{font-size:12px}.cover.auto .cs{display:none}}
 
+/* 댓글 */
+.talk{grid-column:1/-1;border-top:1px solid var(--cloud);margin-top:16px;padding-top:12px}
+.tbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
+.tbtn[aria-expanded="true"]{background:var(--tint);border-color:var(--tint)}
+.tbody{margin-top:12px}
+.tnote{font-size:13px;color:var(--soft);background:var(--cloud);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.clist{list-style:none;padding:0;margin:0 0 12px}
+.cmt{padding:10px 0;border-bottom:1px solid var(--cloud)}
+.ctop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.ctop b{color:var(--navy)}.cdate{color:var(--soft);font-size:13px}
+.cdone{background:#E6F4EA;color:#1E6B34;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.cdel{margin-left:auto;border:0;background:none;color:var(--soft);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;min-height:32px}
+.ctext{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.creply{margin:8px 0 0 14px;padding:8px 12px;border-left:3px solid var(--gold);background:#FFF8E6;border-radius:0 10px 10px 0;font-size:15px}
+.creply b{color:var(--navy);font-size:13px}
+.tmsg{color:var(--soft);font-size:14px;margin:0 0 8px}.tmsg a{color:var(--sig);font-weight:700}
+.terr{color:var(--err);font-weight:700;font-size:14px;margin:6px 0 0}
+.cform textarea,.cform input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.clog .crow input{flex:1 1 140px;width:auto;min-height:44px}
+.cwho{font-size:13px;color:var(--soft);flex:1}
+.clink{border:0;background:none;color:var(--sig);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+.cgo{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--sig);color:#fff;font:inherit;font-weight:800;cursor:pointer}.cgo:disabled{opacity:.5}
+
 .empty{background:#fff;border-radius:20px;padding:40px 20px;text-align:center;color:var(--soft)}
 .more{display:block;margin:0 auto;min-height:50px;padding:0 28px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:800;cursor:pointer}
 .more[hidden]{display:none}
@@ -303,6 +327,83 @@ function postBox(p) {
   return a;
 }
 
+/* ---------- 댓글: 읽기는 누구나, 쓰기는 가입한 스터디원 (신청 페이지와 같은 로그인) ----------
+   로그인 증표는 신청 페이지처럼 이 창(탭)을 닫기 전까지만 보관해요. 비밀번호는 저장하지 않아요. */
+const keepLogin = {
+  get() { try { return JSON.parse(sessionStorage.getItem('study-login')) || null; } catch (e) { return null; } },
+  set(v) { try { v ? sessionStorage.setItem('study-login', JSON.stringify(v)) : sessionStorage.removeItem('study-login'); } catch (e) {} },
+};
+const kst = at => new Date(new Date(at).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+const redraws = new Set(); // 로그인·로그아웃하면 열려 있는 댓글 칸을 모두 다시 그려요
+async function studyLogin(name, password) {
+  const r = await fetch('/api/study', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'login', name, password }) });
+  const j = await r.json().catch(() => null);
+  if (!j || !j.ok) throw new Error((j && j.error) || '로그인하지 못했어요. 잠시 뒤 다시 해주세요.');
+  keepLogin.set({ name: j.name, token: j.token }); redraws.forEach(f => f());
+}
+
+function talk(p) {
+  const box = el('section', 'talk'), btn = el('button', 'tbtn'), body = el('div', 'tbody');
+  let n = p.comments || 0, list = null, open = false;
+  btn.type = 'button'; body.hidden = true;
+  const label = () => { btn.textContent = '💬 댓글 ' + n + (open ? ' 접기' : ''); btn.setAttribute('aria-expanded', String(open)); };
+  label(); box.append(btn, body);
+  btn.onclick = async () => {
+    open = !open; body.hidden = !open; label();
+    if (open) { redraws.add(draw); if (!list) { body.textContent = ''; body.append(el('p', 'tmsg', '댓글을 불러오는 중…')); try { list = (await api({ action: 'comments', postId: p.id })).comments; n = list.length; label(); } catch (x) { body.textContent = ''; body.append(el('p', 'terr', x.message)); list = null; return; } } draw(); }
+    else redraws.delete(draw);
+  };
+  function draw() {
+    const me = keepLogin.get(); body.textContent = '';
+    if (p.board === 'close') body.append(el('p', 'tnote', SC.boardText(CFG, 'board.notice')));
+    const ul = el('ul', 'clist');
+    if (!list.length) ul.append(el('li', 'tmsg', '아직 댓글이 없어요. 첫 의견을 남겨주세요!'));
+    list.forEach(c => {
+      const li = el('li', 'cmt'), top = el('div', 'ctop');
+      top.append(el('b', null, c.name), el('span', 'cdate', SC.label(kst(c.at))));
+      if (c.done) top.append(el('span', 'cdone', '✅ 반영했어요'));
+      if (me && me.name.toLowerCase() === c.name.toLowerCase()) {
+        const d = el('button', 'cdel', '지우기'); d.type = 'button';
+        d.onclick = async () => { if (!confirm('이 댓글을 지울까요?')) return; d.disabled = true;
+          try { await call({ action: 'comment-delete', postId: p.id, id: c.id }); list = list.filter(x => x !== c); n = list.length; label(); draw(); } catch (x) { d.disabled = false; alert(x.message); } };
+        top.append(d);
+      }
+      li.append(top, el('p', 'ctext', c.text)); // 글자로만 넣어서 링크는 눌리지 않아요
+      if (c.reply) { const r = el('div', 'creply'); r.append(el('b', null, '운영자'), el('p', 'ctext', c.reply.text)); li.append(r); }
+      ul.append(li);
+    });
+    body.append(ul, me ? writer(me) : loginBox());
+  }
+  async function call(b) {
+    const me = keepLogin.get();
+    try { return await api({ ...b, name: me && me.name, token: me && me.token }); }
+    catch (x) { if (/로그인이 풀렸어요/.test(x.message)) { keepLogin.set(null); redraws.forEach(f => f()); } throw x; }
+  }
+  function writer(me) {
+    const f = el('form', 'cform'), ta = el('textarea'), row = el('div', 'crow'), who = el('span', 'cwho'), out = el('button', 'clink', '로그아웃'), go = el('button', 'cgo', '남기기'), err = el('p', 'terr');
+    ta.maxLength = 500; ta.rows = 3; ta.required = true; ta.placeholder = '이 자료에 대한 생각이나 고쳤으면 하는 점을 남겨주세요'; ta.setAttribute('aria-label', '댓글 쓰기');
+    who.append(me.name + '님으로 남겨요 · '); out.type = 'button'; out.onclick = () => { keepLogin.set(null); redraws.forEach(g => g()); }; who.append(out);
+    row.append(who, go); f.append(ta, row, err);
+    f.onsubmit = async e => { e.preventDefault(); err.textContent = ''; go.disabled = true;
+      try { const j = await call({ action: 'comment-add', postId: p.id, text: ta.value }); list.push(j.comment); n = list.length; label(); draw(); }
+      catch (x) { err.textContent = x.message; go.disabled = false; } };
+    return f;
+  }
+  function loginBox() {
+    const f = el('form', 'cform clog'), nm = el('input'), pw = el('input'), go = el('button', 'cgo', '로그인'), err = el('p', 'terr'), sign = el('a', null, '신청 페이지에서 1분 가입하기');
+    nm.placeholder = '닉네임'; nm.autocomplete = 'username'; nm.required = true; nm.setAttribute('aria-label', '닉네임');
+    pw.type = 'password'; pw.placeholder = '비밀번호'; pw.autocomplete = 'current-password'; pw.required = true; pw.setAttribute('aria-label', '비밀번호');
+    sign.href = 'study.html';
+    const hint = el('p', 'tmsg', '댓글은 스터디원 닉네임으로 남겨요. 아직 가입 전이면 → '); hint.append(sign);
+    const row = el('div', 'crow'); row.append(nm, pw, go);
+    f.append(hint, row, err);
+    f.onsubmit = async e => { e.preventDefault(); err.textContent = ''; go.disabled = true;
+      try { await studyLogin(nm.value.trim(), pw.value); } catch (x) { err.textContent = x.message; go.disabled = false; } };
+    return f;
+  }
+  return box;
+}
+
 async function load(reset) {
   if (busy && !reset) return;
   const my = ++gen; busy = true; $('#err').textContent = ''; $('#more').disabled = true;
@@ -312,7 +413,7 @@ async function load(reset) {
     if (my !== gen) return; // 그사이 탭을 바꿨으면 버려요
     if (j.jobs && reset) { if (job && !j.jobs.includes(job)) job = ''; drawJobs(j.jobs); }
     if (!offset && !j.posts.length) $('#list').append(el('div', 'empty', '아직 올라온 글이 없어요. 곧 올라와요!'));
-    j.posts.forEach(p => $('#list').append(postBox(p)));
+    j.posts.forEach(p => { const a = postBox(p); a.append(talk(p)); $('#list').append(a); });
     offset += j.posts.length; $('#more').hidden = !j.more;
   } catch (x) { if (my === gen) $('#err').textContent = x.message; }
   if (my === gen) { busy = false; $('#more').disabled = false; }
