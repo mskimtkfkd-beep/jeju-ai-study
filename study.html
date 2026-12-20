@@ -400,6 +400,39 @@ window.StudyCommon = (() => {
   return { BOARD, boardText, DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
+/* 방문 세기 (관리 화면 📊 인사이트): 뜻 없는 임의 번호로 '같은 사람 하루 1명'만 판단해요. 이름·번호는 보내지 않아요.
+   관리 화면을 연 브라우저(나초 본인)는 세지 않아요. */
+window.StudyTrack = (() => {
+  const LS = (() => { try { return localStorage; } catch { return null; } })();
+  const SS = (() => { try { return sessionStorage; } catch { return null; } })();
+  const OFF = 'study-notrack', VID = 'study-vid', SRC = 'study-src';
+  const isOff = () => !LS || LS.getItem(OFF) === '1' || navigator.webdriver === true;
+  const vid = () => {
+    let v = LS.getItem(VID);
+    if (!/^[a-z0-9]{16,40}$/.test(v || '')) { v = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 24); LS.setItem(VID, v); }
+    return v;
+  };
+  const FROM = { threads: 'threads', th: 'threads', insta: 'insta', instagram: 'insta', ig: 'insta', kakao: 'kakao', search: 'search' };
+  const src = () => {
+    const q = new URLSearchParams(location.search).get('from');
+    if (q && FROM[q.toLowerCase()]) { const s = FROM[q.toLowerCase()]; SS && SS.setItem(SRC, s); return s; }
+    const kept = SS && SS.getItem(SRC); if (kept) return kept;
+    let s = 'direct';
+    try {
+      const h = document.referrer ? new URL(document.referrer).hostname : '';
+      if (h && h !== location.hostname) s = /threads\.(net|com)$/.test(h) ? 'threads' : /instagram\.com$/.test(h) ? 'insta'
+        : /(^|\.)(google|naver|daum|bing|yahoo|duckduckgo)\./.test(h) ? 'search' : /kakao/.test(h) ? 'kakao' : 'other';
+    } catch {}
+    SS && SS.setItem(SRC, s); return s;
+  };
+  const send = body => { if (isOff()) return; try { fetch('/api/insight', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, vid: vid() }), keepalive: true }).catch(() => {}); } catch {} };
+  return {
+    hit: page => send({ action: 'hit', page, src: src() }),
+    ev: (type, postId) => send({ action: 'ev', type, postId }),
+    isOff, off: () => LS && LS.setItem(OFF, '1'), on: () => LS && LS.removeItem(OFF),
+  };
+})();
+
 </script>
 <script>
 /* study.js */
@@ -1010,6 +1043,7 @@ function enterEdit() {
 /* ---------- 시작 ---------- */
 setTimeout(() => document.documentElement.classList.remove('wait'), 1500);
 (async () => {
+  if (!EDIT && window.StudyTrack) StudyTrack.hit('study'); // 방문 세기 (관리 화면 📊 인사이트)
   try { const { j } = await post({ action: 'config' }); if (j && j.ok) { CFG = SC.merge(j.config); REV = j.rev ?? 0; } } catch (e) {}
   applyTexts();
   document.documentElement.classList.remove('wait');

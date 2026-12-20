@@ -65,7 +65,7 @@ td.ph{white-space:nowrap}
 .mini{min-height:36px;padding:0 10px;font-size:13px}.lock{color:var(--err);font-weight:700;font-size:13px}
 .temp{background:var(--gold);color:var(--navy);border-radius:8px;padding:2px 8px;font-weight:800}
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
-.tabs button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--soft);font:inherit;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;background:none;color:var(--soft);font:inherit;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--navy);border-color:var(--sig)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
 .panel{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
@@ -107,10 +107,26 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
 .am small{display:block;font-size:11px;color:var(--soft);font-weight:600}.am.adm{background:#E1EDFB}
 .am button{border:0;background:none;color:var(--err);font:inherit;font-size:12px;cursor:pointer;min-height:28px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:10}
+.in-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.in-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.in-seg button{min-height:40px;padding:0 14px;border:0;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--soft)}.in-seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.in-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.in-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.in-card small{display:block;color:var(--soft);font-size:13px;font-weight:600}.in-card b{display:block;font-size:30px;line-height:1.2}.in-card .d{font-size:13px;color:var(--soft)}.in-card .d.up{color:#0A7A3E}.in-card .d.dn{color:var(--err)}
+.in-box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}.in-box h3{margin:0 0 10px;font-size:17px}.in-box .hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+.in-chart{display:flex;align-items:flex-end;gap:4px;height:160px;border-bottom:1px solid var(--line);padding-top:18px}
+.in-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.in-col i{display:block;width:100%;max-width:38px;background:var(--sig);border-radius:6px 6px 0 0;min-height:2px}.in-col.today i{background:var(--gold)}
+.in-col em{font-style:normal;font-size:11px;font-weight:700;color:var(--navy);position:absolute;top:-16px}.in-col .mk{font-size:10px;line-height:1;color:#0A7A3E;font-weight:700;height:12px}
+.in-days{display:flex;gap:4px;margin-top:4px}.in-days.far{justify-content:space-between}.in-days.far span{flex:none}.in-days span{flex:1 1 0;min-width:0;text-align:center;font-size:11px;color:var(--soft);overflow:hidden;white-space:nowrap}
+.in-row{display:grid;grid-template-columns:120px minmax(0,1fr) 72px;gap:8px;align-items:center;margin:6px 0;font-size:14px}.in-row .bar{height:12px;background:var(--cloud);border-radius:999px;overflow:hidden}.in-row .bar i{display:block;height:100%;background:var(--sig);border-radius:999px}.in-row .n{text-align:right;font-weight:700}
+.in-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}.in-flow .in-st{background:var(--cloud);border-radius:12px;padding:8px 12px;text-align:center}.in-flow .in-st b{display:block;font-size:22px}.in-flow .in-ar{color:var(--soft);font-size:13px;text-align:center}
+.in-tbl{width:100%;border-collapse:collapse;font-size:14px}.in-tbl th,.in-tbl td{padding:7px 6px;border-bottom:1px solid var(--cloud);text-align:right;white-space:nowrap}.in-tbl th:first-child,.in-tbl td:first-child{text-align:left;white-space:normal}.in-tbl th{color:var(--soft);font-size:12px}
+.in-tw{overflow-x:auto}
+#vBell[hidden]{display:none}#vBell b{display:inline-block;min-width:1.4em;text-align:center}
+@media(max-width:720px){.in-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.in-row{grid-template-columns:92px minmax(0,1fr) 64px}.in-card b{font-size:24px}}
 </style>
 </head>
 <body>
-<header><div class="hrow"><h1>스터디 관리</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="cBell" hidden aria-live="polite">💬 새 댓글 <b id="cBellN">0</b></button><button type="button" class="btn" id="aEdit" hidden>관리 화면 글자 고치기</button></div></div><div style="color:#E1EDFB;font-size:14px">운영자 전용 · 관리자 키는 이 기기에 저장되지 않아요 · <a href="index.html" target="_blank" rel="noopener" style="color:#fff">홈페이지 열기</a> · <a href="study.html" target="_blank" rel="noopener" style="color:#fff">신청 페이지 열기</a></div></header>
+<header><div class="hrow"><h1>스터디 관리</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="vBell" hidden aria-live="polite">👀 오늘 <b id="vBellN">0</b>명</button><button type="button" class="btn" id="cBell" hidden aria-live="polite">💬 새 댓글 <b id="cBellN">0</b></button><button type="button" class="btn" id="aEdit" hidden>관리 화면 글자 고치기</button></div></div><div style="color:#E1EDFB;font-size:14px">운영자 전용 · 관리자 키는 이 기기에 저장되지 않아요 · <a href="index.html" target="_blank" rel="noopener" style="color:#fff">홈페이지 열기</a> · <a href="study.html" target="_blank" rel="noopener" style="color:#fff">신청 페이지 열기</a></div></header>
 <aside id="aDrawer" hidden aria-label="관리 화면 글자 고치기">
   <div class="dh"><b>관리 화면 글자 고치기</b><button type="button" class="btn mini" id="aClose">끝내기</button></div>
   <p class="dhint">화면의 글자를 누르면 여기 그 줄로 와요. 고친 뒤 '저장'을 누르세요. <code>{n}</code> <code>{날짜}</code> 같은 칸은 숫자·날짜가 들어가는 자리라 그대로 두세요. 사람 이름·날짜 같은 자료는 바꿀 수 없어요.</p>
@@ -122,6 +138,7 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
   <form class="bar" id="f"><input id="k" type="password" placeholder="관리자 키 (Netlify 환경 변수 STUDY_ADMIN_KEY)" autocomplete="off"><button class="btn pri">불러오기</button><button type="button" class="btn" id="csv" hidden>신청 명단 복사(CSV)</button></form>
   <div class="err" id="e"></div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
+    <button type="button" role="tab" data-tab="insightBox">📊 인사이트</button>
     <button type="button" role="tab" data-tab="meetBox">모임 개설</button>
     <button type="button" role="tab" data-tab="joinBox">신청 현황</button>
     <button type="button" role="tab" data-tab="photoBox">월 누적 · 사진</button>
@@ -131,6 +148,17 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
     <button type="button" role="tab" data-tab="homeBox">홈페이지 문구</button>
   </nav>
 
+  <section id="insightBox" class="tabp" hidden>
+    <div class="in-top"><h2 style="margin:0">인사이트</h2><div class="in-seg" id="iSeg" role="group" aria-label="기간"><button type="button" data-d="1">오늘</button><button type="button" data-d="7">7일</button><button type="button" data-d="30">30일</button></div></div>
+    <div class="err" id="iErr"></div>
+    <div class="in-cards" id="iCards"></div>
+    <div class="in-box"><h3>날짜별 방문자</h3><div class="in-chart" id="iChart"></div><div class="in-days" id="iDaysRow"></div><p class="hint">막대 위 초록 글자: 그날 가입(가)·모임 신청(신) 수 (30일 보기에서는 •로 표시, PC에서는 막대에 마우스를 올리면 숫자). 같은 사람은 하루에 한 번만 세요.</p></div>
+    <div class="in-box"><h3>흐름: 방문에서 모임 신청까지</h3><div class="in-flow" id="iFlow"></div><p class="hint">방문자는 날마다 센 사람을 더한 수예요. 같은 사람이 이틀 오면 2로 세요.</p></div>
+    <div class="in-box"><h3>어디서 왔나</h3><div id="iSrc"></div><p class="hint">스레드에 홈페이지 주소를 올릴 때는 아래 '스레드용 주소'를 쓰면 스레드에서 온 사람을 더 정확히 셀 수 있어요.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn" id="iCopy">🔗 스레드용 주소 복사</button></div></div>
+    <div class="in-box"><h3>많이 본 페이지</h3><div id="iPages"></div></div>
+    <div class="in-box"><h3>인기 자료 TOP 10</h3><div class="in-tw" id="iTop"></div></div>
+    <p class="hint" style="font-size:13px;color:var(--soft)" id="iMe"></p>
+  </section>
   <section id="meetBox" class="tabp" hidden>
     <h2>등록된 스터디 <span class="hint" style="font-weight:400">스터디원 홈페이지에 지금 이대로 보여요. '수정'을 누르면 날짜·시간·장소·회비·이름을 바꿀 수 있어요</span></h2>
     <div id="mList" style="margin-bottom:18px"></div>
@@ -330,6 +358,39 @@ window.StudyCommon = (() => {
   return { BOARD, boardText, DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
+/* 방문 세기 (관리 화면 📊 인사이트): 뜻 없는 임의 번호로 '같은 사람 하루 1명'만 판단해요. 이름·번호는 보내지 않아요.
+   관리 화면을 연 브라우저(나초 본인)는 세지 않아요. */
+window.StudyTrack = (() => {
+  const LS = (() => { try { return localStorage; } catch { return null; } })();
+  const SS = (() => { try { return sessionStorage; } catch { return null; } })();
+  const OFF = 'study-notrack', VID = 'study-vid', SRC = 'study-src';
+  const isOff = () => !LS || LS.getItem(OFF) === '1' || navigator.webdriver === true;
+  const vid = () => {
+    let v = LS.getItem(VID);
+    if (!/^[a-z0-9]{16,40}$/.test(v || '')) { v = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 24); LS.setItem(VID, v); }
+    return v;
+  };
+  const FROM = { threads: 'threads', th: 'threads', insta: 'insta', instagram: 'insta', ig: 'insta', kakao: 'kakao', search: 'search' };
+  const src = () => {
+    const q = new URLSearchParams(location.search).get('from');
+    if (q && FROM[q.toLowerCase()]) { const s = FROM[q.toLowerCase()]; SS && SS.setItem(SRC, s); return s; }
+    const kept = SS && SS.getItem(SRC); if (kept) return kept;
+    let s = 'direct';
+    try {
+      const h = document.referrer ? new URL(document.referrer).hostname : '';
+      if (h && h !== location.hostname) s = /threads\.(net|com)$/.test(h) ? 'threads' : /instagram\.com$/.test(h) ? 'insta'
+        : /(^|\.)(google|naver|daum|bing|yahoo|duckduckgo)\./.test(h) ? 'search' : /kakao/.test(h) ? 'kakao' : 'other';
+    } catch {}
+    SS && SS.setItem(SRC, s); return s;
+  };
+  const send = body => { if (isOff()) return; try { fetch('/api/insight', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, vid: vid() }), keepalive: true }).catch(() => {}); } catch {} };
+  return {
+    hit: page => send({ action: 'hit', page, src: src() }),
+    ev: (type, postId) => send({ action: 'ev', type, postId }),
+    isOff, off: () => LS && LS.setItem(OFF, '1'), on: () => LS && LS.removeItem(OFF),
+  };
+})();
+
 </script>
 <script>
 {
@@ -366,7 +427,7 @@ let curTab='meetBox';
 function showTab(id){if(!document.getElementById(id))id='meetBox';curTab=id;
   document.querySelectorAll('.tabp').forEach(s=>s.hidden=s.id!==id);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
-  history.replaceState(null,'','#'+id);if(id==='qnaBox'&&KEY)loadQnaAdmin();if(id==='boardBox'&&KEY)loadBoardList();if(id==='textBox'&&!$('#tFrame').src)$('#tFrame').src='study.html?edit=1';if(id==='homeBox'&&!$('#hFrame').src)$('#hFrame').src='index.html?edit=1'}
+  history.replaceState(null,'','#'+id);if(id==='qnaBox'&&KEY)loadQnaAdmin();if(id==='boardBox'&&KEY)loadBoardList();if(id==='insightBox'&&KEY)loadInsight();if(id==='textBox'&&!$('#tFrame').src)$('#tFrame').src='study.html?edit=1';if(id==='homeBox'&&!$('#hFrame').src)$('#hFrame').src='index.html?edit=1'}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 /* ---------- 모임 개설 (설정은 서버에 저장 → 신청 페이지가 읽어요) ---------- */
@@ -625,7 +686,7 @@ let cmts=[],cSeen='';
 /* 오른쪽 위 '💬 새 댓글 N': 운영자가 아직 확인하지 않은 댓글 수 (1분마다 새로). 댓글 목록이 화면에 보이면 확인한 걸로 서버에 기억해요 */
 function bellShow(n){$('#cBell').hidden=false;$('#cBellN').textContent=n;$('#cBell').classList.toggle('on',n>0);$('#cBell').setAttribute('aria-label',A('확인하지 않은 댓글 {n}개',{n}))}
 async function bellCheck(){if(!KEY)return;try{bellShow((await bApi({action:'admin-comments-count'})).unread)}catch(e){}}
-function bellStart(){bellCheck();clearInterval(bellStart.t);bellStart.t=setInterval(bellCheck,60e3)}
+function bellStart(){bellCheck();vCheck();clearInterval(bellStart.t);bellStart.t=setInterval(()=>{bellCheck();vCheck()},60e3)}
 $('#cBell').onclick=async()=>{showTab('boardBox');await loadComments();$('#cList').previousElementSibling.previousElementSibling.scrollIntoView({behavior:'smooth'})};
 const cSeenIO=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting)||!cmts.length||cmts[0].at<=cSeen)return;const at=cmts[0].at;cSeen=at;
   try{await bApi({action:'admin-comments-seen',at});bellShow(0)}catch(e){}});
@@ -756,6 +817,52 @@ $('#aReset').onclick=async()=>{const b=$('#aReset');if(!b.dataset.c){b.dataset.c
   try{await saveConfig(c=>{c.texts=Object.fromEntries(Object.entries(c.texts).filter(([k])=>!k.startsWith('admin.')))},A('관리 화면 글자를 기본으로 되돌렸어요'));rerender();drawList()}catch(x){$('#e').textContent=x.message}};
 
 /* 시작: 로그인 전에도 바꾼 글자로 보이게 설정을 먼저 읽어요 */
+
+/* ---------- 📊 인사이트: 방문자·유입·흐름·인기 자료 (숫자만, 개인정보 없음) ---------- */
+if(window.StudyTrack&&!new URLSearchParams(location.search).has('track'))StudyTrack.off(); // 관리 화면을 연 브라우저(나초)는 방문자 수에서 빼요
+const iApi=b=>api(b,'/api/insight');
+let iDays=7;
+function vShow(n){$('#vBell').hidden=false;$('#vBellN').textContent=n;$('#vBell').setAttribute('aria-label',A('오늘 방문자 {n}명',{n}))}
+async function vCheck(){if(!KEY)return;try{vShow((await iApi({action:'admin-today'})).today)}catch(e){}}
+$('#vBell').onclick=()=>showTab('insightBox');
+document.querySelectorAll('#iSeg button').forEach(b=>b.onclick=()=>{iDays=+b.dataset.d;loadInsight()});
+$('#iCopy').onclick=async()=>{const u=location.origin+'/?from=threads';try{await navigator.clipboard.writeText(u);toast(A('복사했어요: {u}',{u}))}catch(e){prompt(A('이 주소를 복사하세요'),u)}};
+const I_SRC={threads:'스레드',insta:'인스타그램',search:'검색',kakao:'카카오톡',direct:'바로 입력·앱',other:'기타 사이트'};
+const I_PAGE={home:'홈','study':'신청 페이지','board-ai':'자료실 · AI 카드뉴스','board-close':'자료실 · 종가베팅','board-edu':'자료실 · AI 기초 학습'};
+const I_BOARD={ai:'카드뉴스',close:'종가베팅',edu:'기초 학습'};
+function iMe(){const off=window.StudyTrack&&StudyTrack.isOff();$('#iMe').textContent='';$('#iMe').append(off?A('이 브라우저(관리 화면을 연 기기)는 방문자 수에서 빠져요. '):A('이 브라우저도 방문자 수에 들어가요. '));
+  const b=el('button','btn',off?A('이 기기도 세기'):A('이 기기 빼기'));b.style.minHeight='32px';b.onclick=()=>{off?StudyTrack.on():StudyTrack.off();iMe()};$('#iMe').append(b)}
+function iRow(name,n,max,extra){const r=el('div','in-row'),bar=el('div','bar'),i=el('i');i.style.width=(max?Math.round(n/max*100):0)+'%';bar.append(i);r.append(el('span',null,name),bar,el('span','n',extra||String(n)));return r}
+function iDelta(c,p){const d=c-p,t=el('span','d'+(d>0?' up':d<0?' dn':''));t.textContent=(iDays===1?A('어제'):A('지난 {n}일',{n:iDays}))+' '+p+' → '+(d>0?'+':'')+d;return t}
+async function loadInsight(){$('#iErr').textContent='';document.querySelectorAll('#iSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===iDays));iMe();
+  let j;try{j=await iApi({action:'admin-insight',days:iDays})}catch(x){$('#iErr').textContent=x.message;return}
+  vShow(j.series.at(-1).visitors);
+  const cards=$('#iCards');cards.textContent='';
+  for(const [k,label] of [['visitors',A('방문자')],['study',A('신청 페이지 방문')],['signups',A('새 가입')],['joins',A('모임 신청')]]){
+    const c=el('div','in-card');c.append(el('small',null,label),el('b',null,String(j.cur[k])),iDelta(j.cur[k],j.prev[k]));cards.append(c)}
+  const ch=$('#iChart'),dr=$('#iDaysRow');ch.textContent='';dr.textContent='';const mx=Math.max(1,...j.series.map(s=>s.visitors));
+  j.series.forEach((s,i)=>{const c=el('div','in-col'+(s.date===j.today?' today':'')),bar=el('i'),mk=[s.signups?A('가{n}',{n:s.signups}):'',s.joins?A('신{n}',{n:s.joins}):''].filter(Boolean).join(' ');
+    bar.style.height=Math.round(s.visitors/mx*100)+'%';c.title=A('{d}: 방문 {v}명 · 가입 {s} · 신청 {j}',{d:s.date,v:s.visitors,s:s.signups,j:s.joins});
+    const few=j.series.length<=14;if(few||s.visitors===mx)c.append(el('em',null,String(s.visitors)));c.append(el('span','mk',few?mk:(mk?'•':'')),bar);ch.append(c);
+    if(few)dr.append(el('span',null,(+s.date.slice(5,7))+'/'+(+s.date.slice(8))))});
+  dr.classList.toggle('far',j.series.length>14);
+  if(j.series.length>14){const md=d=>(+d.slice(5,7))+'/'+(+d.slice(8)),L=j.series;[L[0],L[Math.floor(L.length/2)],L.at(-1)].forEach(s=>dr.append(el('span',null,md(s.date))))}
+  const fl=$('#iFlow');fl.textContent='';const steps=[[A('방문'),j.cur.visitors],[A('신청 페이지'),j.cur.study],[A('가입'),j.cur.signups],[A('모임 신청'),j.cur.joins]];
+  steps.forEach(([n,v],i)=>{if(i){const p=steps[i-1][1];fl.append(el('div','in-ar','→ '+(p&&v<=p?Math.round(v/p*100)+'%':'')))}const s=el('div','in-st');s.append(el('b',null,String(v)),el('span',null,n));fl.append(s)});
+  fl.append(el('div','in-ar',A('· 새 댓글 {n}',{n:j.cur.comments})));
+  const sb=$('#iSrc');sb.textContent='';const st=Object.entries(j.src).sort((a,b)=>b[1]-a[1]),tot=st.reduce((a,[,v])=>a+v,0);
+  if(!st.length)sb.append(el('p','hint',A('아직 기록이 없어요. 방문자 수는 이 기능을 올린 날부터 쌓여요.')));
+  st.forEach(([k,v])=>sb.append(iRow(I_SRC[k]||k,v,st[0][1],v+A('명')+' · '+Math.round(v/tot*100)+'%')));
+  const pg=$('#iPages');pg.textContent='';const pe=Object.entries(j.pages).sort((a,b)=>b[1].uv-a[1].uv);
+  if(!pe.length)pg.append(el('p','hint',A('아직 기록이 없어요.')));
+  pe.forEach(([k,v])=>pg.append(iRow(I_PAGE[k]||k,v.uv,pe[0][1].uv,A('{u}명·{p}회',{u:v.uv,p:v.pv}))));
+  const tp=$('#iTop');tp.textContent='';
+  if(!j.top.length){tp.append(el('p','hint',A('아직 기록이 없어요. 자료의 바로 보기·내려받기·크게 보기·공유 주소 방문·댓글이 생기면 여기 보여요.')));return}
+  const tb=el('table','in-tbl'),hr=el('tr');[A('자료'),A('바로 보기'),A('내려받기'),A('크게 보기'),A('공유로 옴'),A('댓글')].forEach(h=>hr.append(el('th',null,h)));tb.append(hr);
+  j.top.forEach(p=>{const r=el('tr'),t=el('td'),a=el('a',null,p.title);a.href='board.html?post='+encodeURIComponent(p.id)+'#'+p.board;a.target='_blank';a.rel='noopener';
+    t.append(a,el('div',null,(I_BOARD[p.board]||'')+' · '+p.date));t.lastChild.style.cssText='font-size:12px;color:var(--soft)';
+    r.append(t,...[p.view,p.dl,p.zoom,p.share,p.comments].map(n=>el('td',null,String(n))));tb.append(r)});
+  tp.append(tb)}
 (async()=>{try{const j=await api({action:'config'});CFG=SC.merge(j.config)}catch(e){}applyStatic();dayOptions()})();
 }
 </script>

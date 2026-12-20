@@ -237,6 +237,39 @@ window.StudyCommon = (() => {
   return { BOARD, boardText, DEFAULTS, DAYS, pad, ymd, parse, today, label, feeText, merge, sessions, tokens, fill, okChatUrl, applyChat };
 })();
 
+/* 방문 세기 (관리 화면 📊 인사이트): 뜻 없는 임의 번호로 '같은 사람 하루 1명'만 판단해요. 이름·번호는 보내지 않아요.
+   관리 화면을 연 브라우저(나초 본인)는 세지 않아요. */
+window.StudyTrack = (() => {
+  const LS = (() => { try { return localStorage; } catch { return null; } })();
+  const SS = (() => { try { return sessionStorage; } catch { return null; } })();
+  const OFF = 'study-notrack', VID = 'study-vid', SRC = 'study-src';
+  const isOff = () => !LS || LS.getItem(OFF) === '1' || navigator.webdriver === true;
+  const vid = () => {
+    let v = LS.getItem(VID);
+    if (!/^[a-z0-9]{16,40}$/.test(v || '')) { v = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 24); LS.setItem(VID, v); }
+    return v;
+  };
+  const FROM = { threads: 'threads', th: 'threads', insta: 'insta', instagram: 'insta', ig: 'insta', kakao: 'kakao', search: 'search' };
+  const src = () => {
+    const q = new URLSearchParams(location.search).get('from');
+    if (q && FROM[q.toLowerCase()]) { const s = FROM[q.toLowerCase()]; SS && SS.setItem(SRC, s); return s; }
+    const kept = SS && SS.getItem(SRC); if (kept) return kept;
+    let s = 'direct';
+    try {
+      const h = document.referrer ? new URL(document.referrer).hostname : '';
+      if (h && h !== location.hostname) s = /threads\.(net|com)$/.test(h) ? 'threads' : /instagram\.com$/.test(h) ? 'insta'
+        : /(^|\.)(google|naver|daum|bing|yahoo|duckduckgo)\./.test(h) ? 'search' : /kakao/.test(h) ? 'kakao' : 'other';
+    } catch {}
+    SS && SS.setItem(SRC, s); return s;
+  };
+  const send = body => { if (isOff()) return; try { fetch('/api/insight', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, vid: vid() }), keepalive: true }).catch(() => {}); } catch {} };
+  return {
+    hit: page => send({ action: 'hit', page, src: src() }),
+    ev: (type, postId) => send({ action: 'ev', type, postId }),
+    isOff, off: () => LS && LS.setItem(OFF, '1'), on: () => LS && LS.removeItem(OFF),
+  };
+})();
+
 </script>
 <script>
 /* board.js */
@@ -277,7 +310,7 @@ function deck(p) {
   p.cards.forEach((id, i) => {
     const b = el('button'), img = el('img'); b.type = 'button';
     img.src = file(id); img.alt = p.title + ' 카드 ' + (i + 1); img.loading = i < 2 ? 'eager' : 'lazy'; img.decoding = 'async';
-    b.append(img); b.onclick = () => { Object.assign(Z, { cards: p.cards, title: p.title }); zoomTo(i); $('#zoom').showModal(); };
+    b.append(img); b.onclick = () => { Object.assign(Z, { cards: p.cards, title: p.title }); zoomTo(i); $('#zoom').showModal(); TR.ev('zoom', p.id); };
     track.append(b);
   });
   const prev = el('button', 'nb p', '‹'), next = el('button', 'nb n', '›');
@@ -310,6 +343,7 @@ function eduBox(p) {
     const acts = el('div', 'acts'), v = el('a', 'view', '바로 보기'), dl = el('a', 'dl', '내려받기 (HTML)');
     v.href = file(p.original.id) + '&view=1'; v.target = '_blank'; v.rel = 'noopener'; v.setAttribute('aria-label', p.title + ' 새 창에서 바로 보기');
     dl.href = file(p.original.id); dl.download = p.original.name;
+    v.addEventListener('click', () => TR.ev('view', p.id)); dl.addEventListener('click', () => TR.ev('dl', p.id));
     acts.append(v, dl); t.append(acts);
   }
   a.append(cv, t);
@@ -335,6 +369,7 @@ function postBox(p) {
   h.append(t);
   if (p.original) {
     const d = el('a', 'dl', '원본 리포트 내려받기 (HTML)'); d.href = file(p.original.id); d.download = p.original.name;
+    d.addEventListener('click', () => TR.ev('dl', p.id));
     h.append(d);
   }
   a.append(h, ...deck(p));
@@ -382,6 +417,7 @@ $('#bell').onclick = async () => {
 };
 
 /* ---------- 게시물 바로가기: board.html?post=글번호 → 그 글을 맨 위에 보여주고 댓글을 펼쳐요 ---------- */
+const TR = window.StudyTrack || { hit() {}, ev() {} };
 const pickId = () => new URLSearchParams(location.search).get('post') || '';
 async function showPick() {
   const box = $('#pick'), id = pickId(); box.textContent = '';
@@ -490,12 +526,14 @@ function show() {
   });
   $('#notice').hidden = board !== 'close'; $('#notice').textContent = SC.boardText(CFG, 'board.notice');
   load(true);
+  TR.hit('board-' + board);
 }
 // 탭을 바꾸면 공유된 글 표시는 닫아요
 addEventListener('hashchange', () => { if (pickId()) { history.replaceState(null, '', location.pathname + location.hash); $('#pick').textContent = ''; } show(); });
 
 (async () => {
   try { const r = await fetch('/api/study', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'config' }) }); const j = await r.json(); if (j.ok) CFG = SC.merge(j.config); } catch (e) {}
+  if (pickId()) TR.ev('share', pickId()); // 공유 주소로 들어옴
   show(); showPick(); checkBell();
   if (new URLSearchParams(location.search).get('alerts') === '1') setTimeout(() => keepLogin.get() && $('#bell').click(), 800);
 })();
