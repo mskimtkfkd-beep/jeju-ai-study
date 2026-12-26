@@ -66,6 +66,7 @@ async function allComments() {
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
 const newCid = () => Date.now().toString(36) + randomBytes(3).toString("hex");
+const totalsOf = (posts) => Object.fromEntries(BOARDS.map((b) => [b, posts.filter((p) => p.board === b).length]));
 const fileIds = (p) => [...p.cards, ...(p.original ? [p.original.id] : [])];
 
 export default async (req) => {
@@ -81,15 +82,15 @@ export default async (req) => {
     const mine = (await readIndex()).filter((p) => p.board === body.board).sort(newest);
     const job = clean(body.job, 20), all = job ? mine.filter((p) => p.job === job) : mine;
     const counts = (await cmts().get("counts", { type: "json" })) || {};
-    const out = { ok: true, posts: all.slice(offset, offset + PAGE).map((p) => ({ ...p, comments: counts[p.id] || 0 })), more: all.length > offset + PAGE };
+    const out = { ok: true, totals: totalsOf(await readIndex()), posts: all.slice(offset, offset + PAGE).map((p) => ({ ...p, comments: counts[p.id] || 0 })), more: all.length > offset + PAGE };
     if (body.board === "edu") out.jobs = [...new Set(mine.map((p) => p.job).filter(Boolean))];
     return json(out);
   }
-  // 홈페이지 배너: 게시판마다 가장 최근 글 하나
+  // 홈페이지: 게시판마다 최근 글 4개와 전체 글 수 (latest 는 배포 전에 열어 둔 홈 화면이 써요)
   if (action === "latest") {
-    const all = (await readIndex()).sort(newest), latest = {};
-    for (const b of BOARDS) latest[b] = all.find((p) => p.board === b) || null;
-    return json({ ok: true, latest });
+    const all = (await readIndex()).sort(newest), latest = {}, recent = {};
+    for (const b of BOARDS) { recent[b] = all.filter((p) => p.board === b).slice(0, 4); latest[b] = recent[b][0] || null; }
+    return json({ ok: true, latest, recent, totals: totalsOf(all) });
   }
 
   // 글 하나 (게시물 바로가기 주소 board.html?post=…)
