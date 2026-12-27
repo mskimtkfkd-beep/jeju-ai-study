@@ -40,7 +40,7 @@ async function member({ name, token }) {
   const [, exp, sig] = /^(\d{13})\.([0-9a-f]{64})$/.exec(String(token ?? "")) || [];
   if (!exp || +exp <= Date.now()) return null;
   const m = await members().get(nickKey(name), { type: "json" });
-  return m && timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(sign(m, exp), "hex")) ? m : null;
+  return m && !m.leaving && timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(sign(m, exp), "hex")) ? m : null;
 }
 const MAX_CMTS = 200, RATE_N = 3, RATE_MS = 60e3;
 const readCmts = async (postId) => ((await cmts().get(postId, { type: "json" })) || { list: [] }).list;

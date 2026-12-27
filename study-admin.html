@@ -26,9 +26,22 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;b
 td.ph{white-space:nowrap}
 /* 신청 현황: 결제 상태와 확인 버튼 */
 .jr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--cloud)}.jr b{overflow-wrap:anywhere}.jr small{display:block;font-size:13px;color:var(--soft)}.jr .do{text-align:right}.jr .do:empty{display:none}.pays .jr{grid-template-columns:minmax(0,1fr) auto minmax(96px,auto)}
-.pill{display:inline-block;background:#E1EDFB;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;white-space:nowrap}.pill.wait,.pill.onsite{background:#FFF0C7}.pill.paid,.pill.refunded{background:#D9F2E2}.pill.refund{background:#FBE1DE;color:#8E1B14}.pill.canceled{background:var(--cloud)}
+.pill{display:inline-block;background:#E1EDFB;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;white-space:nowrap}.pill.wait,.pill.onsite{background:#FFF0C7}.pill.paid,.pill.refunded{background:#D9F2E2}.pill.refund{background:#FBE1DE;color:#8E1B14}.pill.canceled,.pill.lost{background:var(--cloud)}
 .day details summary{cursor:pointer;padding:10px 0;font-weight:700}.day>.jr:first-child{border-top:0}
 @media(max-width:560px){.pays .jr{grid-template-columns:minmax(0,1fr) auto}.jr .do{grid-column:1/-1;text-align:left}.jr .btn{min-height:44px}}
+/* 탈퇴 처리(펼친 칸)와 개인정보 정리 */
+.lv{border:2px solid var(--sig);border-radius:14px;padding:16px 18px;margin:4px 0 14px;background:#fff}.lv h3{margin:0 0 10px;font-size:18px;overflow-wrap:anywhere}.lv h3:focus{outline:none}
+.lv .why{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 12px;font-size:15px}.lv .why[hidden]{display:none}.lv label{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-height:32px;font-weight:600}.lv label small{font-weight:400;font-size:13px;color:var(--soft)}
+.lv input{flex:none;margin:0}.lv input[type=radio],.lv input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0}
+.lv .got{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;font-size:15px}.lv .warn{margin:0 0 8px}.lv .jr{border-top:0}
+.lv dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:9px 12px;margin:0;font-size:15px}.lv dt{font-weight:800}.lv dd{margin:0;overflow-wrap:anywhere}.lv dd small{display:block;font-size:13px;color:var(--soft)}
+.lv .pick{display:flex;flex-wrap:nowrap;gap:9px;align-items:flex-start;margin-top:7px;font-size:14px;font-weight:400;line-height:1.5}.lv .pick span{white-space:pre-line}.lv .pick b{font-weight:600}.flag{display:inline-block;background:#FFF0C7;border-radius:999px;padding:1px 8px;font-weight:700}
+.lv .ft{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:14px}.lv dl+.ft{padding-top:12px;border-top:1px solid var(--cloud)}.btn.del{background:var(--err);border-color:var(--err);color:#fff}.lv .dm{margin:0;background:var(--cloud);border-radius:10px;padding:10px 12px;font-size:15px}
+.lnk{border:0;background:none;padding:6px 0;font:inherit;font-size:13px;color:var(--soft);text-decoration:underline;cursor:pointer}.sub .lnk{font-size:inherit;font-weight:700;color:var(--navy)}
+.pv .jr{grid-template-columns:minmax(0,1fr) auto auto}.jr b span{font-weight:400}#out td>small{display:block;font-size:13px;color:var(--soft)}
+@media(min-width:561px){.pv>.jr .do,.pv details .do{grid-column:3}}
+@media(max-width:560px){.lv{padding:14px}.lv dl{grid-template-columns:minmax(0,1fr);gap:2px}.lv dd{margin-bottom:10px}.pv .jr{grid-template-columns:minmax(0,1fr) auto}.lnk{min-height:44px}
+  #out>table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:10px 4px;border-bottom:1px solid var(--cloud)}#out>table td{padding:0;border:0;overflow-wrap:anywhere}#out>table td:nth-child(n+3),#out>table td[colspan]{grid-column:1/-1}#out>table td:nth-child(3){display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;font-size:13px;color:var(--soft)}#out>table td:nth-child(4){margin-top:6px}}
 .mon{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:720px){.mon{grid-template-columns:minmax(0,1fr)}}
 .kpi{background:var(--navy);color:#fff;border-radius:16px;padding:16px;display:grid;gap:2px;position:sticky;top:12px}
@@ -446,7 +459,7 @@ const api=async(b,url='/api/study')=>{let r;try{r=await fetch(url,{method:'POST'
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('#qd').max=today();$('#qd').value=today();
 $('#f').addEventListener('submit',async ev=>{ev.preventDefault();$('#e').textContent='';KEY=$('#k').value;
-  try{data=await api({action:'admin'});gotAt=Date.now();$('#tabs').hidden=false;$('#aEdit').hidden=false;showTab(location.hash.slice(1)||'meetBox');draw();loadActivity();loadQnaAdmin();bellStart();await loadConfig()}catch(x){$('#e').textContent=x.message}});
+  try{data=await api({action:'admin'});gotAt=Date.now();$('#tabs').hidden=false;$('#aEdit').hidden=false;showTab(location.hash.slice(1)||'meetBox');draw();loadKeep();loadActivity();loadQnaAdmin();bellStart();await loadConfig()}catch(x){$('#e').textContent=x.message}});
 
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2400)}
 /* 탭 */
@@ -801,8 +814,10 @@ let gotAt=0;
 async function loadJoins(now){if(!now&&Date.now()-gotAt<5000)return;try{data=await api({action:'admin'});gotAt=Date.now();draw();drawMeetings()}catch(x){$('#e').textContent=x.message}}
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
 const when=at=>{const d=new Date(Date.parse(at)+324e5).toISOString();return (+d.slice(5,7))+'/'+(+d.slice(8,10))+' '+d.slice(11,16)}; // 한국 시각
+const stopped=m=>!!m.stopUntil&&Date.parse(m.stopUntil)>Date.now(); // 비밀번호를 여러 번 틀려서 로그인이 멈춘 분. 시각이 지나면 저절로 풀려요
+const until=at=>{const [d,t]=when(at).split(' ');return d===when(new Date().toISOString()).split(' ')[0]?t:d+' '+t}; // 오늘이면 시각만
 const payName=p=>p==='bank'?A('계좌이체'):p==='card'?A('현장 카드'):A('결제 없음');
-const stName=s=>({wait:A('입금 대기'),onsite:A('현장 결제 예정'),paid:A('결제 완료'),refund:A('환불 필요'),refunded:A('환불 완료'),canceled:A('취소')})[s]||A('신청 완료');
+const stName=s=>({wait:A('입금 대기'),onsite:A('현장 결제 예정'),paid:A('결제 완료'),refund:A('환불 필요'),refunded:A('환불 완료'),canceled:A('취소'),lost:A('돌려주지 못함')})[s]||A('신청 완료');
 // 그날 잡혀 있는 모임. 쉬기로 했거나 지웠으면 undefined (서버의 planned 와 같은 규칙)
 const plan=(d,c=CFG)=>c.meetings.findLast(m=>m.date===d)||(c.regular.on&&!c.skip.includes(d)&&SC.parse(d).getDay()===Number(c.regular.day)?c.regular:undefined);
 // 없앤 모임에 한 신청인지. 그날이 지나도 환불할 때까지 알아볼 수 있어요 (서버의 isClosed 와 같은 규칙)
@@ -814,17 +829,141 @@ function joinRow(id,name,small,st,...btns){const r=el('div','jr'),n=el('div'),ac
   for(const [label,body,done,ask] of btns.filter(Boolean)){const b=el('button','btn mini',label);b.type='button';b.setAttribute('aria-label',name+' '+label);act.append(b,' ');
     b.onclick=async()=>{if(ask&&!b.dataset.c){b.dataset.c=1;b.textContent=ask;b.setAttribute('aria-label',name+' '+ask);return}
       b.disabled=true;$('#e').textContent='';
-      try{const j=await api(body);data.joins=j.joins;data.cancels=j.cancels;draw();toast(done)}
+      try{const j=await api(body);data.joins=j.joins;data.cancels=j.cancels;draw();toast(done);if(lv?.view)loadCheck()} // 펼쳐 둔 탈퇴 처리 칸의 '먼저 끝낼 일'도 새로 받아요
       catch(x){await loadJoins(true);$('#e').textContent=x.message;toast(x.message)} // 그사이 취소됐거나 다른 창에서 바꿨으면 새로 받아서 보여줘요
       document.querySelector('[data-id="'+CSS.escape(id)+'"] .btn')?.focus({preventScroll:true})}}
   r.append(n,el('span','pill '+st,stName(st)),act);return r}
+
+/* ---------- 탈퇴 처리와 1년이 지난 분 ----------
+   priv: 서버의 admin-keep 답 (한 분씩 마지막 참여일과 탈퇴 요청, 주인 없는 기록, 회비 기록, 지운 기록). 저장소를 통째로 읽는 일이라 관리 화면을 열 때와 여기서 무언가 바꾼 뒤에만 불러요
+   lv: 지금 펼친 칸 하나 { name, at: 'table'(가입자 표) 또는 'list'(개인정보 정리), why·asked·ok(받아 두기에 적은 것), view(admin-leave-check 답), keep(글마다 남길지), err }
+   byes: 다 지운 분의 칸 { name, 서버의 admin-leave 답 }. '닫기'를 누를 때까지 남아서, 다른 분을 열어도 보낼 글이 사라지지 않아요 */
+let priv=null,privErr='',lv=null,byes=[];const fold={soon:true}; // fold: 접힌 칸을 열어 뒀는지. 다시 그려도 그대로 두려고 적어 둬요
+const kday=at=>new Date(Date.parse(at)+324e5).toISOString().slice(0,10); // 한국 날짜
+const longDay=d=>(+d.slice(0,4))+'년 '+(+d.slice(5,7))+'월 '+(+d.slice(8))+'일';
+const whyName=w=>({ask:A('탈퇴 요청'),admin:A('운영자가 지움'),year:A('1년 지남')})[w]||A('주인 없는 기록');
+async function loadKeep(){try{priv=await api({action:'admin-keep'});privErr=''}catch(x){priv=null;privErr=x.message}if(data)draw()}
+async function loadCheck(l=lv){ // 지울 내용을 새로 받아요. 나초가 표시해 둔 글은 그대로 두고, 처음 보는 글만 서버가 알려 준 대로 표시해요. 그사이 다른 분의 칸(l 이 아닌 칸)을 열었으면 받지 않고 다시 그리기만 해요
+  if(l&&l===lv)try{const v=await api({action:'admin-leave-check',name:l.name});l.keep=Object.fromEntries(v.posts.map(p=>[p.id,l.keep?.[p.id]??!p.flag]));l.view=v}
+  catch(x){if(lv!==l)return;if(l.view)l.err=x.message;else{lv=null;$('#e').textContent=x.message;toast(x.message)}}
+  draw()}
+const lvFocus=()=>document.querySelector('.lv:not(.bye) h3')?.focus({preventScroll:true});
+async function openLeave(name,at){if(lv&&lv.name===name&&lv.at===at){lv=null;return draw()} // 다시 누르면 닫아요
+  if(!priv)await loadKeep();if(!priv)throw new Error(privErr); // 받아 둔 요청이 있는지 모르는 채로 열지 않아요
+  const p=priv.people.find(x=>x.name===name);lv={name,at,why:'ask',asked:'',ok:false}; // 요청받은 날은 환불 금액을 정하는 날이라, 오늘로 채우지 않고 직접 고르게 해요
+  if(at==='list'||p?.ask||p?.leaving)await loadCheck();else draw();lvFocus()}
+/* 버튼 하나. 누르면 f 를 하고, ask 가 있으면 한 번 더 물어봐요. 두 번 연달아 누르거나 Enter 를 누르고 있어도 바로 넘어가지 않게, 0.6초가 지난 뒤에 누른 것만 두 번째로 쳐요. 10초 동안 안 누르면 처음 글자로 돌아가요.
+   안 되면 이유를 보여주고 새로 받아요 (다른 창에서 먼저 바꿨을 수 있어요). l: 이 버튼이 들어 있는 펼친 칸. 그사이 다른 분의 칸을 열었으면 이유는 이름과 함께 맨 위에 적어요 */
+function lvBtn(label,f,ask,cls='btn mini',l){const b=el('button',cls,label);let at=0,t;b.type='button';b.onkeydown=e=>{if(e.repeat)e.preventDefault()};b.onclick=async()=>{
+    if(ask&&!at){at=Date.now();b.textContent=ask;t=setTimeout(()=>{at=0;b.textContent=label},1e4);return}
+    if(ask&&Date.now()-at<600)return;
+    clearTimeout(t);b.disabled=true;$('#e').textContent='';if(l)l.err='';
+    try{await f(b)}catch(x){if(l&&lv===l)l.err=x.message;else $('#e').textContent=(l?l.name+': ':'')+x.message;toast(x.message);await loadKeep();if(l?.view)await loadCheck(l)}
+    at=0;b.textContent=label;b.disabled=false;if(b.isConnected)b.focus({preventScroll:true});else if(!l||lv===l)lvFocus()};return b} // 다시 그려서 버튼이 없어졌으면 칸의 제목으로 가요
+// 다 지운 뒤 요청한 분에게 보낼 글
+const byeText=d=>[A('요청하신 대로 지웠어요.'),
+  !d.renamed&&!d.kept?A('휴대폰 번호, 비밀번호, 모임 대화, 쓰신 글을 모두 지웠어요.'):
+  !d.kept?A('휴대폰 번호, 비밀번호, 모임 대화, 쓰신 글은 모두 지웠고, 지난 모임 신청은 닉네임을 지우고 남겼어요.'):
+  A('휴대폰 번호, 비밀번호, 모임 대화, 답이 없는 글은 모두 지웠고, {남긴것} 닉네임을 지우고 남겼어요.',{남긴것:d.renamed?A('지난 모임 신청과 답한 글은'):A('답한 글은')}),
+  d.until&&A('회비가 있는 모임의 기록은 닉네임, 모임, 금액, 결제 방법, 입금과 환불 상태, 날짜만 {날짜}까지 따로 보관해요.',{날짜:longDay(d.until)})].filter(Boolean).join(' ');
+// 다 지운 뒤의 칸
+function byePanel(d){
+  const box=el('div','lv bye'),h=el('h3',null,A('{이름} 님을 지웠어요',{이름:d.name})),f=el('div','ft'),text=byeText(d);h.tabIndex=-1;box.append(h);
+  if(d.why==='ask'){box.append(el('p','hint',A('요청한 분에게 이 글을 보내 주세요.')),el('p','dm',text));
+    f.append(lvBtn(A('글 복사'),()=>navigator.clipboard.writeText(text).then(()=>toast(A('복사했어요')),()=>toast(A('복사가 막혔어요. 글을 직접 골라 복사해 주세요'))),'','btn pri'))}
+  f.append(lvBtn(A('닫기'),()=>{byes=byes.filter(x=>x!==d);draw()}));box.append(el('p','hint',A('활동 사진, 관리 노트, 내려받아 둔 명단은 직접 봐 주세요.')),f);return box}
+/* 펼친 칸: 받아 두기 → 먼저 끝낼 일 → 지울 내용 */
+function leavePanel(){
+  const l=lv,v=l.view,name=l.name,box=el('div','lv'),h=el('h3'),btn=(t,f,ask,cls)=>lvBtn(t,f,ask,cls,l);h.tabIndex=-1;box.append(h);
+  const foot=(...x)=>{if(l.err){const e=el('p','err',l.err);e.setAttribute('role','alert');box.append(e)}const f=el('div','ft');f.append(...x);box.append(f);return box};
+  const row=(t,small,...btns)=>{const r=el('div','jr'),n=el('div'),a=el('div','do');n.append(el('b',null,t));if(small)n.append(el('small',null,small));for(const b of btns)a.append(b,' ');r.append(n,a);box.append(r)};
+  if(!v){h.textContent=A('{이름} 님 탈퇴 처리',{이름:name});
+    const why=el('div','why'),ask=el('div','why'),d=el('input'),c=el('input'),day=el('label',null,A('요청받은 날')),chk=el('label');why.setAttribute('role','radiogroup');why.setAttribute('aria-label',h.textContent);
+    for(const [w,t,small] of [['ask',A('본인이 요청했어요')],['admin',A('운영자가 지워요'),A('(만 14세 미만을 알게 됐을 때, 시험용 계정)')]]){
+      const b=el('label'),i=el('input');i.type='radio';i.name='lvWhy';i.checked=l.why===w;i.onchange=()=>{l.why=w;ask.hidden=w!=='ask'};b.append(i,t);if(small)b.append(el('small',null,small));why.append(b)}
+    d.type='date';d.value=l.asked;d.max=SC.today();d.min=kday(data.members.find(m=>m.name===name)?.createdAt||0);d.onchange=()=>{l.asked=d.value};day.append(d);
+    c.type='checkbox';c.checked=l.ok;c.onchange=()=>{l.ok=c.checked};chk.append(c,A('등록된 번호로 본인인지 확인했어요'));ask.append(day,chk);ask.hidden=l.why!=='ask';box.append(why,ask);
+    return foot(btn(A('받아 두기'),async()=>{await api({action:'admin-ask',name,to:'on',why:l.why,asked:l.asked,checked:l.ok});toast(A('받아 뒀어요'));await loadKeep();await loadCheck(l)},'','btn pri'),el('span','hint',A('끝날 때까지 \'지금 확인할 것\'에 남아요')))}
+  const asked=v.why==='ask'||v.why==='admin',got=el('p','got'),s=el('span');h.textContent=asked?A('{이름} 님 탈퇴 처리',{이름:name}):A('{이름} 님 지울 내용',{이름:name});
+  if(v.leaving)s.textContent=A('지우다가 멈췄어요. 아래 버튼을 누르면 이어서 지워요.');
+  else if(v.why==='ask')s.append(A('본인 요청 {날짜}',{날짜:v.asked})+' · ',el('b',null,A('{날짜}까지 알려 주기',{날짜:v.due})));
+  else s.textContent=v.why==='admin'?A('{날짜}에 운영자가 지우기로 했어요.',{날짜:v.asked}):v.why==='year'?A('마지막 참여일로부터 1년이 지났어요. {날짜}까지 지워 주세요.',{날짜:v.due}):A('가입자가 없는 닉네임의 기록이에요. 예전에 \'삭제\'로 지운 분이 남긴 것이에요.');
+  got.append(s);box.append(got);
+  if(asked&&!v.leaving)got.append(btn(v.why==='ask'?A('요청 취소'):A('지우지 않기'),async()=>{await api({action:'admin-ask',name,to:'off'});if(lv===l)lv=null;toast(data.cancels.some(c=>c.name===name&&c.asked)?A('되돌렸어요. 대신 취소한 모임은 되살아나지 않아요'):A('되돌렸어요. 신청과 글은 그대로예요'));await loadKeep()}));
+  // 요청한 뒤에 열린 모임: 나왔는지 나초가 골라요. 고른 뒤에도 바꿀 수 있어요
+  const pick=(date,came,t)=>btn(t,async()=>{await api({action:'admin-ask',name,to:'came',date,came});await loadCheck(l)});
+  for(const p of v.picked)row(SC.label(p.date)+' '+p.title+' · '+(p.came?A('나왔어요'):A('안 나왔어요')),'',!v.leaving&&pick(p.date,!p.came,p.came?A('안 나왔어요로 바꾸기'):A('나왔어요로 바꾸기'))||'');
+  if(v.todo.length){box.append(el('p','warn',A('먼저 끝낼 일이 {n}가지 있어요. 다 끝나면 지우기 버튼이 나와요.',{n:v.todo.length})));
+    const money=async body=>{const j=await api({name,...body});data.joins=j.joins;data.cancels=j.cancels;await loadCheck(l)};
+    for(const t of v.todo){const title=SC.label(t.date)+' '+t.title,sum={금액:won(t.back||0)},by=t.full?'':' '+A('(요청받은 {날짜} 기준)',{날짜:v.asked});
+      if(t.do==='pick')row(title,A('요청받은 날부터 지금까지 열린 모임이에요. 나왔는지 골라 주세요'),pick(t.date,true,A('나왔어요')),pick(t.date,false,A('안 나왔어요')));
+      if(t.do==='cancel')row(title+' · '+stName(t.status)+' '+won(t.won),(t.of==='soon'?A('아직 안 열린 모임이에요.'):t.of==='absent'?A('안 나온 모임이에요.'):A('쉬거나 없앤 모임이에요.'))+' '+
+        (!t.back?A('환불 규정으로는 돌려줄 금액이 없어요'):t.status==='wait'?A('취소하면 입금했을 때만 {금액}을 돌려줘요',sum):t.full?A('취소하면 전액 {금액}을 돌려줘요',sum):A('취소하면 환불 규정대로 {금액}을 돌려줘요',sum))+by,
+        btn(A('대신 취소하기'),()=>money({action:'admin-cancel',date:t.date}),A('이 신청을 취소해요 · 한 번 더')));
+      if(t.do==='refund'){const to=x=>()=>money({action:'admin-refund',date:t.date,id:t.id,to:x});
+        row(title+' · '+stName(t.status)+' '+won(t.back),A('이미 취소한 모임이에요. 돌려준 뒤에 눌러 주세요'),btn(A('환불했어요'),to('refunded')),btn(A('돌려줄 방법이 없어요'),to('lost'),A('\'돌려주지 못함\'으로 남겨요 · 한 번 더'),'lnk'))}}
+    if(l.err)foot();return box}
+  const {notes:o,gone:g,drop,said,pay}=v,warn=(n,t)=>n&&box.append(el('p','warn',t));
+  warn(o.unpaid,A('지난 모임 {n}건은 회비를 받았는지 확인하지 않았어요. 받았으면 위쪽 \'지난 모임\'에서 \'입금 확인\'이나 \'결제 확인\'을 먼저 눌러 주세요.',{n:o.unpaid}));
+  warn(o.early,A('입금을 확인하기 전에 취소한 신청이 {n}건 있어요. 통장에 들어온 돈이 없는지 봐 주세요.',{n:o.early}));
+  warn(o.legacy,A('결제 상태를 적지 않던 때의 신청 {n}건이 같이 취소돼요. 미리 받은 회비가 있으면 먼저 돌려주세요.',{n:o.legacy}));
+  warn(o.old,A('가입하기 전 기록이 {n}건 섞여 있어요. 예전에 지운 분의 것일 수 있으니 브로와 같이 확인한 뒤에 지워 주세요.',{n:o.old}));
+  const dl=el('dl'),dd=(t,main,...small)=>{const e=el('dd',null,main);for(const x of small)if(x)e.append(el('small',null,x));dl.append(el('dt',null,t),e);return e},list=(...x)=>x.filter(Boolean).join(', ')||A('없어요');
+  dd(A('지워요'),list(v.why!=='orphan'&&A('휴대폰 번호와 비밀번호'),g.chats&&A('모임 대화 {n}개',{n:g.chats}),g.qna&&A('답이 없는 질문 {n}개',{n:g.qna}),g.comments&&A('답이 없는 댓글 {n}개',{n:g.comments}),g.alerts&&A('답글 알림')),
+    drop.soon&&A('앞으로 열릴 모임 신청 {n}건도 취소돼서 자리가 비어요',{n:drop.soon}),drop.absent&&A('안 나온 모임 신청 {n}건도 지워요',{n:drop.absent}),drop.closed&&A('쉬거나 없앤 모임 신청 {n}건도 지워요',{n:drop.closed}));
+  const kept=()=>v.posts.filter(p=>l.keep[p.id]).length,line=el('span'),fill=()=>{const t=list(v.renamed&&A('지난 모임 신청 {n}건',{n:v.renamed}),v.posts.length&&(v.leaving?A('처음에 고른 글'):A('아래에서 고른 글 {n}개',{n:kept()})));line.textContent=v.renamed||v.posts.length?t+' → \'탈퇴한 스터디원\'':t};fill();
+  const e=dd(A('이름만 바꿔요'),null);e.append(line);
+  if(v.posts.length&&!v.leaving){e.append(el('small',null,A('나초가 답을 단 글이에요. 표시한 글만 남기고, 표시를 빼면 답까지 지워요')));
+    for(const p of v.posts){const b=el('label','pick'),i=el('input'),x=el('span',null,(p.kind==='q'?A('질문'):A('댓글'))+': '+p.text+' ');i.type='checkbox';i.checked=l.keep[p.id];i.onchange=()=>{l.keep[p.id]=i.checked;fill()};
+      x.append(el('b',null,A('답')+': '+p.answer));if(p.flag)x.append(' ',el('span','flag',p.flag==='nick'?A('글 속에 닉네임이 있어요'):A('글 속에 번호 모양이 있어요')));b.append(i,x);e.append(b)}}
+  dd(A('따로 둬요'),pay.n?A('회비 기록 {n}건',{n:pay.n}):A('회비가 있는 모임의 기록이 없어요'),pay.n&&A('닉네임, 모임, 금액, 결제 방법, 입금과 환불 상태, 날짜만. 가장 늦은 것이 {날짜}까지. 스터디원 화면에는 나오지 않아요',{날짜:longDay(pay.until)}));
+  const at=list(said.chats&&A('모임 대화 {n}곳',{n:said.chats}),said.qna&&A('질문과 답 {n}곳',{n:said.qna}),said.comments&&A('댓글 {n}곳',{n:said.comments}),said.photos&&A('사진 설명 {n}곳',{n:said.photos}));
+  dd(A('직접 봐 주세요'),list(v.photos&&A('참여한 날의 활동 사진 {n}장',{n:v.photos}),A('관리 노트'),A('내려받아 둔 명단')),(said.chats||said.qna||said.comments||said.photos)&&A('다른 글에도 이 닉네임이 적혀 있어요: {곳}. 이 글들은 지우지 않아요',{곳:at}));
+  box.append(dl);
+  const go=async b=>{b.textContent=A('지우는 중이에요…');let r;
+    try{r=await api({action:'admin-leave',name,keep:Object.keys(l.keep).filter(id=>l.keep[id])})}
+    catch(x){await loadKeep();if(!priv||[...priv.people,...priv.orphans].some(p=>p.name===name))throw x;r={why:v.why,renamed:v.renamed,kept:kept(),until:pay.until}} // 다 지웠는데 답만 못 받았어요
+    byes.push({...r,name});if(lv===l)lv=null;await Promise.all([loadKeep(),loadJoins(true)]);
+    if(lv)return toast(A('{이름} 님을 지웠어요',{이름:name})); // 그사이 다른 분의 칸을 열었으면 그 자리에 그대로 있게 해요
+    const h3=[...document.querySelectorAll('.bye h3')].at(-1);h3.focus({preventScroll:true});h3.parentNode.scrollIntoView({block:'center'})};
+  return foot(btn(v.leaving?A('이어서 지우기'):A('{이름} 님 지우기',{이름:name}),go,A('정말 지워요 · 한 번 더'),'btn del'),el('span','hint',A('한 번 더 물어보고, 지우면 되돌릴 수 없어요')))}
+/* 개인정보 정리: 지우다 멈춘 분, 탈퇴 요청, 1년 지난 분, 주인 없는 기록 · 곧 1년이 되는 분 · 보관 중인 회비 기록 · 지운 기록 */
+const keepSort=()=>{const o={stuck:[],ask:[],year:[],soon:[],lone:priv?priv.orphans:[]};for(const p of priv?priv.people:[])(p.leaving?o.stuck:p.ask?o.ask:p.left<0?o.year:p.left<=30?o.soon:[]).push(p);return o};
+function drawKeep(out){
+  const h=el('h2',null,A('개인정보 정리'));h.id='privHead';out.append(h);
+  if(!priv){const p=el('p','hint',privErr||'…');if(privErr)p.append(' ',lvBtn(A('다시 불러오기'),loadKeep));return out.append(p)}
+  const {stuck,ask,year,soon,lone}=keepSort(),box=el('div','day pv'),none=!stuck.length&&!ask.length&&!year.length&&!lone.length;
+  out.append(el('p','hint',A('마지막 참여일로부터 1년이 지난 분이 여기에 나와요. 저절로 지워지지 않으니 5일 안에 지워 주세요.')),box);
+  const line=(to,name,small,pill,...btns)=>{const r=el('div','jr'),n=el('div'),b=el('b',null,name),a=el('div','do');n.append(b,el('small',null,small));r.append(n);if(pill)r.append(el('span','pill refund',pill));
+    for(const x of btns)a.append(x,' ');if(btns.length)r.append(a);to.append(r);if(lv&&lv.at==='list'&&lv.name===name&&btns.length)to.append(leavePanel());return b};
+  const see=(name,t)=>lvBtn(t,()=>openLeave(name,'list')),stay=name=>lvBtn(A('계속 함께해요'),async()=>{await api({action:'admin-stay',name});toast(A('오늘부터 다시 1년이에요'));if(lv?.name===name)lv=null;await loadKeep()},A('오늘부터 다시 1년이에요 · 한 번 더'));
+  box.append(...byes.map(byePanel));
+  for(const p of stuck)line(box,p.name,A('지우다가 멈췄어요. 이어서 지워 주세요'),A('지우는 중'),see(p.name,A('이어서 하기')));
+  for(const p of ask)line(box,p.name,p.ask.due?A('본인 요청 {날짜}',{날짜:p.ask.asked})+' · '+A('{날짜}까지 알려 주기',{날짜:p.ask.due}):A('{날짜}에 운영자가 지우기로 했어요.',{날짜:p.ask.asked}),A('탈퇴 요청'),see(p.name,A('이어서 하기')));
+  for(const p of year)line(box,p.name,A('마지막 참여 {날짜}',{날짜:p.last})+' · '+A('{날짜}까지 지우기',{날짜:addDay(p.until,5)}),A('1년 지남'),see(p.name,A('지울 내용 보기')),stay(p.name));
+  for(const o of lone)line(box,o.name,A('가입자가 없는 닉네임이에요')+' · '+counts(o),A('주인 없는 기록'),see(o.name,A('지울 내용 보기')));
+  const first=priv.people.map(p=>p.until).sort()[0],note=[none&&A('지금은 지울 분이 없어요.'),!year.length&&first&&A('가장 빠르면 {날짜}에 1년 지난 분이 나와요.',{날짜:addDay(first,1)})].filter(Boolean).join(' ');
+  if(note)box.append(el('p','hint',note));
+  for(const p of priv.people)if(p.old&&!p.leaving)line(box,p.name,A('가입하기 전 기록이 {n}건 있어요. 예전에 지운 분의 것일 수 있어요. 브로와 같이 확인해 주세요',{n:p.old}));
+  const more=(k,title,items,f)=>{if(!items.length)return;const d=el('details'),s=el('summary',null,title);d.open=!!fold[k];d.ontoggle=()=>{fold[k]=d.open};d.append(s);items.forEach(x=>f(d,x));box.append(d)};
+  more('soon',A('곧 1년이 되는 분 {n}명',{n:soon.length}),soon,(d,p)=>line(d,p.name,A('마지막 참여 {날짜}',{날짜:p.last})+' · '+(p.left?A('{n}일 뒤 1년',{n:p.left}):A('오늘로 1년')),'',stay(p.name)));
+  more('pay',A('보관 중인 회비 기록 {n}건',{n:priv.pay.length}),priv.pay,(d,p)=>{
+    const st={paid:A('결제 완료'),wait:A('입금을 확인하지 않음'),onsite:A('결제를 확인하지 않음'),unknown:A('냈는지 확인되지 않음'),refund:A('{금액} 환불 필요',{금액:won(p.refund||0)}),refunded:A('{금액} 돌려줌',{금액:won(p.refund||0)}),lost:A('{금액} 돌려주지 못함',{금액:won(p.refund||0)}),canceled:p.was==='wait'?A('입금 확인 전에 취소'):A('취소, 돌려줄 금액 없음')}[p.status];
+    line(d,p.name,[p.date+' '+p.title,(p.pay?payName(p.pay)+' ':'')+won(p.won),st,A('{날짜}까지 보관',{날짜:p.until})].filter(Boolean).join(' · ')).append(' ',el('span',null,A('({날짜} 탈퇴)',{날짜:kday(p.leftAt)})))});
+  more('log',A('지운 기록 {n}건',{n:priv.log.length}),priv.log,(d,x)=>line(d,kday(x.at)+' · '+whyName(x.why),counts(x.n)+' '+A('(닉네임은 적지 않아요)')))}
+const addDay=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const counts=n=>[n.joins&&A('신청 {n}',{n:n.joins}),n.cancels&&A('취소와 환불 {n}',{n:n.cancels}),n.chats&&A('대화 {n}',{n:n.chats}),n.qna&&A('질문 {n}',{n:n.qna}),n.comments&&A('댓글 {n}',{n:n.comments}),n.pay&&A('회비 기록 {n}',{n:n.pay}),n.rest&&A('알림과 접속 기록 {n}',{n:n.rest})].filter(Boolean).join(', ')||A('남은 기록 없음');
 function draw(){
   const out=$('#out');out.textContent='';$('#csv').hidden=false;const t=SC.today();
   const by={};for(const j of [...data.joins].sort((a,b)=>a.at.localeCompare(b.at)))(by[j.date]??=[]).push(j);
   const days=Object.keys(by).sort();const up=days.filter(d=>d>=t),past=days.filter(d=>d<t).reverse();
   const need=data.cancels.filter(c=>c.status==='refund'),rest=data.cancels.filter(c=>c.status!=='refund'),n=data.joins.filter(todo).length;
-  $('#joinCnt').hidden=!(n+need.length);$('#joinCnt').textContent=n+need.length;
-  out.append(el('p','sub',n+need.length?A('지금 확인할 것: 입금과 결제 {n}건, 환불 {r}건',{n,r:need.length}):A('지금 확인할 것이 없어요.')));
+  const {stuck,ask,year,lone}=keepSort(),mine=stuck.length+ask.length+year.length+lone.length,all=n+need.length+mine;
+  $('#joinCnt').hidden=!all&&!privErr;$('#joinCnt').textContent=all||'!'; // 목록을 못 불러왔으면 확인할 것이 있을 수도 있어서 숫자 대신 !
+  const sum=el('p','sub',all?A('지금 확인할 것: 입금과 결제 {n}건, 환불 {r}건',{n,r:need.length}):privErr?'':priv?A('지금 확인할 것이 없어요.'):A('확인할 것을 불러오는 중이에요…'));out.append(sum); // 아직 받지 못했는데 없다고 하지 않아요
+  if(privErr){const w=el('b',null,A('탈퇴 요청과 1년 지난 분은 불러오지 못했어요.'));w.style.color='var(--err)';sum.append(all?'. ':'',w,' ',lvBtn(A('다시 불러오기'),loadKeep,'','lnk'))}
+  if(mine){const b=el('button','lnk',[(ask.length||year.length)&&A('탈퇴 요청 {n}건, 1년 지난 분 {m}명',{n:ask.length,m:year.length}),stuck.length&&A('지우다 멈춘 분 {n}명',{n:stuck.length}),lone.length&&A('주인 없는 기록 {n}건',{n:lone.length})].filter(Boolean).join(', '));
+    b.type='button';b.onclick=()=>$('#privHead').scrollIntoView({behavior:'smooth'});sum.append(', ',b)} // 누르면 아래 '개인정보 정리'로 가요
   const meets=(title,list)=>{
     out.append(el('h2',null,title));if(!list.length)out.append(el('p',null,A('없어요')));
     for(const d of list){const js=by[d],p=plan(d),box=el('div','day'),time=/^\d\d:\d\d$/.test(js[0].time||'')?SC.hours(p&&d>=t?p.start:js[0].time,p&&d>=t?p.end:js[0].end):'',name=(p&&d>=t?p:js[0]).title||'';
@@ -833,7 +972,7 @@ function draw(){
       box.append(h,el('div','sub',A('장소 {장소} · 비용 {비용}',{장소:(p&&d>=t?p:js[0]).place||'-',비용:p&&d>=t?SC.feeText(p.fee):js[0].fee||'-'})+(pays.length?A(' · 결제 완료 {n}명 · 확인할 것 {m}건',{n:pays.filter(j=>j.status==='paid').length,m:js.filter(todo).length}):'')));
       if(lost(js[0]))box.append(el('p','warn',A('지우거나 쉬기로 한 모임이에요. 신청한 분에게 알려 주세요. 결제 완료인 분은 전액 환불로 넘겨 주세요.')));
       for(const j of js){const who={date:j.date,name:j.name},pay=(to,done)=>[{action:'admin-pay',...who,to},done];
-        box.append(joinRow('j'+j.date+j.name,j.name,(j.won?payName(j.pay)+' '+won(j.won)+' · ':'')+A('{시각} 신청',{시각:when(j.at)}),j.status,
+        box.append(joinRow('j'+j.date+(j.tag||j.name),j.name,j.tag?'':(j.won?payName(j.pay)+' '+won(j.won)+' · ':'')+A('{시각} 신청',{시각:when(j.at)}),j.status, // tag: 탈퇴해서 이름을 바꾼 신청. 시각은 보여주지 않아요
           j.status==='wait'&&[A('입금 확인'),...pay('paid',A('{이름}님 결제 완료로 바꿨어요',{이름:j.name}))],
           j.status==='onsite'&&!lost(j)&&[A('결제 확인'),...pay('paid',A('{이름}님 결제 완료로 바꿨어요',{이름:j.name}))],
           j.status==='paid'&&lost(j)&&[A('전액 환불로 넘기기'),...pay('refund',A('취소와 환불로 옮겼어요')),A('{금액} 환불로 넘겨요 · 한 번 더',{금액:won(j.won)})],
@@ -845,10 +984,10 @@ function draw(){
   meets(A('다가오는 모임'),up);
   /* 취소와 환불: 입금했거나 입금했을 수도 있는 신청만 남아요. 금액은 취소한 날짜로 서버가 계산해요 */
   const back=c=>{const to=(x,done)=>[{action:'admin-refund',date:c.date,name:c.name,id:c.id,to:x},done];
-    const money=c.status==='refund'?A('{금액} 돌려주기',{금액:won(c.refund)}):c.status==='refunded'?A('{금액} 돌려줌 · {시각}',{금액:won(c.refund),시각:when(c.refundedAt)}):c.refund?A('입금 확인 전에 취소 · 입금했다면 {금액} 돌려주기',{금액:won(c.refund)}):A('돌려줄 금액 없음');
-    return joinRow('c'+c.date+c.name+c.id,c.name,money+' · '+SC.label(c.date)+' '+payName(c.pay)+' '+won(c.won)+' · '+A('{시각} 취소',{시각:when(c.canceledAt)}),c.status,
+    const money=c.status==='refund'?A('{금액} 돌려주기',{금액:won(c.refund)}):c.status==='refunded'?A('{금액} 돌려줌 · {시각}',{금액:won(c.refund),시각:when(c.refundedAt)}):c.status==='lost'?A('{금액} 돌려주지 못함',{금액:won(c.refund)}):c.refund?A('입금 확인 전에 취소 · 입금했다면 {금액} 돌려주기',{금액:won(c.refund)}):A('돌려줄 금액 없음');
+    return joinRow('c'+c.date+c.name+c.id,c.name,money+' · '+SC.label(c.date)+' '+payName(c.pay)+' '+won(c.won)+' · '+A('{시각} 취소',{시각:when(c.canceledAt)})+(c.asked&&c.asked!==kday(c.canceledAt)?' · '+A('탈퇴를 요청받은 {날짜} 기준',{날짜:c.asked}):''),c.status,
       c.status==='refund'&&[A('환불했어요'),...to('refunded',A('{이름}님 환불 완료로 바꿨어요',{이름:c.name}))],
-      c.status==='refunded'&&[A('되돌리기'),...to('refund',A('환불 필요로 되돌렸어요')),A('환불 필요로 되돌려요 · 한 번 더')],
+      (c.status==='refunded'||c.status==='lost')&&[A('되돌리기'),...to('refund',A('환불 필요로 되돌렸어요')),A('환불 필요로 되돌려요 · 한 번 더')],
       c.status==='canceled'&&c.refund&&[A('입금이 들어왔어요'),...to('refund',A('환불 필요로 바꿨어요'))])};
   out.append(el('h2',null,A('취소와 환불')));
   if(!data.cancels.length)out.append(el('p',null,A('없어요')));
@@ -856,21 +995,26 @@ function draw(){
     if(rest.length){const d=el('details'),s=el('summary',null,A('처리가 끝난 기록 {n}건',{n:rest.length}));d.open=!need.length;d.append(s,...rest.map(back));box.append(d)}
     out.append(box)}
   meets(A('지난 모임'),past);
+  drawKeep(out);
   out.append(el('h2',null,A('가입자 {n}명',{n:data.members.length})));
-  out.append(el('p','sub',A('비밀번호를 잊은 분: 등록된 번호로 본인인지 확인한 뒤 임시 비밀번호를 발급해 알려주세요. 잠긴 계정도 함께 풀려요.')));
+  const how=el('p','sub',A('비밀번호를 잊은 분: 등록된 번호로 본인인지 확인한 뒤 임시 비밀번호를 발급해 알려주세요. 잠긴 계정도 함께 풀려요.'));out.append(how);
+  if(data.members.some(stopped)){const s=el('span',null,A('비밀번호를 기억하는데 로그인이 멈춘 분은 \'풀어 주기\'만 눌러 주세요. 비밀번호는 그대로예요.'));s.style.display='block';how.append(s)}
   const tb=el('table');
-  for(const m of [...data.members].sort((a,b)=>b.createdAt.localeCompare(a.createdAt))){
-    const tr=el('tr'),nm=el('td',null,m.name);if(m.locked)nm.append(' ',el('span','lock',A('잠김')));
+  for(const m of [...data.members].sort((a,b)=>stopped(b)-stopped(a)||b.createdAt.localeCompare(a.createdAt))){ // 로그인이 멈춘 분을 맨 위로
+    const p=priv?.people.find(x=>x.name===m.name),tr=el('tr'),nm=el('td',null,m.name);if(p?.leaving||p?.ask)nm.append(' ',el('span','pill refund',p.leaving?A('지우는 중'):A('탈퇴 요청')));if(m.locked)nm.append(' ',el('span','lock',A('잠김')));
     const ac=el('td');const tp=el('button','btn mini',A('임시 비밀번호'));
-    tp.onclick=async()=>{try{const j=await api({action:'admin-temp-password',name:m.name});ac.textContent='';ac.append(el('span','temp',j.temp));m.locked=false;nm.querySelector('.lock')?.remove()}catch(x){$('#e').textContent=x.message}};
-    const dl=el('button','btn mini',A('삭제'));dl.style.color='var(--err)';
-    dl.onclick=async()=>{if(!dl.dataset.c){dl.dataset.c=1;dl.textContent=A('한 번 더');return}await api({action:'admin-delete-member',name:m.name});data.members=data.members.filter(x=>x!==m);draw()};
-    ac.append(tp,' ',dl);tr.append(nm,el('td','ph',m.phone),el('td',null,m.createdAt.slice(0,10)),ac);tb.append(tr)}
+    if(stopped(m)){const s=el('span','lock',A('로그인 멈춤 · {t}까지',{t:until(m.stopUntil)})),ub=el('button','btn mini',A('풀어 주기'));nm.append(' ',s);ac.append(ub,' ');
+      ub.onclick=async()=>{ub.disabled=true;$('#e').textContent='';try{await api({action:'admin-unlock',name:m.name});m.stopUntil=null;s.remove();ub.remove();toast(A('{n}님 로그인을 풀었어요. 바로 로그인해 달라고 알려 주세요',{n:m.name}))}catch(x){ub.disabled=false;$('#e').textContent=x.message;toast(x.message)}}}
+    tp.onclick=async()=>{try{const j=await api({action:'admin-temp-password',name:m.name});ac.textContent='';ac.append(el('span','temp',j.temp));m.locked=false;m.stopUntil=null;nm.querySelectorAll('.lock').forEach(x=>x.remove())}catch(x){$('#e').textContent=x.message}};
+    const dl=lvBtn(p?.leaving?A('이어서 지우기'):A('탈퇴 처리'),()=>openLeave(m.name,'table')),day=el('td',null,A('가입 {날짜}',{날짜:kday(m.createdAt)}));dl.style.color='var(--err)';
+    if(p)day.append(el('small',null,p.booked?A('신청해 둔 모임 있음'):A('마지막 참여 {날짜}',{날짜:p.last})));
+    if(!p?.leaving)ac.append(tp,' ');ac.append(dl);tr.append(nm,el('td','ph',m.phone),day,ac);tb.append(tr);
+    if(lv&&lv.at==='table'&&lv.name===m.name){const r=el('tr'),c=el('td');c.colSpan=4;c.append(leavePanel());r.append(c);tb.append(r)}}
   out.append(tb);
 }
 $('#csv').onclick=async()=>{const q=s=>'"'+String(s??'').replace(/^(?=[=+\-@\t])/,"'").replace(/"/g,'""')+'"'; // = 로 시작하는 닉네임이 엑셀에서 계산식으로 열리지 않게 해요
   const phone=new Map(data.members.map(m=>[m.name,m.phone]));
-  const csv=[A('날짜,시간,모임,장소,비용,닉네임,연락처,결제 방법,상태,신청시각'),...[...data.joins].sort((a,b)=>a.date.localeCompare(b.date)).map(j=>[j.date,j.time,j.title,j.place,j.fee,j.name,phone.get(j.name),payName(j.pay),stName(j.status),when(j.at)].map(q).join(','))].join('\n');
+  const csv=[A('날짜,시간,모임,장소,비용,닉네임,연락처,결제 방법,상태,신청시각'),...[...data.joins].sort((a,b)=>a.date.localeCompare(b.date)).map(j=>[j.date,j.time,j.title,j.place,j.fee,j.name,phone.get(j.name),payName(j.pay),stName(j.status),j.tag?'':when(j.at)].map(q).join(','))].join('\n');
   try{await navigator.clipboard.writeText(csv);$('#csv').textContent=A('복사했어요')}catch(e){$('#e').textContent=A('복사가 막혔어요')}};
 
 /* ---------- 관리 화면 글자 고치기 ---------- */
