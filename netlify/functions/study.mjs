@@ -49,6 +49,8 @@ const NO_QUESTION = "찾기 질문을 등록하지 않은 닉네임이에요. �
 const bump = () => settings().setJSON("rev", { rev: Date.now() });
 const getRev = async () => ((await settings().get("rev", { type: "json" })) || { rev: 0 }).rev;
 const newId = () => Date.now().toString(36) + randomBytes(3).toString("hex");
+// 지우기 전에 번호부터 봐요: 번호가 비면 사진 저장소가 통째로, 모임 대화는 그날 것이 모두 지워질 수 있어요
+const okId = (v) => typeof v === "string" && /^[a-z0-9]{6,40}$/.test(v), badId = () => fail("번호가 올바르지 않아요. 화면을 새로고침해 주세요.");
 const multiline = (s, max) => String(s ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
 /* 저장소는 이름표를 풀어서 돌려줘요 ("…/%EB%82%98" 로 저장해도 목록에는 "…/나").
    그래서 목록에서 받은 이름표로 다시 읽을 때는 주소에 쓸 수 있게 바꿔서 읽어요. */
@@ -73,6 +75,8 @@ const okTime = (v) => (/^\d{2}:\d{2}$/.test(String(v ?? "")) ? String(v) : null)
 const okFee = (v) => (v === "drink" ? "drink" : Number.isFinite(+v) && +v >= 0 && +v <= 1e6 ? Math.round(+v) : null);
 // 정원: 1~200명. 비워 두거나 그 밖의 값이면 null(제한 없음)
 const okCap = (v) => { const n = v === "" || v == null ? 0 : Math.round(Number(v)); return n >= 1 && n <= 200 ? n : null; };
+// 부가 설명: 여러 줄, 300자까지
+const okNote = (v) => String(v ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 300);
 const CHAT_URL = "https://open.kakao.com/o/gUs9XkZi";
 const okChatUrl = (u) => typeof u === "string" && u.length <= 200 && /^https:\/\/open\.kakao\.com\/[\w\-./?=&%]+$/.test(u);
 const dayOf = (date) => new Date(Date.parse(date)).getUTCDay();   // 0 = 일요일
@@ -87,12 +91,13 @@ function cleanConfig(c) {
     place: clean(r.place, 80) || "책쟁이 AI CENTER 강의실",
     title: clean(r.title, 60) || "정기 스터디",
     weeksAhead: Math.min(12, Math.max(1, parseInt(r.weeksAhead, 10) || 4)),
-    cap: r.cap === undefined ? 12 : okCap(r.cap),
+    cap: r.cap === undefined ? 12 : okCap(r.cap), note: okNote(r.note),
   };
   const meetings = (Array.isArray(c.meetings) ? c.meetings : []).filter((m) => m && okDate(m.date)).slice(0, 300).map((m) => ({
     date: m.date, start: okTime(m.start) || regular.start, end: okTime(m.end) || regular.end,
     title: clean(m.title, 60) || regular.title, place: clean(m.place, 80) || regular.place, fee: okFee(m.fee) ?? regular.fee,
     cap: m.cap !== undefined ? okCap(m.cap) : dayOf(m.date) === regular.day ? regular.cap : null,   // 정원 칸이 없던 때 개설한 모임
+    note: okNote(m.note),
   }));
   const days = (v) => (Array.isArray(v) ? v : []).filter(okDate).slice(0, 300);
   const texts = {};
@@ -113,7 +118,7 @@ function planned({ regular: r, meetings, skip }, date) {
   const m = meetings.findLast((x) => x.date === date);
   if (m) return m;
   if (!r.on || skip.includes(date) || dayOf(date) !== r.day) return null;
-  return { date, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, cap: r.cap, regular: true };
+  return { date, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, cap: r.cap, note: r.note, regular: true };
 }
 // 끝나는 시각이 시작보다 이르면 자정을 넘기는 모임이라, 그날이 지날 때까지 열어 둬요
 const isOver = ({ date, start, end }, now = kstNow()) => { const [d, t] = now.split("T"); return date < d || (date === d && end > start && t.slice(0, 5) >= end); };
@@ -254,7 +259,7 @@ async function joinState(nick) {
   const mine = await Promise.all(all.filter((j) => nickKey(j.name) === me && keep(j)).sort((a, b) => a.date.localeCompare(b.date)).map(async (j) => {
     const off = isClosed(cfg, j), s = (!off && planned(cfg, j.date)) || { date: j.date, start: j.time, end: j.end, title: j.title, place: j.place };
     return {
-      date: j.date, title: s.title || "", time: s.start || "", end: s.end || "", place: s.place || "", cap: s.cap ?? null,
+      date: j.date, title: s.title || "", time: s.start || "", end: s.end || "", place: s.place || "", cap: s.cap ?? null, note: s.note || "",
       fee: j.fee || "", won: j.won || 0, pay: j.pay || "", status: statusOf(j), closed: off, over: isOver(s), back: refundOf(j, off), talkAt: await lastTalk(j.date),
     };
   }));
@@ -803,14 +808,14 @@ export default async (req) => {
     if (JSON.stringify(body.config ?? {}).length > 200000) return fail("설정이 너무 커요.");
     const chat = body.config?.chat;
     if (chat && !okChatUrl(chat.url)) return fail("오픈채팅방 주소는 https://open.kakao.com/ 으로 시작해야 해요.");
-    // 예전에 열어 둔 관리 화면에서 저장하면 채팅방·정원 칸이 없어요. 그때는 저장돼 있던 값을 지켜요.
+    // 예전에 열어 둔 관리 화면에서 저장하면 채팅방·정원·부가 설명 칸이 없어요. 그때는 저장돼 있던 값을 지켜요.
     const from = body.meetingFrom, to = body.meetingTo, old = [], c = body.config || {};
     const saved = await settings().get("config", { type: "json" }), prev = cleanConfig(saved);
-    const capOf = (m) => m.cap !== undefined ? m.cap : prev.meetings.findLast((x) => x.date === m.date || (m.date === to && x.date === from))?.cap;
+    const wasOf = (m) => prev.meetings.findLast((x) => x.date === m.date || (m.date === to && x.date === from));
     const cfg = cleanConfig({
       ...c, chat: chat ?? saved?.chat,
-      regular: c.regular && { ...c.regular, cap: c.regular.cap === undefined ? prev.regular.cap : c.regular.cap },
-      meetings: (Array.isArray(c.meetings) ? c.meetings : []).filter(Boolean).map((m) => ({ ...m, cap: capOf(m) })),
+      regular: c.regular && { ...c.regular, cap: c.regular.cap === undefined ? prev.regular.cap : c.regular.cap, note: c.regular.note ?? prev.regular.note },
+      meetings: (Array.isArray(c.meetings) ? c.meetings : []).filter(Boolean).map((m) => ({ ...m, cap: m.cap !== undefined ? m.cap : wasOf(m)?.cap, note: m.note ?? wasOf(m)?.note })),
     });
     // 없앤 모임: 신청이 있는데 시작하기 전에 일정에서 빠진 날을 적어 둬요. 그날이 지나기 전에 다시 열면 지워요 (관리 화면이 보낸 값은 쓰지 않아요)
     const today = kstToday(), days = new Set((await joins().list()).blobs.map((x) => x.key.slice(0, 10)));
@@ -858,7 +863,9 @@ export default async (req) => {
     return json({ ok: true });
   }
   if (action === "admin-qna-delete") {
-    const id = clean(body.id, 40), q = id && (await qnas().get(id, { type: "json" })), who = q && ownerOf(q);
+    const { id } = body;
+    if (!okId(id)) return badId();
+    const q = await qnas().get(id, { type: "json" }), who = q && ownerOf(q);
     // 지운 질문도 그날 참여한 것이라, 마지막 참여일이 앞당겨지지 않게 쓴 때를 회원 정보에 적어 둬요
     if (who) await update(members(), who, (m) => (m && !m.leaving ? { save: { ...m, wroteAt: latest(m.wroteAt, q.at) } } : {}));
     if (q) await qnas().delete(id);
@@ -877,7 +884,8 @@ export default async (req) => {
   }
   if (action === "admin-chat-delete") {
     if (!okDate(body.date)) return fail("모임 날짜가 올바르지 않아요.");
-    await chats().delete(`${body.date}/${clean(body.id, 40)}`);
+    if (!okId(body.id)) return badId();
+    await chats().delete(`${body.date}/${body.id}`);
     return json({ ok: true });
   }
 
@@ -897,8 +905,10 @@ export default async (req) => {
   }
 
   if (action === "admin-photo-delete") {
-    const id = clean(body.id, 40);
-    await Promise.all([photos().delete(id), photoMeta().delete(id)]);
+    const { id } = body;
+    if (!okId(id)) return badId();
+    if (!(await photoMeta().getMetadata(id))) return fail("그 사진이 없어요. 이미 지워졌을 수 있어요.", 404);
+    await photos().delete(id); await photoMeta().delete(id);   // 사진부터: 중간에 끊겨도 목록에 남아서 다시 지울 수 있어요
     await bump();
     return json({ ok: true });
   }

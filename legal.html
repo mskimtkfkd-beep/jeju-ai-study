@@ -165,6 +165,9 @@ body:has(#nl-badge-frame) .foot{padding-bottom:64px}.acting body:has(#nl-badge-f
 .opt input{position:absolute;left:16px;top:18px;width:20px;height:20px;margin:0;accent-color:var(--navy)}.opt input:focus-visible{outline:0}
 .opt b{display:block;font-size:17px;line-height:1.45}.opt .m{display:block;font-size:15px;color:var(--soft)}
 .opt .r{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:15px}.opt .r strong{font-weight:800}
+/* 모임 안내(관리 화면 '모임 개설'의 부가 설명): 줄바꿈을 그대로 보여줘요 */
+.info{white-space:pre-line;overflow-wrap:anywhere}.opt .info{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:15px}.sum .info,.kv .info{font-weight:500}p.info{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--cloud);font-size:15px}
+.oops{grid-column:1/-1;padding:18px;border-radius:14px;background:var(--cloud)}.oops .btn{margin-top:10px}
 .opt .who{display:block;margin-top:4px;font-size:14px;color:var(--soft)}
 .picked{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:12px;background:var(--cloud);margin-bottom:22px}.picked b{display:block;line-height:1.45}.picked span{font-size:14px;color:var(--soft)}.picked .lnk{flex:none}
 .sum{margin-top:18px;border-top:2px solid var(--navy)}.sum div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.sum dt{color:var(--soft)}.sum dd{font-weight:700}.sum dd small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
@@ -353,8 +356,8 @@ body:has(#nl-badge-frame) .foot{padding-bottom:64px}.acting body:has(#nl-badge-f
    기본값은 관리 화면 '모임 개설' 탭에서 바꿔요. 여기 값은 아무것도 저장 안 됐을 때만 쓰여요. */
 window.StudyCommon = (() => {
   const DEFAULTS = {
-    regular: { on: true, day: 6, start: '19:00', end: '21:00', fee: 20000, place: '책쟁이 AI CENTER 강의실', title: '토요 정기 스터디', weeksAhead: 4, cap: 12 },
-    meetings: [],   // 개설한 모임 { date, start, end, title, place, fee, cap }  fee: 숫자(원) 또는 'drink'(본인 음료값), cap: 정원(null이면 제한 없음)
+    regular: { on: true, day: 6, start: '19:00', end: '21:00', fee: 20000, place: '책쟁이 AI CENTER 강의실', title: '토요 정기 스터디', weeksAhead: 4, cap: 12, note: '' },
+    meetings: [],   // 개설한 모임 { date, start, end, title, place, fee, cap, note }  fee: 숫자(원) 또는 'drink'(본인 음료값), cap: 정원(null이면 제한 없음), note: 부가 설명
     skip: [],       // 정기 모임을 쉬는 날
     texts: {},      // 화면 문구 바꾼 것 { 키: 문구 }
     chat: { on: true, url: 'https://open.kakao.com/o/gUs9XkZi' },   // 오픈채팅방 (관리 화면 '모임 개설' 탭에서 바꿔요)
@@ -405,7 +408,7 @@ window.StudyCommon = (() => {
       const d = parse(t); d.setDate(d.getDate() + ((Number(r.day) - d.getDay() + 7) % 7));
       for (let i = 0; i < r.weeksAhead; i++) {
         const k = ymd(d);
-        out.set(k, { date: k, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, cap: r.cap, kind: 'regular', skipped: c.skip.includes(k) });
+        out.set(k, { date: k, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, cap: r.cap, note: r.note, kind: 'regular', skipped: c.skip.includes(k) });
         d.setDate(d.getDate() + 7);
       }
     }
@@ -520,6 +523,7 @@ window.Site = (() => {
   /* ---------- 글자: 관리 화면에서 바꾼 문구가 있으면 그것, 없으면 기본값. {요일} {회비} 같은 칸은 실제 값으로 바꿔요 ---------- */
   const MSG = {
     'err.network': ['인터넷 연결이 안 될 때', '연결이 안 됐어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 {문의처}로 알려주세요.'],
+    'err.load': ['자료나 일정을 불러오지 못했을 때', '잠깐 불러오지 못했어요. 연결되면 저절로 다시 불러와요.'],
     'err.send': ['서버가 답하지 못했을 때', '처리하지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 {문의처}로 알려주세요.'],
     'err.expired': ['로그인이 끝났을 때 (7일이 지났거나 비밀번호를 바꿈)', '로그인 시간이 끝났어요. 다시 로그인해 주세요.'],
     'info.contact': ['문의처. 다른 문구의 {문의처} 칸에 들어가요', '스레드 @nicehanchoice DM'],
@@ -542,11 +546,22 @@ window.Site = (() => {
 
   /* ---------- 서버 ---------- */
   const STUDY = '/api/study', BOARD = '/api/board';
+  // 읽기만 하는 요청은 연결이 끊기거나 서버가 답을 못 하면 두 번까지 다시 해요. 로그인, 신청처럼 바뀌는 요청은 한 번만 보내요
+  const READ = ['config', 'attendees', 'join-counts', 'activity', 'latest', 'list', 'one', 'comments', 'members-list', 'qna-list', 'my-alerts'];
   async function call(data, url = STUDY) {
+    for (let n = 0; ; n++) {
+      try { return await once(data, url); }
+      catch (x) { if (n >= 2 || !x.again || !READ.includes(data.action)) throw x; await new Promise(r => setTimeout(r, n ? 1500 : 500)); }
+    }
+  }
+  async function once(data, url) {
+    const read = READ.includes(data.action), stop = read ? new AbortController() : null, late = read && setTimeout(() => stop.abort(), 12000);   // 답이 12초 넘게 없으면 끊긴 것으로 봐요
     let r, j = null;
-    try { r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }); } catch { throw new Error(T('err.network')); }
-    try { j = await r.json(); } catch {}
-    if (!r.ok || !j || !j.ok) throw Object.assign(new Error((j && j.error) || T('err.send')), { status: r.status });
+    try {
+      try { r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), ...(read ? { signal: stop.signal } : {}) }); } catch { throw Object.assign(new Error(T('err.network')), { again: true }); }
+      try { j = await r.json(); } catch {}
+    } finally { clearTimeout(late); }
+    if (!r.ok || !j || !j.ok) throw Object.assign(new Error((j && j.error) || T('err.send')), { status: r.status, again: !j || r.status >= 500 });
     return j;
   }
   // 로그인한 사람으로 부르기. 증표가 끝났으면 로그아웃하고 알려줘요
@@ -587,16 +602,18 @@ window.Site = (() => {
     } catch {}
     applyTexts();
   }
-  /* 관리 화면에서 바꾸면 열려 있는 화면에도 20초 안에 반영해요 (화면을 보고 있을 때만) */
-  function live(onChange) {
+  /* 관리 화면에서 바꾸면 열려 있는 화면에도 20초 안에 반영해요 (화면을 보고 있을 때만)
+     broken: 아직 못 불러온 것이 있는지. 있으면 바뀐 게 없어도 다시 불러와요 */
+  function live(onChange, broken = () => false) {
     let busy = false;
     const check = async () => {
       if (EDIT || busy || document.hidden) return; busy = true;
-      try { if ((await call({ action: 'rev' })).rev !== state.rev) { await loadConfig(); onChange(); } } catch {}
+      try { if ((await call({ action: 'rev' })).rev !== state.rev) { await loadConfig(); onChange(); } else if (broken()) onChange(); } catch {}
       busy = false;
     };
     setInterval(check, 20000);
     document.addEventListener('visibilitychange', check);
+    addEventListener('online', check);
   }
   /* 내 댓글에 새 답글이 있으면 '내 스터디' 메뉴에 금색 점을 켜요 */
   async function bell() {

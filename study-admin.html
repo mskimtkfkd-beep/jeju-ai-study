@@ -90,6 +90,7 @@ td.ph{white-space:nowrap}
 .panel h2{margin:0}.panel.editing{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig) inset}
 .fld{display:grid;gap:4px}.fld label{font-size:13px;font-weight:600;color:var(--soft)}
 .fld input,.fld select{width:100%;flex:none;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:16px;background:#fff;color:var(--navy)}
+.fld textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;line-height:1.5;background:#fff;color:var(--navy);resize:vertical}a.btn{display:inline-flex;align-items:center;color:var(--navy);text-decoration:none}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .chk{display:flex;gap:8px;align-items:center;min-height:40px;font-weight:600}.chk input{width:20px;height:20px;flex:none;min-height:0}
 .mt{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
@@ -178,7 +179,13 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
     <p class="hint" style="font-size:13px;color:var(--soft)" id="iMe"></p>
   </section>
   <section id="meetBox" class="tabp" hidden>
-    <h2>등록된 스터디 <span class="hint" style="font-weight:400">스터디원 홈페이지에 지금 이대로 보여요. '수정'을 누르면 날짜·시간·장소·회비·정원·이름을 바꿀 수 있어요</span></h2>
+    <div class="panel" id="seeBox" style="margin-bottom:18px">
+      <h2>홈페이지에 지금 보이는 것</h2>
+      <p class="hint">방문자와 똑같이 불러와서 확인해요. 관리 화면에서 바꾼 내용은 열려 있는 홈페이지에도 20초 안에 보여요.</p>
+      <div id="seeOut" role="status"></div>
+      <div class="bar" style="margin:10px 0 0"><button type="button" class="btn" id="seeBtn">다시 확인</button><a class="btn" href="index.html" target="_blank" rel="noopener">홈페이지 열기</a></div>
+    </div>
+    <h2>등록된 스터디 <span class="hint" style="font-weight:400">스터디원 홈페이지에 지금 이대로 보여요. '수정'을 누르면 날짜·시간·장소·회비·정원·이름·부가 설명을 바꿀 수 있어요</span></h2>
     <div id="mList" style="margin-bottom:18px"></div>
     <div class="mgrid">
       <div class="panel">
@@ -191,6 +198,7 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
         <div class="fld"><label for="dCap">정원 (명). 다 차면 신청이 저절로 닫혀요. 비워 두면 제한이 없어요</label><input id="dCap" type="number" min="1" max="200" step="1" inputmode="numeric"></div>
         <div class="fld"><label for="dPlace">장소</label><input id="dPlace"></div>
         <div class="fld"><label for="dTitle">모임 이름</label><input id="dTitle"></div>
+        <div class="fld"><label for="dNote">부가 설명 (안 적어도 돼요). 정기 모임마다 보여요</label><textarea id="dNote" rows="3" maxlength="300" placeholder="예: 회비는 모임 날 현장에서 결제할 수 있어요."></textarea></div>
         <button type="button" class="btn pri" id="dSave">기본값 저장</button>
       </div>
       <div class="panel" id="newPanel">
@@ -202,6 +210,7 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
         <div class="fld"><label for="nCap">정원 (명). 비워 두면 제한이 없어요</label><input id="nCap" type="number" min="1" max="200" step="1" inputmode="numeric"></div>
         <div class="fld"><label for="nPlace">장소</label><input id="nPlace"></div>
         <div class="fld"><label for="nTitle">모임 이름</label><input id="nTitle"></div>
+        <div class="fld"><label for="nNote">부가 설명 (안 적어도 돼요). 홈, 신청 화면, 내 스터디에 보여요. 누구나 볼 수 있으니 계좌나 전화번호는 적지 마세요</label><textarea id="nNote" rows="3" maxlength="300" placeholder="예: 회비는 모임 날 현장에서 결제할 수 있어요."></textarea></div>
         <div class="err" id="nErr" role="alert" style="font-weight:700"></div>
         <div class="bar" style="margin:0"><button type="button" class="btn pri" id="nSave">모임 열기</button><button type="button" class="btn" id="nReset">기본값으로 다시 채우기</button><button type="button" class="btn" id="nCancel" hidden>수정 그만두기</button></div>
       </div>
@@ -309,8 +318,8 @@ body.aediting header :is(h1,div,button):hover,body.aediting main :is(h2,h3,p,spa
    기본값은 관리 화면 '모임 개설' 탭에서 바꿔요. 여기 값은 아무것도 저장 안 됐을 때만 쓰여요. */
 window.StudyCommon = (() => {
   const DEFAULTS = {
-    regular: { on: true, day: 6, start: '19:00', end: '21:00', fee: 20000, place: '책쟁이 AI CENTER 강의실', title: '토요 정기 스터디', weeksAhead: 4, cap: 12 },
-    meetings: [],   // 개설한 모임 { date, start, end, title, place, fee, cap }  fee: 숫자(원) 또는 'drink'(본인 음료값), cap: 정원(null이면 제한 없음)
+    regular: { on: true, day: 6, start: '19:00', end: '21:00', fee: 20000, place: '책쟁이 AI CENTER 강의실', title: '토요 정기 스터디', weeksAhead: 4, cap: 12, note: '' },
+    meetings: [],   // 개설한 모임 { date, start, end, title, place, fee, cap, note }  fee: 숫자(원) 또는 'drink'(본인 음료값), cap: 정원(null이면 제한 없음), note: 부가 설명
     skip: [],       // 정기 모임을 쉬는 날
     texts: {},      // 화면 문구 바꾼 것 { 키: 문구 }
     chat: { on: true, url: 'https://open.kakao.com/o/gUs9XkZi' },   // 오픈채팅방 (관리 화면 '모임 개설' 탭에서 바꿔요)
@@ -361,7 +370,7 @@ window.StudyCommon = (() => {
       const d = parse(t); d.setDate(d.getDate() + ((Number(r.day) - d.getDay() + 7) % 7));
       for (let i = 0; i < r.weeksAhead; i++) {
         const k = ymd(d);
-        out.set(k, { date: k, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, cap: r.cap, kind: 'regular', skipped: c.skip.includes(k) });
+        out.set(k, { date: k, start: r.start, end: r.end, title: r.title, place: r.place, fee: r.fee, cap: r.cap, note: r.note, kind: 'regular', skipped: c.skip.includes(k) });
         d.setDate(d.getDate() + 7);
       }
     }
@@ -473,7 +482,22 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dat
 /* ---------- 모임 개설 (설정은 서버에 저장 → 신청 페이지가 읽어요) ---------- */
 function dayOptions(){const v=$('#dDay').value;$('#dDay').innerHTML='';[...SC.DAYS].forEach((d,i)=>{const o=el('option',null,A('{d}요일',{d}));o.value=i;$('#dDay').append(o)});if(v)$('#dDay').value=v}
 dayOptions();
-async function loadConfig(){const j=await api({action:'config'});CFG=SC.merge(j.config);applyStatic();dayOptions();fillDefaults();resetNew();drawMeetings();acctWarn();if(data)draw()}
+async function loadConfig(){const j=await api({action:'config'});CFG=SC.merge(j.config);applyStatic();dayOptions();fillDefaults();resetNew();drawMeetings();acctWarn();if(data)draw();seeSite()}
+/* 홈페이지에 지금 보이는 것: 관리자 키 없이, 방문자와 같은 요청으로 불러와 봐요 */
+let seeing=0;
+async function seeSite(){const my=++seeing,out=$('#seeOut'),b=$('#seeBtn');b.disabled=true;if(!out.childNodes.length)out.append(el('p','sub',A('확인하는 중이에요…')));
+  const ask=(url,action)=>keep(async()=>{let r;try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action})})}catch(x){throw{again:true}}const j=await r.json().catch(()=>null);if(!j||!j.ok)throw{again:true};return j});
+  const line=async(name,f)=>{try{return[name,await f(),true]}catch(x){return[name,A('불러오지 못했어요. 방문자에게도 안 보일 수 있어요. 잠시 뒤 다시 확인해 주세요'),false]}};
+  const rows=await Promise.all([
+    line(A('일정'),async()=>{const u=SC.upcoming(SC.merge((await ask('/api/study','config')).config));return u.length?A('모임 {n}개, 다음은 {날짜}',{n:u.length,날짜:SC.label(u[0].date)}):A('열린 모임이 없어요')}),
+    line(A('자료실'),async()=>{const j=await ask('/api/board','latest'),n=Object.values(j.totals).reduce((a,b)=>a+b,0),p=j.recent.ai[0];
+      if(p&&p.cards[0]&&!(await fetch('/api/board-file?id='+encodeURIComponent(p.cards[0]))).ok)throw 0; // 가장 최근 카드 그림도 열어 봐요
+      return n?A('자료 {n}개',{n})+(p?', '+A('최근 글 \'{제목}\'',{제목:p.title}):''):A('올라온 자료가 없어요')}),
+    line(A('활동 사진'),async()=>{const n=(await ask('/api/study','activity')).sessions.reduce((a,s)=>a+s.photos.length,0);return n?A('사진 {n}장',{n}):A('올라온 사진이 없어요')})]);
+  if(my!==seeing)return;b.disabled=false;
+  out.replaceChildren(...rows.map(([n,t,ok])=>{const p=el('p','sub');p.style.margin='4px 0';const m=el('b',null,(ok?'✓ ':'! ')+n);if(!ok)p.style.color='var(--err)';p.append(m,' '+t);return p}))}
+$('#seeBtn').onclick=seeSite;
+
 /* 설정 저장: 서버의 최신 설정을 받아 그 위에 고친 것만 얹어 저장하고, 다시 읽어서 확인해요.
    CFG는 저장이 확인된 뒤에만 바꿔요 (저장이 실패했는데 화면만 바뀌는 일이 없게). 연결 문제면 3번까지 다시 해요. */
 const keep=async f=>{for(let n=1;;n++)try{return await f()}catch(x){if(!x.again||n>=3)throw x;await new Promise(r=>setTimeout(r,1000*n))}};
@@ -481,12 +505,12 @@ async function saveConfig(change,msg,extra){
   const next=SC.merge((await keep(()=>api({action:'config'}))).config);change(next);
   const j=await keep(()=>api({action:'admin-config-save',config:next,...extra})),back=await keep(()=>api({action:'config'}));
   if(JSON.stringify(back.config)!==JSON.stringify(j.config))throw new Error(A('저장했는데 서버에서 확인되지 않아요. 한 번 더 눌러주세요'));
-  CFG=SC.merge(back.config);drawMeetings();acctWarn();if(data)draw();toast(msg)}
+  CFG=SC.merge(back.config);drawMeetings();acctWarn();if(data)draw();toast(msg);seeSite()}
 const setFee=(t,n,f)=>{$(t).value=f==='drink'?'drink':'won';$(n).value=f==='drink'?'':f;$(n).disabled=f==='drink'};
 const capOk=t=>$(t).checkValidity(),getCap=t=>Number($(t).value)||null; // 정원: 1~200명, 비워 두면 null(제한 없음)
 const getFee=(t,n)=>$(t).value==='drink'?'drink':Math.max(0,Math.round(Number($(n).value)||0));
 ['d','n'].forEach(p=>$('#'+p+'FeeType').onchange=()=>{$('#'+p+'Fee').disabled=$('#'+p+'FeeType').value==='drink';if(!$('#'+p+'Fee').disabled&&!$('#'+p+'Fee').value)$('#'+p+'Fee').value=20000});
-function fillDefaults(){const r=CFG.regular;$('#dOn').checked=r.on;$('#dDay').value=r.day;$('#dWeeks').value=r.weeksAhead;$('#dStart').value=r.start;$('#dEnd').value=r.end;setFee('#dFeeType','#dFee',r.fee);$('#dCap').value=r.cap??'';$('#dPlace').value=r.place;$('#dTitle').value=r.title;$('#pAcct').value=CFG.texts['pay.account']||'';$('#cOn').checked=CFG.chat.on;$('#cUrl').value=CFG.chat.url}
+function fillDefaults(){const r=CFG.regular;$('#dOn').checked=r.on;$('#dDay').value=r.day;$('#dWeeks').value=r.weeksAhead;$('#dStart').value=r.start;$('#dEnd').value=r.end;setFee('#dFeeType','#dFee',r.fee);$('#dCap').value=r.cap??'';$('#dPlace').value=r.place;$('#dTitle').value=r.title;$('#dNote').value=r.note;$('#pAcct').value=CFG.texts['pay.account']||'';$('#cOn').checked=CFG.chat.on;$('#cUrl').value=CFG.chat.url}
 $('#cSave').onclick=async()=>{$('#cErr').textContent='';const url=$('#cUrl').value.trim(),on=$('#cOn').checked;
   if(!SC.okChatUrl(url)){$('#cErr').textContent=A('카카오톡 오픈채팅 주소를 넣어주세요. https://open.kakao.com/ 으로 시작해야 해요');return}
   try{await saveConfig(c=>{c.chat={on,url}},on?A('채팅방 설정을 저장했어요. 홈페이지에 바로 반영돼요'):A('오픈채팅 버튼을 숨겼어요'))}catch(x){$('#cErr').textContent=x.message}};
@@ -497,7 +521,7 @@ $('#dSave').onclick=async()=>{const b=$('#dSave');$('#e').textContent='';
   if(!$('#dStart').value||!$('#dEnd').value||$('#dEnd').value<=$('#dStart').value){$('#e').textContent=A('끝나는 시간이 시작보다 뒤여야 해요');return}
   if(!$('#dPlace').value.trim()||!$('#dTitle').value.trim()){$('#e').textContent=A('장소와 모임 이름을 채워주세요');return}
   if(!capOk('#dCap')){$('#e').textContent=A('정원은 1명부터 200명까지 적거나 비워 두세요');return}
-  const regular={on:$('#dOn').checked,day:Number($('#dDay').value),weeksAhead:Math.min(12,Math.max(1,Number($('#dWeeks').value)||4)),start:$('#dStart').value,end:$('#dEnd').value,fee:getFee('#dFeeType','#dFee'),cap:getCap('#dCap'),place:$('#dPlace').value.trim(),title:$('#dTitle').value.trim()};
+  const regular={on:$('#dOn').checked,day:Number($('#dDay').value),weeksAhead:Math.min(12,Math.max(1,Number($('#dWeeks').value)||4)),start:$('#dStart').value,end:$('#dEnd').value,fee:getFee('#dFeeType','#dFee'),cap:getCap('#dCap'),place:$('#dPlace').value.trim(),title:$('#dTitle').value.trim(),note:$('#dNote').value.trim()};
   // 요일을 바꾸거나 정기 모임을 끄면 신청받은 모임이 없어질 수 있어요. 그때는 한 번 더 물어요
   const n=data.joins.filter(j=>j.date>=SC.today()&&plan(j.date)&&!plan(j.date,{...CFG,regular})).length,ask=n?[n,regular.on,regular.day].join():'';
   if(n&&b.dataset.c!==ask){b.dataset.c=ask;b.textContent=A('신청한 {n}명의 모임이 없어져요 · 한 번 더 누르면 저장',{n});return}
@@ -509,15 +533,15 @@ function editTexts(s){$('#nHead').textContent=A('{날짜} 모임 수정',{날짜
   $('#nHint').textContent=s.kind==='regular'?A('정기 모임 중 이 날짜만 바뀌어요. 다른 주는 기본값 그대로예요.'):A('이 모임만 바뀌어요.')}
 let editingS=null;
 function resetNew(){const r=CFG.regular;editing=null;editingS=null;$('#newPanel').classList.remove('editing');newTexts();
-  $('#nErr').textContent='';$('#nCancel').hidden=true;$('#nDate').value='';$('#nDate').min=today();$('#nStart').value=r.start;$('#nEnd').value=r.end;setFee('#nFeeType','#nFee',r.fee);$('#nCap').value=r.cap??'';$('#nPlace').value=r.place;$('#nTitle').value=r.title;delete $('#nSave').dataset.c}
+  $('#nErr').textContent='';$('#nCancel').hidden=true;$('#nDate').value='';$('#nDate').min=today();$('#nStart').value=r.start;$('#nEnd').value=r.end;setFee('#nFeeType','#nFee',r.fee);$('#nCap').value=r.cap??'';$('#nPlace').value=r.place;$('#nTitle').value=r.title;$('#nNote').value=r.note;delete $('#nSave').dataset.c}
 function editMeeting(s){editing=s.date;editingS=s;$('#newPanel').classList.add('editing');editTexts(s);$('#nErr').textContent='';$('#nCancel').hidden=false;
-  $('#nDate').value=s.date;$('#nStart').value=s.start;$('#nEnd').value=s.end;setFee('#nFeeType','#nFee',s.fee);$('#nCap').value=s.cap??'';$('#nPlace').value=s.place;$('#nTitle').value=s.title;delete $('#nSave').dataset.c;
+  $('#nDate').value=s.date;$('#nStart').value=s.start;$('#nEnd').value=s.end;setFee('#nFeeType','#nFee',s.fee);$('#nCap').value=s.cap??'';$('#nPlace').value=s.place;$('#nTitle').value=s.title;$('#nNote').value=s.note||'';delete $('#nSave').dataset.c;
   $('#newPanel').scrollIntoView({behavior:'smooth',block:'start'})}
-$('#nReset').onclick=()=>{if(!editingS)return resetNew();const r=CFG.regular;$('#nStart').value=r.start;$('#nEnd').value=r.end;setFee('#nFeeType','#nFee',r.fee);$('#nCap').value=r.cap??'';$('#nPlace').value=r.place;$('#nTitle').value=r.title};
+$('#nReset').onclick=()=>{if(!editingS)return resetNew();const r=CFG.regular;$('#nStart').value=r.start;$('#nEnd').value=r.end;setFee('#nFeeType','#nFee',r.fee);$('#nCap').value=r.cap??'';$('#nPlace').value=r.place;$('#nTitle').value=r.title;$('#nNote').value=r.note};
 $('#nCancel').onclick=resetNew;
 const joinCount=d=>data?data.joins.filter(j=>j.date===d).length:0;
 $('#nSave').onclick=async()=>{const b=$('#nSave'),was=editing,bad=t=>{$('#nErr').textContent=t};bad('');
-  const m={date:$('#nDate').value,start:$('#nStart').value,end:$('#nEnd').value,title:$('#nTitle').value.trim(),place:$('#nPlace').value.trim(),fee:getFee('#nFeeType','#nFee'),cap:getCap('#nCap')};
+  const m={date:$('#nDate').value,start:$('#nStart').value,end:$('#nEnd').value,title:$('#nTitle').value.trim(),place:$('#nPlace').value.trim(),fee:getFee('#nFeeType','#nFee'),cap:getCap('#nCap'),note:$('#nNote').value.trim()};
   if(!m.date)return bad(A('날짜를 골라주세요'));
   if(m.date<today())return bad(A('오늘 이후 날짜를 골라주세요'));
   if(!m.start||!m.end||m.end<=m.start)return bad(A('끝나는 시간이 시작보다 뒤여야 해요'));
@@ -545,6 +569,7 @@ function drawMeetings(){const box=$('#mList');box.textContent='';
     h.append(el('span','kind'+(s.kind==='extra'?' extra':s.skipped?' off':''),s.skipped?A('쉬는 날'):s.kind==='regular'?A('정기'):s.kind==='override'?A('정기 · 고침'):A('따로 연 모임')));
     if(s.cap&&n>=s.cap&&!s.skipped)h.append(el('span','kind off',A('자리 다 참')));
     const v={장소:s.place,비용:SC.feeText(s.fee),n,정원:s.cap};info.append(h,el('div','sub',s.cap?A('장소 {장소} · {비용} · 신청 {n}/{정원}명',v):A('장소 {장소} · {비용} · 신청 {n}명 (정원 없음)',v)));
+    if(s.note&&!s.skipped){const p=el('div','sub',s.note);p.style.whiteSpace='pre-line';p.style.overflowWrap='anywhere';info.append(p)}
     const acts=el('div','acts');const B=(t,f,warn)=>{const b=el('button','btn mini',t);b.onclick=async()=>{if(warn&&!b.dataset.c){b.dataset.c=1;b.textContent=warn;return}$('#e').textContent='';try{await f()}catch(x){$('#e').textContent=x.message}};acts.append(b);return b};
     const w=label=>n?A('신청 {n}명 있어요 · 한 번 더',{n}):label;
     if(s.skipped)B(A('다시 열기'),()=>saveConfig(c=>{c.skip=c.skip.filter(d=>d!==s.date)},A('다시 열었어요')));
@@ -614,9 +639,7 @@ function drawMonth(){
     const card=el('div','rd'),h=el('h3');if(no)h.append(el('span','no',A('{n}회차',{n:no})));h.append(dayLabel(s.date)+(s.time?' '+s.time:''));
     card.append(h,el('div','sub',[s.title||A('제목 없음'),s.manual?A('사진을 올리면 회차로 기록돼요'):A('온라인 신청 {n}명',{n:s.count}),A('사진 {n}장',{n:s.photos.length})].join(' · ')));
     const g=el('div','thumbs');
-    for(const p of s.photos){const f=el('figure'),im=el('img');im.loading='lazy';im.src='/api/study-photo?id='+encodeURIComponent(p.id);im.alt=p.caption||'';
-      const d=el('button','btn',A('삭제'));d.onclick=async()=>{if(!d.dataset.c){d.dataset.c=1;d.textContent=A('한 번 더');return}d.disabled=true;await api({action:'admin-photo-delete',id:p.id});loadActivity()};
-      f.append(im);if(p.caption)f.append(el('figcaption',null,p.caption));f.append(d);g.append(f)}
+    for(const p of s.photos)g.append(photoBox(p));
     if(s.photos.length)card.append(g);
     const go=el('button','btn',A('이 날짜에 사진 올리기'));go.type='button';go.style.marginTop='8px';
     go.onclick=()=>{$('#qd').value=s.date;dayPicked=true;drawQueue();$('.quick').scrollIntoView({block:'center',behavior:'smooth'});$('#qf').focus({preventScroll:true})};
@@ -645,8 +668,8 @@ async function runPhoto(it){
   drawQueue()}
 const addLine=it=>{it.state='wait';it.msg=A('차례를 기다리는 중');drawQueue();line=line.then(()=>runPhoto(it))};
 function say(t,c){const m=$('#qMsg');m.textContent=t;m.className='hint '+(c||'')}
-function photoBox(p){const f=el('figure'),im=el('img');im.src='/api/study-photo?id='+encodeURIComponent(p.id);im.alt=p.caption||'';
-  const d=el('button','btn',A('삭제'));d.type='button';d.onclick=async()=>{if(!d.dataset.c){d.dataset.c=1;d.textContent=A('한 번 더');return}d.disabled=true;try{await api({action:'admin-photo-delete',id:p.id})}catch(x){say(x.message,'bad')}loadActivity()};
+function photoBox(p){const f=el('figure'),im=el('img');im.loading='lazy';im.src='/api/study-photo?id='+encodeURIComponent(p.id);im.alt=p.caption||'';
+  const d=el('button','btn',A('삭제'));d.type='button';d.onclick=async()=>{if(!d.dataset.c){d.dataset.c=1;d.textContent=A('한 번 더');return}d.disabled=true;try{await api({action:'admin-photo-delete',id:p.id})}catch(x){say(x.message,'bad');toast(x.message)}loadActivity()};
   f.append(im);if(p.caption)f.append(el('figcaption',null,p.caption));f.append(d);return f}
 function drawQueue(){const box=$('#qList'),date=$('#qd').value,s=act.sessions.find(x=>x.date===date),have=s?s.photos:[];box.textContent='';
   $('#qDay').textContent=date?A('{날짜} · 올린 사진 {n}장',{날짜:SC.label(date),n:have.length}):'';
