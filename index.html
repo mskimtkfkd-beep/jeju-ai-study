@@ -105,6 +105,14 @@ body:has(#nl-badge-frame) .foot{padding-bottom:64px}.acting body:has(#nl-badge-f
 .po small{display:block;margin-top:2px;font-size:13px;color:var(--soft)}
 .po:hover b{text-decoration:underline;text-underline-offset:3px}
 .after{margin-top:22px}
+/* 홈 자료 배너 */
+.bans{display:grid;gap:14px;margin-top:20px}.bans .oops{grid-column:1/-1}
+.ban{display:block;min-width:0;padding:6px 16px 18px;border-radius:18px;background:var(--tint)}.ban.close{background:var(--cloud)}.ban.edu{background:var(--warm)}.ban.load{min-height:290px}
+.ban h3{font-size:18px;font-weight:800}.ban h3 a{display:flex;align-items:center;gap:6px;min-height:48px;text-decoration:none}.ban h3 small{font-size:14px;font-weight:600;color:var(--soft)}.ban h3 i{margin-left:auto;font-style:normal;font-size:22px;line-height:1}.ban h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.bcv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.bcv .cv{aspect-ratio:1;background-color:#fff}.bcv .cv.tx{background:var(--navy)}
+.ban.edu .bcv{grid-template-columns:1fr}.ban.edu .po{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}.ban.edu .cv{grid-row:1/3}.ban.edu .po b{align-self:end}
+#boards .after{margin-top:14px}#boards .after .btn{width:100%}
+.safe{margin-top:14px;font-size:13px;line-height:1.5;color:var(--soft)}
 
 /* 2시간 흐름 · 활동 사진 */
 .flow{display:grid;gap:18px;margin-top:22px}
@@ -219,6 +227,7 @@ body:has(#nl-badge-frame) .foot{padding-bottom:64px}.acting body:has(#nl-badge-f
   .hero{padding-block:60px 68px}.hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:clamp(32px,6vw,80px);align-items:center}.hero .lead{font-size:19px;margin-top:18px}
   .meet{margin-top:0;padding:26px 28px 14px}.meet .when{font-size:26px}
   .shelf{gap:18px;margin-inline:0;padding-inline:0;scroll-padding-inline:0}.shelf>*{flex-basis:calc((100% - 54px)/4)}
+  .bans{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.ban{padding:10px 18px 20px}.bcv .cv{aspect-ratio:4/5}.ban.edu{grid-column:1/-1}.ban.edu .cv{aspect-ratio:3/2}#boards .after{margin-top:18px}
   .ph .shelf>*{flex-basis:calc((100% - 36px)/3)}.ph .go{display:flex}
   .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}
   .flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.ph{margin-top:44px}
@@ -229,7 +238,7 @@ body:has(#nl-badge-frame) .foot{padding-bottom:64px}.acting body:has(#nl-badge-f
   .apply{min-height:calc(100dvh - 64px)}.act>div{padding-block:14px}
   .chat{inset:auto 24px 24px auto;width:400px;border-radius:18px;padding-bottom:16px;box-shadow:0 14px 50px rgba(11,27,64,.35)}
 }
-@media(min-width:1040px){.acting{--dock:0px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.ph .shelf>*{flex-basis:calc((100% - 54px)/4)}}
+@media(min-width:1040px){.bans{grid-template-columns:minmax(0,1.9fr) minmax(0,1.9fr) minmax(0,1fr)}.ban.edu{grid-column:auto}.ban.edu .po{display:block}.ban.edu .cv{aspect-ratio:4/5}.acting{--dock:0px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.ph .shelf>*{flex-basis:calc((100% - 54px)/4)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* 문구 편집 모드 (관리 화면 안에서 ?edit=1 로 열 때만) */
@@ -264,8 +273,8 @@ body:has(#nl-badge-frame) .foot{padding-bottom:64px}.acting body:has(#nl-badge-f
 
 <section class="sec" id="boards"><div class="w">
   <h2 class="t2" data-t="home.boardTitle">자료부터 둘러보세요</h2>
-  <p class="sub" id="boardSub">가입 없이 바로 볼 수 있어요.</p>
-  <div class="shelf" id="shelf"><span class="cv"></span><span class="cv"></span><span class="cv"></span><span class="cv"></span></div>
+  <p class="sub" data-t="home.boardSub">가입 없이 바로 볼 수 있어요.</p>
+  <div class="bans" id="shelf"><span class="ban ai load"></span><span class="ban close load"></span><span class="ban edu load"></span></div>
   <div class="after"><a class="btn light" href="board.html"><span data-t="home.boardBtn">자료실 전체 보기</span></a></div>
 </div></section>
 
@@ -703,7 +712,6 @@ Object.assign(Site.MSG, {
   'home.meetNone': ['열린 모임이 없을 때', '다음 모임을 준비하고 있어요'],
   'home.meetNoneSub': ['열린 모임이 없을 때 설명', '날짜가 정해지면 여기에 바로 올라와요. 스레드 @nicehanchoice 에서도 알려드릴게요.'],
   'home.meetChat': ['열린 모임이 없을 때 버튼', '오픈채팅방에서 소식 받기'],
-  'home.boardSub': ['자료 칸 설명. {카드뉴스} {기초} 는 올라온 자료 수', '가입 없이 바로 볼 수 있어요. AI 카드뉴스 {카드뉴스}개와 직종별 기초 자료 {기초}개가 있어요.'],
   'home.galTitle': ['사진 칸 제목. {n}은 모인 횟수', '지금까지 {n}번 모였어요'],
 });
 
@@ -734,19 +742,28 @@ function drawMeet() {
     full ? '' : el('div', 'more', el('a', { class: 'lnk', href: 'study.html' }, T('home.meetMore'))));
 }
 
-/* ---------- 자료 4개: AI 카드뉴스 최근 3개 + 기초 학습 1개 (종가베팅은 자료실에서만) ---------- */
+/* ---------- 자료 배너: AI 카드뉴스 2개, 종가베팅 리포트 2개, AI 기초 학습 1개 ----------
+   이름과 투자 안내 문구는 관리 화면 '게시판' 탭 값을 써요. 글이 없는 게시판은 배너를 숨겨요 */
+const BANNERS = [['ai', 2], ['close', 2], ['edu', 1]];
+let shelf = null;   // 마지막으로 받은 자료
+function drawShelf() {
+  if (!shelf) return;
+  const name = b => SC.boardText(state.cfg, 'board.' + b), bans = BANNERS.filter(([b]) => shelf.recent[b]?.length);
+  $('#shelf').replaceChildren(...bans.map(([b, n]) => el('section', 'ban ' + b,
+    el('h3', null, el('a', { href: 'board.html#' + b }, name(b + 'Name'), el('small', null, shelf.totals[b] + '개'), el('i', { 'aria-hidden': 'true' }, '›'))),
+    el('div', 'bcv', shelf.recent[b].slice(0, n).map(p => Site.cover(p))),
+    b === 'close' && el('p', 'safe', name('notice')))));
+  $('#boards').hidden = !bans.length && !EDIT;
+}
 let shelfBad = false, shelfOk = false;   // 못 불러왔는지, 한 번이라도 보여줬는지
 async function loadShelf() {
   let j; try { j = await Site.call({ action: 'latest' }, Site.BOARD); } catch {
     shelfBad = true; if (shelfOk) return;   // 이미 보이는 자료는 그대로 둬요
-    $('#shelf').hidden = false; $('#shelf').replaceChildren(el('div', { class: 'oops', role: 'status' }, el('p', null, T('err.load')), el('button', { class: 'btn light sm', type: 'button', onclick: e => { e.target.disabled = true; loadShelf(); } }, '다시 불러오기')));
+    $('#shelf').replaceChildren(el('div', { class: 'oops', role: 'status' }, el('p', null, T('err.load')), el('button', { class: 'btn light sm', type: 'button', onclick: e => { e.target.disabled = true; loadShelf(); } }, '다시 불러오기')));
     return;
   }
   shelfBad = false; shelfOk = true;
-  const { ai, edu } = j.recent, pick = [...ai.slice(0, edu.length ? 3 : 4), ...edu.slice(0, Math.max(1, 4 - ai.length))];
-  $('#shelf').replaceChildren(...pick.map(p => Site.cover(p))); $('#shelf').hidden = !pick.length;
-  $('#boards').hidden = !pick.length && !EDIT;
-  if (j.totals.ai && j.totals.edu) $('#boardSub').textContent = T('home.boardSub', { 카드뉴스: j.totals.ai, 기초: j.totals.edu });
+  shelf = j; drawShelf();
 }
 
 /* ---------- 활동 사진: 최근 것부터 옆으로 넘겨 보고, 누르면 크게 ----------
@@ -773,7 +790,7 @@ $('#galPrev').onclick = () => slide(-1); $('#galNext').onclick = () => slide(1);
 (async () => {
   if (!EDIT) StudyTrack.hit('home');   // 방문 세기 (관리 화면 인사이트)
   drawMeet();                          // 지난번에 받아 둔 일정이 있으면 먼저 보여주고, 아래에서 새로 받아요
-  await Promise.all([Site.loadConfig().then(() => { tried = true; drawMeet(); }), Site.loadCounts().then(drawMeet), loadShelf(), loadPhotos()]);
+  await Promise.all([Site.loadConfig().then(() => { tried = true; drawMeet(); drawShelf(); }), Site.loadCounts().then(drawMeet), loadShelf(), loadPhotos()]);
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   if (EDIT) { Site.edit(k => k.startsWith('home.'), '모임 카드와 사진 칸처럼 자료를 넣어 만드는 글이에요. {중괄호} 칸은 실제 값으로 바뀌니 그대로 두세요. 맨 아래 사업자 정보는 적은 칸만 방문자에게 보여요.'); return; }
   Site.bell();
